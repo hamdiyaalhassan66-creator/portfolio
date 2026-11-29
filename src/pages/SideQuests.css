@@ -12,7 +12,9 @@
   text-transform: uppercase;
 }
 
-html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved, so the columns never change width after load */
+html:has(.sq) { scrollbar-width: none; } /* no scrollbar on these pages, scrolling still works */
+body:has(.sq) { margin: 0; padding: 0; } /* the page's own side margin, so Snap and Wall run edge to edge */
+html:has(.sq)::-webkit-scrollbar { display: none; }
 
 .sq__field {
   position: relative;
@@ -44,13 +46,34 @@ html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved, so
   contain: layout style paint; /* moving one tile never re-lays out or repaints the others */
   cursor: pointer; /* click to open the slideshow */
 }
-.sq__tile img {
+.sq__tile img,
+.sq__tile video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
+}
+/* videos: a small square chip in the image's bottom-right corner */
+.sq__play {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--body-lh);
+  height: var(--body-lh);
+  background: #BEFF00;
+  pointer-events: none;
+}
+.sq__play::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6px;
+  height: 8px;
+  background: #1F1313;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 /* description above the thumbnails (Grid view): body text, left edge, 2px above the tiles */
@@ -60,7 +83,7 @@ html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved, so
   box-sizing: border-box;
   max-width: min(450px, 100%);
   margin: 0;
-  padding: var(--top) 0 2px; /* the text starts where the thumbnails used to start */
+  padding: var(--top) 0 24px; /* the text starts where the thumbnails used to start, 24px before the grid */
   text-align: left;
   text-transform: none;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
@@ -71,38 +94,31 @@ html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved, so
 
 .sq--archive .sq__tabs { display: none; } /* the Archive keeps the name, category and Info, but has no category filter */
 
+.sq__cap { display: none; }
+
 .sq__field[data-view="Grid"] {
   --cw: calc(100vw / var(--cols)); /* cell width, the script then sets the exact value */
-  --rh: calc(var(--cw) * 1.25); /* cell height */
-  --cap: clamp(12px, calc(var(--cw) * 0.09), 16px); /* label chip height */
+  --gap: clamp(4px, calc(var(--cw) * 0.05), 8px); /* space between tiles */
+  --gw: calc(var(--cw) - var(--gap)); /* every image is this wide */
+  --lab: 43px; /* 21px name + 8px gap + 14px number chip, all above the image */
+  --rh: calc(var(--gw) * 1.5 + var(--lab) + var(--gap)); /* row height: tallest image (2:3) + label + gap */
   height: calc(var(--top) + var(--h) * var(--rh));
 }
-/* square dots at every cell corner: vertical stripes cut by horizontal stripes, one element, no images */
-.sq__field[data-view="Grid"]::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--top) - 2px) 0 0 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent calc(50% - 1.5px), #1F1313 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px))
-    calc(var(--cw) / -2) 0 / var(--cw) 100%;
-  -webkit-mask: linear-gradient(transparent calc(50% - 1.5px), #000 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px))
-    0 calc(var(--rh) / -2 + 2px) / 100% var(--rh);
-  mask: linear-gradient(transparent calc(50% - 1.5px), #000 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px))
-    0 calc(var(--rh) / -2 + 2px) / 100% var(--rh);
-}
 .sq__field[data-view="Grid"] .sq__tile {
-  left: calc(var(--x) * var(--cw)); /* the tile's corner sits on a dot */
-  top: calc(var(--top) + (var(--y) - 0.5) * var(--rh));
-  width: calc(var(--s, 1) * var(--cw) - 2px);
-  height: calc(var(--rh) - 2px);
+  left: calc(var(--x) * var(--cw));
+  top: calc(var(--top) + var(--y) * var(--rh)); /* tiles hang from the top of their row */
+  width: var(--gw);
+  height: calc(var(--lab) + min(var(--gw) / var(--ar, 0.8), var(--gw) * 1.5)); /* the image's own ratio, capped at 2:3 */
   translate: none;
   display: flex;
   flex-direction: column;
   background: none;
+  transition: opacity 0.25s ease;
 }
-.sq__cap { display: none; }
-.sq__field[data-view="Grid"] .sq__tile img {
-  order: 0;
+.sq__field[data-view="Grid"] .sq__tile { contain: layout style; } /* paint containment removed so the full project name can run past the tile */
+.sq__field[data-view="Grid"] .sq__tile.is-dim { opacity: 0.3; } /* the other projects while one is hovered */
+.sq__field[data-view="Grid"] .sq__tile img,
+.sq__field[data-view="Grid"] .sq__tile video {
   flex: 1 1 0;
   align-self: stretch;
   min-height: 0;
@@ -110,19 +126,35 @@ html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved, so
   background: #DDD3CC; /* shows while a photo loads */
 }
 .sq__field[data-view="Grid"] .sq__cap {
-  order: 1; /* the chip sits under the image */
   display: flex;
-  align-items: center;
-  align-self: flex-start;
+  align-items: flex-end;
   flex: none;
-  height: var(--cap);
-  padding: 0 calc(var(--cap) * 0.375); /* 6px at full size, so "01" gives a 30px chip */
-  background: #F1ECEA;
+  height: var(--lab);
+  padding-bottom: 22px; /* room under the name for the 8px gap plus the 14px chip */
+  box-sizing: border-box;
   color: #1F1313;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
   text-transform: none;
   white-space: nowrap;
+}
+.sq__cap-name {
+  font: 500 var(--sub-size)/var(--sub-lh) var(--font-sans);
+  letter-spacing: var(--sub-ls);
+  min-width: 0;
+  overflow: visible; /* the full name shows, even past its own tile */
+}
+.sq__field[data-view="Grid"] .sq__cap-num {
+  position: absolute; /* the chip sits right above the image's top-left corner */
+  top: calc(var(--lab) - 14px);
+  left: 0;
+  height: 14px;
+  padding: 0 2px;
+  background: #BEFF00;
+  color: #1F1313;
+  font: 500 12px/14px var(--font-sans);
+  letter-spacing: var(--body-ls);
+  font-variant-numeric: tabular-nums;
 }
 
 /* New style: add a .sq__field[data-view="Name"] block here that sets left, top, width and height
@@ -164,6 +196,13 @@ html { scrollbar-gutter: stable; } /* the scrollbar space is always reserved, so
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* the nav tabs shrink to 12px while scrolling (Header.css), the category list and the view switcher follow them up */
+@media (min-width: 768px) {
+  .sq__tabs,
+  .sq__tags { transition: top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); } /* same easing as the tabs */
+  body:has(.header__nav.is-scrolling) .sq__tabs,
+  body:has(.header__nav.is-scrolling) .sq__tags { top: 12px; }
 }
 .sq__tabs { left: var(--tl); align-items: flex-start; }
 .sq__tags { right: calc(100% - var(--tr)); align-items: flex-end; }

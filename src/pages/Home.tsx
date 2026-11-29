@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { PROJECTS, srcSet } from "./projects";
 import InfoButton from "./InfoButton";
 import { useSpringIn } from "./useSpringIn";
+import PixelCover from "./PixelCover";
 import "./Home.css";
 
 const Drift = lazy(() => import("./Drift"));
@@ -89,9 +90,82 @@ export default function Home() {
       cancelAnimationFrame(rz);
       rz = requestAnimationFrame(measure);
     };
+    // dragging the strip sideways scrolls the page by the same amount, so scroll and drag stay in sync
+    let down = false;
+    let lastX = 0;
+    let moved = 0;
+    const onDown = (e: PointerEvent) => {
+      if (!travel || e.button !== 0) return;
+      down = true;
+      moved = 0;
+      lastX = e.clientX;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      moved += Math.abs(dx);
+      if (moved > 5) {
+        box.classList.add("is-dragging");
+        window.scrollBy(0, -dx); // drag right = strip moves right = scroll back
+      }
+    };
+    const onUp = () => {
+      down = false;
+      box.classList.remove("is-dragging");
+    };
+    const onClick = (e: MouseEvent) => {
+      if (moved > 5) {
+        e.preventDefault(); // a drag shouldn't open the project
+        e.stopPropagation();
+      }
+      moved = 0;
+    };
+    const noGhost = (e: Event) => e.preventDefault(); // no native link/image drag ghost
+    const noNative = (e: MouseEvent) => {
+      if (travel && e.button === 0) e.preventDefault(); // stops the browser starting its own link drag, so the first drag works
+    };
+    box.addEventListener("mousedown", noNative);
+    box.addEventListener("pointerdown", onDown);
+    box.addEventListener("click", onClick, true);
+    box.addEventListener("dragstart", noGhost);
+    // two-finger sideways swipe on a trackpad: moves the strip by the same amount
+    const onWheel = (e: WheelEvent) => {
+      if (!travel || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical scrolling stays normal
+      e.preventDefault(); // also stops the browser's swipe-back gesture
+      window.scrollBy(0, e.deltaX);
+    };
+    box.addEventListener("wheel", onWheel, { passive: false });
+    // no press needed: moving the cursor sideways over the strip pushes it along
+    const PUSH = 1.6; // strip distance per pixel of cursor travel
+    let hx = 0;
+    const onHover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const dx = e.clientX - hx;
+      hx = e.clientX;
+      if (!travel || e.buttons || Math.abs(dx) > 80) return; // ignore jumps when the cursor enters
+      window.scrollBy(0, -dx * PUSH); // cursor right = strip moves right
+    };
+    const onEnter = (e: PointerEvent) => { hx = e.clientX; };
+    box.addEventListener("pointerenter", onEnter);
+    box.addEventListener("pointermove", onHover);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
+      box.removeEventListener("mousedown", noNative);
+      box.removeEventListener("pointerdown", onDown);
+      box.removeEventListener("click", onClick, true);
+      box.removeEventListener("dragstart", noGhost);
+      box.removeEventListener("wheel", onWheel);
+      box.removeEventListener("pointerenter", onEnter);
+      box.removeEventListener("pointermove", onHover);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -162,12 +236,13 @@ export default function Home() {
                     )}
                     </div>
 
-                  <Link to={`/works/${p.id}`} className="work__cover" tabIndex={-1} aria-hidden="true" />
+                  <Link to={`/works/${p.id}`} className="work__cover" tabIndex={-1} aria-hidden="true" draggable={false} />
+                  <PixelCover delay={n < 3 ? n * 120 : 0} />
 
                   <div className="work__label">
                     {p.deliverables && <p className="work__cat">{p.deliverables}</p>}
                     <h2 className="work__name">
-                      <Link to={`/works/${p.id}`}>{p.name}</Link>
+                      <Link to={`/works/${p.id}`} draggable={false}>{p.name}</Link>
                     </h2>
                     <div className="work__links">
                       <Link to={`/works/${p.id}`} className="ibtn">

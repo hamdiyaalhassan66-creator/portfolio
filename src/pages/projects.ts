@@ -17,6 +17,9 @@ export type Project = {
   collaborators: Collaborator[];
   link?: string; // live site; the "Project link" row is hidden when this is empty
   role?: string;
+  challenge?: string;
+  approach?: string;
+  results?: string;
   client?: string;
 };
 
@@ -24,7 +27,7 @@ export type Project = {
 const WIDTHS = [480, 864, 1296, 1728, 2400];
 export const srcSet = (src: string, ext: "avif" | "webp") =>
   src.startsWith("http")
-    ? WIDTHS.map((w) => `${src}?w=${w}&auto=format&q=85 ${w}w`).join(", ") // Sanity CDN resizes and picks the format
+    ? WIDTHS.map((w) => `${src}?w=${w}&auto=format&q=92 ${w}w`).join(", ") // Sanity CDN resizes and picks the format
     : WIDTHS.map((w) => `${src.replace(/\.jpg$/, "")}-${w}.${ext} ${w}w`).join(", ");
 
 export const PROJECTS: Project[] = generated as Project[]; // filled by scripts/fetch-projects.mjs from Sanity

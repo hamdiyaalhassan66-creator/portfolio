@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import type { Project } from "./SideQuests";
 import "./SideQuestsViews.css";
 import InfoButton from "./InfoButton";
-import { warpState, bendTile, clearSlices } from "./useScrollWarp";
 
 type Props = { list: Project[]; ratios: Map<string, number>; onActive: (p: number) => void; intro?: string };
 type Img = { src: string; alt: string; p: number; k: number };
@@ -11,6 +10,8 @@ type Img = { src: string; alt: string; p: number; k: number };
 const flat = (list: Project[]): Img[] => list.flatMap((pr, p) => pr.images.map((src, k) => ({ src, alt: pr.name, p, k })));
 const ratioOf = (ratios: Map<string, number>, src: string) => ratios.get(src) ?? 0.8;
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
+const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`).replace("q=60", "q=80"); // bigger and sharper for Snap
+const srcSet = (src: string) => [720, 1080, 1600, 2400].map((w) => `${sized(src, w)} ${w}w`).join(", ");
 
 /* ---------- view switch: thumbnails fly from their old spot to their new one ---------- */
 const flipStore: { from: Map<string, DOMRect> | null; ghosts: Map<string, HTMLElement> | null; ids: Set<string> | null } = { from: null, ghosts: null, ids: null };
@@ -109,11 +110,12 @@ export const playFlip = (root: HTMLElement, dropMode = false) => {
 
 export function AltView({ view, ...rest }: Props & { view: string }) {
   if (view === "Snap") return <Snap {...rest} />;
+  if (view === "Wall") return <Wall {...rest} />;
   return <ListView {...rest} />;
 }
 
 /* ---------- list: one row per project. Name, category and description on the left, four thumbnails on the right ---------- */
-function ListView({ list, onActive }: Props) {
+function ListView({ list, ratios, onActive }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<string | null>(null); // the project whose info is open
 
@@ -158,15 +160,43 @@ function ListView({ list, onActive }: Props) {
             </div>
             <div className="sqv-l__strip">
               {pr.images.slice(0, 4).map((src, k) => (
-                <figure className={"sqv-l__img " + (k === 1 ? "is-p" : "is-l")} key={k} data-id={`${pr.id}:${k}`}>
-                  <img
-                    src={src}
-                    alt={k === 0 ? pr.name : ""}
-                    draggable={false}
-                    decoding="async"
-                    loading={i === 0 ? "eager" : "lazy"}
-                    fetchPriority={i === 0 ? "high" : "low"}
-                  />
+                <figure
+                  className="sqv-l__img"
+                  key={k}
+                  data-id={`${pr.id}:${k}`}
+                  style={{ "--ar": ratioOf(ratios, src) } as CSSProperties}
+                >
+                  {pr.videos?.[src] ? (
+                    <video
+                      src={pr.videos[src]}
+                      aria-label={pr.name}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        if (v.videoWidth) v.parentElement?.style.setProperty("--ar", String(v.videoWidth / v.videoHeight));
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src={src}
+                      alt={k === 0 ? pr.name : ""}
+                      draggable={false}
+                      decoding="async"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "low"}
+                      onLoad={(e) => {
+                        const im = e.currentTarget;
+                        if (!im.naturalWidth) return;
+                        const r = im.naturalWidth / im.naturalHeight;
+                        im.parentElement?.style.setProperty("--ar", String(r)); // the tile reshapes itself once the real ratio is known
+                      }}
+                    />
+                  )}
+                  {pr.videos?.[src] && <span className="sq__play" aria-hidden="true" />}
                 </figure>
               ))}
             </div>
@@ -217,7 +247,73 @@ function useBox() {
   return [ref, d] as const;
 }
 
-const SLOTS = [[0, 0], [1, 1], [-1, -1], [1, -1], [-1, 1], [0, 1]]; // where each image would like to sit, in grid cells from the centre
+/* ---------- the scroll curve: while you scroll, every image bends like a "<" (middle stays, top and bottom slide right) and settles back ---------- */
+const CURVE = 0.36; // how far the top and bottom slide at full strength, as a share of the image height
+const CURVE_FALL = 0.37; // weaker toward the screen sides
+const CURVE_TAU = 0.62; // s, how slowly the curve fades once you stop
+const STRIPS = 32;
+const curves = new WeakMap<HTMLElement, HTMLCanvasElement>();
+
+function clearCurve(el: HTMLElement) {
+  const cv = curves.get(el);
+  if (!cv) return;
+  cv.remove();
+  curves.delete(el);
+  el.classList.remove("is-curved");
+}
+
+// amount: the slide as a share of the image height. The image is redrawn as sheared strips, so the edges stay smooth
+function curveTile(el: HTMLElement, w: number, h: number, amount: number) {
+  const media = el.querySelector<HTMLImageElement | HTMLVideoElement>("img, video");
+  const ready =
+    !!media &&
+    (media instanceof HTMLVideoElement ? media.readyState >= 2 && media.videoWidth > 0 : media.complete && media.naturalWidth > 0);
+  if (!media || !ready || Math.abs(amount) < 0.004) {
+    clearCurve(el);
+    return;
+  }
+  const nw = media instanceof HTMLVideoElement ? media.videoWidth : media.naturalWidth;
+  const nh = media instanceof HTMLVideoElement ? media.videoHeight : media.naturalHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const room = CURVE * h; // the canvas has this much extra room on each side of the image, for the slide either way
+  let cv = curves.get(el);
+  if (!cv) {
+    cv = document.createElement("canvas");
+    cv.className = "sqv-g__curve";
+    el.appendChild(cv);
+    curves.set(el, cv);
+    el.classList.add("is-curved");
+  }
+  const cw = Math.ceil((w + 2 * room) * dpr);
+  const ch = Math.ceil(h * dpr);
+  if (cv.width !== cw || cv.height !== ch) {
+    cv.width = cw;
+    cv.height = ch;
+    cv.style.width = `${w + 2 * room}px`;
+    cv.style.height = `${h}px`;
+    cv.style.left = `${-room}px`; // the extra room is split on both sides of the image
+  }
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+  const sc = Math.max(w / nw, h / nh); // object-fit: cover
+  const ox = (w - nw * sc) / 2;
+  const oy = (h - nh * sc) / 2;
+  const D = amount * h;
+  const slide = (y: number) => {
+    const t = (2 * y) / h - 1;
+    return D * t * t;
+  };
+  const dh = h / STRIPS;
+  for (let i = 0; i < STRIPS; i++) {
+    const y0 = i * dh;
+    const s0 = slide(y0);
+    const k = (slide(y0 + dh) - s0) / dh; // each strip is a parallelogram, so neighbours always meet
+    ctx.setTransform(dpr, 0, k * dpr, dpr, (s0 - k * y0 + room) * dpr, 0);
+    ctx.drawImage(media, -ox / sc, (y0 - oy) / sc, w / sc, (dh + 0.75) / sc, 0, y0, w, dh + 0.75);
+  }
+}
 
 function Snap({ list, ratios, onActive }: Props) {
   const imgs = useMemo(() => flat(list).slice(0, 24), [list]);
@@ -226,61 +322,38 @@ function Snap({ list, ratios, onActive }: Props) {
   const [stage, { W, H }] = useBox();
   const arriving = useRef(flipStore.from !== null); // true when we got here from another view
 
+  const sig = imgs.map((im) => ratioOf(ratios, im.src)).join(); // changes when a ratio is learned, so the sizes update
   const lay = useMemo(() => {
     if (!W || !H || !imgs.length) return null;
     const bp = W <= 700 ? 0 : W <= 1100 ? 1 : 2; // phone / tablet / desktop
     const cx = W / (bp === 0 ? 3 : 6); // same columns as the Grid view: 3 on phones, 6 elsewhere
     const cy = H / 3.4; // rows of dots: with the half-row offset, 4 rows fit on screen
-    const mc = Math.max(1, Math.floor((W * [0.9, 0.8, 0.7][bp]) / cx)); // most columns a tile may cover
-    const mr = Math.max(2, Math.floor((H * 0.62) / cy)); // most rows a tile may cover
-    const gap = cx;
+    const wc = 2; // every tile is this many columns wide
+    const gap = cx * 0.4; // space between neighbouring images, was one full column
     let x = 0;
     let prev = 0;
     const items = imgs.map((im, i) => {
       const ar = ratioOf(ratios, im.src);
-      let bc = 1;
-      let br = 2;
-      let best = Infinity;
-      for (let r = 2; r <= mr; r += 2) // even row counts only, so a centred tile has its corners on dots
-        for (let c = 1; c <= mc; c++) {
-          const err = Math.abs(Math.log((c * cx) / (r * cy) / ar)) - 0.05 * Math.log(c * r); // close to the image's own shape, bigger wins ties
-          if (err < best) {
-            best = err;
-            bc = c;
-            br = r;
-          }
-        }
-      const w = bc * cx;
-      const h = br * cy;
+      let w = wc * cx; // the same width for every image
+      let h = w / ar; // height follows the image's own ratio, no cropping
+      if (h > H * 0.9) {
+        h = H * 0.9; // a very tall image scales down to fit the screen, keeping its ratio
+        w = h * ar;
+      }
       x += i ? prev / 2 + gap + w / 2 : 0;
       prev = w;
-      const [px, py] = SLOTS[i % SLOTS.length];
-      // spots where every corner lands on a dot: columns sit on the centre, rows sit half a row off it
-      const pick = (want: number, unit: number, half: boolean, room: number) => {
-        let out = 0;
-        let bd = Infinity;
-        for (let k = -6; k <= 6; k++) {
-          const v = (k + (half ? 0.5 : 0)) * unit;
-          const d = Math.abs(v - want) + (Math.abs(v) > room + 1 ? 1e6 : 0);
-          if (d < bd) {
-            bd = d;
-            out = v;
-          }
-        }
-        return out;
-      };
       return {
         w,
         h,
         x,
-        ox: pick(px * cx, cx, bc % 2 === 1, (W - w) / 2),
-        oy: pick(py * cy, cy, br % 2 === 1, (H - h) / 2),
+        ox: 0, // always centred
+        oy: 0,
       };
     });
     const so = clamp(W / (3.4 * (3 * cx + gap)), 0.2, 0.55); // zoomed-out scale
     const L = (imgs.length - 1) * clamp(H * 1.0, 420, 900); // scroll distance of the whole pass
     return { cx, cy, items, so, L };
-  }, [W, H, imgs, ratios]);
+  }, [W, H, imgs, ratios, sig]);
 
   useLayoutEffect(() => {
     const box = track.current;
@@ -299,6 +372,8 @@ function Snap({ list, ratios, onActive }: Props) {
     let act = -1;
     let raf = 0;
     let last = 0;
+    let I = 0; // curve strength, 0 to 1
+    let Cp = C; // the camera's position a frame ago
     const REST = 160; // ms without scrolling before an image settles
     const FLY = 800; // ms, the length of the flight in playFlip
     // arriving: pretend the page scrolled in the future, so the camera stays pulled back until the tiles have landed, then settles
@@ -316,29 +391,23 @@ function Snap({ list, ratios, onActive }: Props) {
       const ox = (A.ox + (B.ox - A.ox) * e) * (1 - out);
       const oy = (A.oy + (B.oy - A.oy) * e) * (1 - out);
       const k = 1 + (so - 1) * out;
-      const bend = warpState.cur > 0.004; // the scroll bend, shared with the other views
-      const pad = bend ? W * 0.4 : 0; // a bent tile can reach further than its flat box
+      const pad = I > 0.004 ? CURVE * H : 0; // the curve pushes an image's top and bottom to the right, past its flat box
       for (let m = 0; m < n; m++) {
         const it = items[m];
         const cx = W / 2 + ox + (it.x - cam) * k;
-        const on = cx + (it.w * k) / 2 > -pad && cx - (it.w * k) / 2 < W + pad;
+        const on = cx + (it.w * k) / 2 + pad > 0 && cx - (it.w * k) / 2 - pad < W;
         if (on !== shown[m]) {
           shown[m] = on;
           els[m].style.display = on ? "" : "none"; // off screen images cost nothing
         }
         if (!on) {
-          clearSlices(els[m]);
+          clearCurve(els[m]);
           continue;
         }
-        const w = it.w * k;
-        const h = it.h * k;
-        if (bend) {
-          bendTile(els[m], cx - w / 2, H / 2 + oy - h / 2, w, h, it.w, it.h, 0, 0, warpState.cur, W, H, true);
-        } else {
-          clearSlices(els[m]);
-          els[m].style.transformOrigin = "";
-          els[m].style.transform = `translate3d(${(cx - it.w / 2).toFixed(1)}px,${(H / 2 + oy - it.h / 2).toFixed(1)}px,0) scale(${k.toFixed(3)})`;
-        }
+        els[m].style.transformOrigin = "";
+        els[m].style.transform = `translate3d(${(cx - it.w / 2).toFixed(1)}px,${(H / 2 + oy - it.h / 2).toFixed(1)}px,0) scale(${k.toFixed(3)})`;
+        const fall = 1 - CURVE_FALL * Math.min(Math.abs(cx - W / 2) / (W / 2), 1.3);
+        curveTile(els[m], it.w, it.h, I * CURVE * fall); // scrolling right bends one way, scrolling left the other
       }
       const idx = clamp(Math.round(C), 0, n - 1);
       if (idx !== act) {
@@ -361,10 +430,15 @@ function Snap({ list, ratios, onActive }: Props) {
         C = damp(C, to, vp, 0.35, dt);
         out = damp(out, busy ? 1 : 0, vo, 0.45, dt);
       }
-      const calm = !busy && Math.abs(C - to) < 1e-3 && out < 1e-3;
+      const push = clamp(((C - Cp) / Math.max(dt, 0.001)) * 0.5, -1, 1); // signed: forward is positive, backward is negative
+      Cp = C;
+      const fade = I * Math.exp(-dt / CURVE_TAU);
+      I = still ? 0 : Math.abs(push) > Math.abs(fade) ? push : fade; // jumps with the scroll, fades out slowly, keeps its direction
+      const calm = !busy && Math.abs(C - to) < 1e-3 && out < 1e-3 && Math.abs(I) < 0.004;
       if (calm) {
         C = to;
         out = 0;
+        I = 0;
         vp.v = vo.v = 0;
       }
       draw();
@@ -377,7 +451,6 @@ function Snap({ list, ratios, onActive }: Props) {
       raf = requestAnimationFrame(frame);
     };
 
-    warpState.hook = draw;
     draw();
     const entering = out > 0; // arriving from another view: tiles fly in, then the camera settles on an image
     playFlip(box, true);
@@ -388,8 +461,7 @@ function Snap({ list, ratios, onActive }: Props) {
     window.addEventListener("scroll", kick, { passive: true });
     return () => {
       window.clearTimeout(landed);
-      if (warpState.hook === draw) warpState.hook = null;
-      els.forEach(clearSlices);
+      els.forEach(clearCurve);
       window.removeEventListener("scroll", kick);
       cancelAnimationFrame(raf);
     };
@@ -407,20 +479,203 @@ function Snap({ list, ratios, onActive }: Props) {
         {lay &&
           imgs.map((im, i) => (
             <figure className="sqv-g__item" key={i} data-id={`${list[im.p].id}:${im.k}`} style={{ width: lay.items[i].w, height: lay.items[i].h }}>
-              <img
-                src={im.src}
-                alt={im.alt}
-                draggable={false}
-                decoding="async"
-                loading={i < 3 ? "eager" : "lazy"}
-                fetchPriority={i < 3 ? "high" : "low"}
-              />
+              {list[im.p].videos?.[im.src] ? (
+                <video
+                  src={list[im.p].videos?.[im.src]}
+                  aria-label={im.alt}
+                  onLoadedMetadata={(e) => {
+                    const v = e.currentTarget;
+                    if (v.videoWidth) ratios.set(im.src, v.videoWidth / v.videoHeight);
+                  }}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                />
+              ) : (
+                <img
+                  src={sized(im.src, 1080)}
+                  srcSet={srcSet(im.src)}
+                  sizes={`${Math.round(lay.items[i].w)}px`}
+                  alt={im.alt}
+                  draggable={false}
+                  decoding="async"
+                  loading={i < 3 ? "eager" : "lazy"}
+                  fetchPriority={i < 3 ? "high" : "low"}
+                />
+              )}
+              {list[im.p].videos?.[im.src] && <span className="sq__play" aria-hidden="true" />}
             </figure>
           ))}
       </div>
       <span className="sqv-g__count" aria-hidden="true">
         {String(num + 1).padStart(2, "0")} / {String(imgs.length).padStart(2, "0")}
       </span>
+    </div>
+  );
+}
+/* ---------- wall: edge-to-edge columns on a curved surface. Scrolling pans the wall sideways, the sides curve toward you ---------- */
+const PERS = 1000; // px, camera distance
+const BOWL = 210; // px, how far the screen edges come toward you (about 1.27x bigger at the edges)
+
+function Wall({ list, ratios, onActive }: Props) {
+  const imgs = useMemo(() => flat(list).slice(0, 48), [list]);
+  const track = useRef<HTMLDivElement>(null);
+  const [stage, { W, H }] = useBox();
+
+  const sig = imgs.map((im) => ratioOf(ratios, im.src)).join();
+  const lay = useMemo(() => {
+    if (!W || !H || !imgs.length) return null;
+    const vis = W <= 700 ? 3.2 : W <= 1100 ? 5.5 : 7.5; // columns on screen at the centre
+    const cw = W / vis;
+    const gap = cw * 0.08;
+    const stagger = (c: number) => -[0, 0.35, 0.7][c % 3] * cw; // columns start at different heights, like the reference
+    const wantCols = Math.ceil(vis * 2.5); // the wall is wider than the screen, so there is room to pan
+    let col = 0;
+    let y = stagger(0);
+    const items: { i: number; w: number; h: number; x: number; y: number }[] = [];
+    for (let k = 0; k < 400 && (k < imgs.length || col + 1 < wantCols || y < H); k++) {
+      if (y >= H) {
+        col++; // this column already reaches the bottom of the screen
+        y = stagger(col);
+      }
+      const i = k % imgs.length; // with few images they repeat to fill the wall
+      const w = cw - gap;
+      const h = Math.min(w / ratioOf(ratios, imgs[i].src), H * 0.6);
+      items.push({ i, w, h, x: col * cw + cw / 2, y: y + h / 2 }); // x, y: tile centre in the wall's own space
+      y += h + gap;
+    }
+    const maxPan = Math.max(0, (col + 1) * cw - W);
+    return { items, maxPan, L: Math.max(1, maxPan) }; // one px of scroll = one px of pan
+  }, [W, H, imgs, ratios, sig]);
+
+  useLayoutEffect(() => {
+    const box = track.current;
+    if (!box || !lay) return;
+    const { items, maxPan, L } = lay;
+    const els = Array.from(box.querySelectorAll<HTMLElement>(".sqv-w__item"));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const shown = els.map(() => true);
+    const top = box.getBoundingClientRect().top + window.scrollY;
+    const goal = () => clamp((window.scrollY - top) / L, 0, 1);
+    const vp = { v: 0 };
+    let P = goal();
+    let act = -1;
+    let raf = 0;
+    let last = 0;
+    const hw = W / 2;
+
+    const draw = () => {
+      const pan = P * maxPan;
+      let best = 0;
+      let bd = Infinity;
+      for (let m = 0; m < items.length; m++) {
+        const it = items[m];
+        const wx = it.x - pan - hw; // distance from the screen's centre line
+        const u = clamp(wx / hw, -1.6, 1.6);
+        const z = BOWL * u * u; // the surface comes toward you at the sides
+        const s = PERS / (PERS - z); // how much bigger that spot looks
+        const sx = hw + wx * s; // where the tile's centre lands on screen
+        const on = Math.abs(sx - hw) < hw + it.w * s;
+        if (on !== shown[m]) {
+          shown[m] = on;
+          els[m].style.display = on ? "" : "none";
+        }
+        if (!on) continue;
+        const a = -Math.atan((2 * BOWL * u) / hw) * (180 / Math.PI); // each tile faces the middle of the screen
+        els[m].style.transform = `translate3d(${(hw + wx - it.w / 2).toFixed(1)}px,${(it.y - it.h / 2).toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a.toFixed(2)}deg)`;
+        (els[m] as any)._f = [sx - (it.w * s) / 2, H / 2 + (it.y - H / 2) * s - (it.h * s) / 2, it.w * s, it.h * s]; // the flat face, for the slideshow's open and close
+        const d = Math.hypot(sx - hw, (it.y - H / 2) * s);
+        if (d < bd) {
+          bd = d;
+          best = m;
+        }
+      }
+      if (best !== act) {
+        act = best;
+        onActive(imgs[items[best].i].p);
+      }
+    };
+
+    const frame = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const to = goal();
+      P = still ? to : damp(P, to, vp, 0.35, dt); // ramps up and glides out, never overshoots
+      const calm = Math.abs(P - to) * L < 0.5;
+      if (calm) {
+        P = to;
+        vp.v = 0;
+      }
+      draw();
+      raf = calm ? 0 : requestAnimationFrame(frame);
+    };
+    const kick = () => {
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+
+    draw();
+    playFlip(box); // arriving from another view: tiles fly to their place
+    window.addEventListener("scroll", kick, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", kick);
+      cancelAnimationFrame(raf);
+    };
+  }, [lay, imgs, onActive, W, H]);
+
+  return (
+    <div className="sqv-g sqv-w" ref={track} style={{ height: lay ? `calc(100svh + ${lay.L}px)` : "100svh" }}>
+      <div
+        className="sqv-g__stage sqv-w__stage"
+        ref={stage}
+        role="group"
+        aria-label="Wall view. Scroll to pan through the images"
+        style={{ perspective: `${PERS}px` }}
+      >
+        {lay &&
+          lay.items.map((it, i) => {
+            const im = imgs[it.i];
+            return (
+              <figure
+                className="sqv-g__item sqv-w__item"
+                key={i}
+                data-id={`${list[im.p].id}:${im.k}`}
+                style={{ width: it.w, height: it.h }}
+              >
+                {list[im.p].videos?.[im.src] ? (
+                  <video
+                    src={list[im.p].videos?.[im.src]}
+                    aria-label={im.alt}
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget;
+                      if (v.videoWidth) ratios.set(im.src, v.videoWidth / v.videoHeight);
+                    }}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                  />
+                ) : (
+                  <img
+                    src={sized(im.src, 720)}
+                    srcSet={srcSet(im.src)}
+                    sizes={`${Math.round(it.w)}px`}
+                    alt={im.alt}
+                    draggable={false}
+                    decoding="async"
+                    loading={i < 12 ? "eager" : "lazy"}
+                    fetchPriority={i < 12 ? "high" : "low"}
+                  />
+                )}
+                {list[im.p].videos?.[im.src] && <span className="sq__play" aria-hidden="true" />}
+              </figure>
+            );
+          })}
+      </div>
     </div>
   );
 }

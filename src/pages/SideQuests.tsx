@@ -1,19 +1,26 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent } from "react";
+import type { CSSProperties, MouseEvent, PointerEvent } from "react";
 import "./SideQuests.css";
 import InfoButton from "./InfoButton";
 import { useSpringIn } from "./useSpringIn";
 import { AltView, captureTiles, playFlip } from "./SideQuestsViews";
 import Lightbox from "./Lightbox";
+import { client } from "../lib/sanity";
+import imageUrlBuilder from "@sanity/image-url";
+
+const builder = imageUrlBuilder(client);
+// the "w=480" in the URL is what sized() and srcSet() swap out for other widths
+const img = (src: any) => builder.image(src).width(480).auto("format").quality(60).url();
+const QUERY = `*[_type == "sideQuest"] | order(order asc) { "id": slug.current, name, category, description, tags, "media": images[]{ ..., "url": select(_type == "video" => asset->url) } }`;
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
 type Category = "Tools" | "Mobile Apps" | "Creative" | "Game";
-export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[] };
+export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string> }; // videos: poster url -> video url
 
 const TABS = ["All", "Tools", "Mobile Apps", "Creative", "Game"] as const;
 type Tab = (typeof TABS)[number];
 
-const VIEWS = ["Grid", "Snap", "List"] as const; // add new showcase styles here
+const VIEWS = ["Grid", "Snap", "Wall", "List"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
 type Bp = "phone" | "tablet" | "desktop";
 const getBp = (): Bp => (window.innerWidth <= 700 ? "phone" : window.innerWidth <= 1100 ? "tablet" : "desktop");
@@ -43,14 +50,6 @@ const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`);
 const srcSet = (src: string) => [240, 360, 480, 720, 1080].map((w) => `${sized(src, w)} ${w}w`).join(", ");
 const sizesFor = (span = 1, cols = 6) => `${Math.round((span * 100) / cols)}vw`; // a tile is one column wide, a landscape tile two
 
-// TODO: your projects. Order here = order on the page. Each project's images stay together as one block
-const PROJECTS: Project[] = [
-  { id: "bezel-studio", name: "Bezel Studio", category: "Tools", description: "A tool for shaping device bezels and mockups, built in Framer.", tags: ["Parallax", "Grid", "Creative"], images: photos(0, 8) },
-  { id: "orbit", name: "Orbit", category: "Mobile Apps", description: "An iOS prototype for tracking habits with a calm, orbit-style interface.", tags: ["iOS", "Prototype"], images: photos(2, 6) },
-  { id: "fieldnotes", name: "Fieldnotes", category: "Creative", description: "Illustrated notes from walks and trips, collected as a small print series.", tags: ["Illustration", "Print"], images: photos(4, 7) },
-  { id: "tetris-rain", name: "Tetris Rain", category: "Game", description: "A browser game where tetrominoes fall like rain, with a sound track.", tags: ["Canvas", "Sound"], images: photos(1, 5) },
-  { id: "palette-lab", name: "Palette Lab", category: "Tools", description: "A plugin for building and testing colour palettes straight in your design tool.", tags: ["Colour", "Plugin"], images: photos(3, 6) },
-];
 // the Archive page: the same tile field with two blocks of images, no filters or labels
 const ARCHIVE: Project[] = [0, 3].map((s, i) => ({
   id: "archive-" + i,
@@ -64,61 +63,22 @@ const ARCHIVE: Project[] = [0, 3].map((s, i) => ({
 const INTRO = "Side projects and experiments I make outside client work: small tools, apps, prints and games.";
 const ARCHIVE_INTRO = "A running archive of photos and visuals that didn't fit anywhere else.";
 
-const RATIOS = [2 / 3, 1, 1.5]; // 2:3, 1:1, 3:2
-// picks the closest of the three ratios for any image
-const snap = (w: number, h: number) => {
-  const r = w / h;
-  return RATIOS.reduce((a, b) => (Math.abs(Math.log(r / b)) < Math.abs(Math.log(r / a)) ? b : a));
-};
+// the image's own shape, as uploaded (no snapping)
+const snap = (w: number, h: number) => w / h;
 
 type Item = { src: string; alt: string; p: number; k?: number; x: number; y: number; ar: number; n?: number; s?: number };
 
-// Grid: 3 columns, laid out in rows. P = portrait (1 cell), L = landscape (2 cells wide), . = an empty cell.
-// x = column, y = row centre (in rows), s = how many cells wide
-const BANDS3 = ["LP", "P.P", ".L", "PP.", "P.P", "L."]; // each row adds up to 3 cells
-// any column count: rows are built from the 3-cell patterns, an L that would run off the edge becomes a P
-function rowFor(cols: number, bi: number) {
-  let row = "";
-  let cells = 0;
-  for (let j = 0; cells < cols; j++) {
-    for (const ch of BANDS3[(bi + j * 2) % BANDS3.length]) {
-      if (cells >= cols) break;
-      const w = ch === "L" ? 2 : 1;
-      if (cells + w > cols) {
-        row += "P";
-        cells++;
-      } else {
-        row += ch;
-        cells += w;
-      }
-    }
-  }
-  return row;
-}
-function buildGrid(list: Project[], cols: number, _ratios: Map<string, number>) {
+// Grid: images flow left to right across projects, so every row is full. y = row index
+function buildGrid(list: Project[], cols: number, ratios: Map<string, number>) {
   const items: Item[] = [];
-  let r = 0;
+  let n = 0;
   list.forEach((pr, p) => {
-    let bi = p * 2; // every project opens on a fresh row, each with its own pattern offset
-    while (rowFor(cols, bi)[0] === ".") bi++; // and never with an empty cell
-    let k = 0; // the image's number inside its project
-    while (k < pr.images.length) {
-      let c = 0;
-      for (const ch of rowFor(cols, bi++)) {
-        if (ch === ".") {
-          c++;
-          continue;
-        }
-        if (k >= pr.images.length) break;
-        const s = ch === "L" ? 2 : 1;
-        items.push({ src: pr.images[k], alt: pr.name, p, k, x: c, y: r + 0.5, ar: s / 1.25, n: 0, s });
-        k++;
-        c += s;
-      }
-      r++;
-    }
+    pr.images.forEach((src, k) => {
+      items.push({ src, alt: pr.name, p, k, x: n % cols, y: Math.floor(n / cols), ar: ratios.get(src) ?? 0.8, n: 0, s: 1 });
+      n++;
+    });
   });
-  return { items, count: list.length, total: r, cols, gaps: 0 };
+  return { items, count: list.length, total: Math.ceil(n / cols), cols, gaps: 0 };
 }
 
 // one entry point for every style. New styles get a branch here
@@ -128,12 +88,53 @@ function build(list: Project[], _view: View, _bp: Bp, ratios: Map<string, number
 
 // page y (px) of a tile's centre, mirrors the CSS of each style. New styles get a branch here too
 function tileY(it: Item, view: View, W: number, _H: number, cols: number) {
-  if (view === "Grid") return TOP + it.y * (W / cols) * 1.25;
+  if (view === "Grid") {
+    const cw = W / cols;
+    const gap = Math.min(8, Math.max(4, cw * 0.05)); // same as --gap in the CSS
+    return TOP + (it.y + 0.5) * ((cw - gap) * 1.5 + 43 + gap); // same as --rh in the CSS
+  }
   return TOP + it.y * (W / cols);
 }
 
 export default function SideQuests({ archive = false }: { archive?: boolean }) {
   useScrollWarp();
+  const [projects, setProjects] = useState<Project[]>([]); // filled from Sanity
+  useEffect(() => {
+    if (archive) return;
+    let live = true;
+    client
+      .fetch(QUERY)
+      .then((rows: any[]) => {
+        if (!live) return;
+        setProjects(
+          rows
+            .filter((r) => r.media?.length)
+            .map((r) => {
+              const videos: Record<string, string> = {};
+              const images = r.media
+                .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
+                .map((m: any) => {
+                  if (m._type !== "video") return img(m);
+                  videos[m.url] = m.url; // the video's own url is its key
+                  return m.url;
+                });
+              return {
+                id: r.id,
+                name: r.name,
+                category: r.category,
+                description: r.description,
+                tags: r.tags ?? [],
+                images, // photos and videos in the order you set them in Sanity
+                videos,
+              };
+            })
+        );
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [archive]);
   const [tab, setTab] = useState<Tab>("All");
   const [active, setActive] = useState(0); // the project whose name is shown
   const VIEW_KEY = "sq-view" + (archive ? "-archive" : ""); // each page remembers its own view
@@ -171,7 +172,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   useEffect(() => {
     if ((navigator as any).connection?.saveData) return; // images still snap to their ratio as they load
     const run = () => {
-      new Set((archive ? ARCHIVE : PROJECTS).flatMap((p) => p.images)).forEach((src) => {
+      new Set((archive ? ARCHIVE : projects).flatMap((p) => p.images)).forEach((src) => {
         if (ratios.current.has(src)) return;
         const im = new Image();
         im.decoding = "async";
@@ -189,7 +190,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       else window.clearTimeout(id);
       window.clearTimeout(bumpTimer.current);
     };
-  }, [archive]);
+  }, [archive, projects]);
 
   useEffect(() => {
     const mqs = [window.matchMedia("(max-width: 700px)"), window.matchMedia("(max-width: 1100px)")];
@@ -205,8 +206,8 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   }, [morph]);
 
   const list = useMemo(
-    () => (archive ? ARCHIVE : tab === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === tab)),
-    [tab, archive]
+    () => (archive ? ARCHIVE : tab === "All" ? projects : projects.filter((p) => p.category === tab)),
+    [tab, archive, projects]
   );
   const cols = ZOOMS[bp][zoom];
   const layout = useMemo(() => build(list, view, bp, ratios.current, cols), [list, view, bp, cols, ver]);
@@ -220,7 +221,10 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     const p = list.findIndex((pr) => pr.id === id.slice(0, at));
     const i = Number(id.slice(at + 1));
     if (p < 0 || !(i >= 0)) return;
-    setLb({ p, i, rect: (el.querySelector("img") ?? el).getBoundingClientRect() });
+    const f = (el as any)._f as number[] | undefined; // Wall tiles are bent in 3D, so their box isn't the shape you see
+    const base = el.parentElement?.getBoundingClientRect();
+    const rect = f && base ? new DOMRect(base.left + f[0], base.top + f[1], f[2], f[3]) : (el.querySelector("img") ?? el).getBoundingClientRect();
+    setLb({ p, i, rect });
   };
 
   const pick = (v: View) => {
@@ -245,6 +249,45 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     anchor.current = Math.max(0, at);
     setZoom(z);
   };
+
+  // trackpad pinch (and Ctrl + wheel) zooms the Grid, same steps as the + / - buttons
+  const zoomRef = useRef(zoomBy);
+  zoomRef.current = zoomBy; // always the latest, so the listeners below never go stale
+  useEffect(() => {
+    if (view !== "Grid") return;
+    let acc = 0;
+    let lock = 0; // time until the next step is allowed, so one pinch moves one step
+    const step = (d: number) => {
+      const now = performance.now();
+      if (now < lock) return;
+      lock = now + 700;
+      zoomRef.current(d);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return; // normal two-finger scrolling is untouched
+      e.preventDefault(); // stops the browser zooming the whole page
+      acc += e.deltaY;
+      if (Math.abs(acc) < 30) return;
+      step(acc < 0 ? 1 : -1); // fingers spread = zoom in
+      acc = 0;
+    };
+    // Safari reports pinches as gesture events instead
+    const onGesture = (e: Event) => e.preventDefault();
+    const onChange = (e: Event) => {
+      e.preventDefault();
+      const s = (e as unknown as { scale: number }).scale;
+      if (s > 1.2) step(1);
+      else if (s < 0.8) step(-1);
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("gesturestart", onGesture);
+    window.addEventListener("gesturechange", onChange);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("gesturestart", onGesture);
+      window.removeEventListener("gesturechange", onChange);
+    };
+  }, [view]);
 
   const pickTab = (t: Tab) => {
     if (t === tab) return;
@@ -405,6 +448,13 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     };
   }, [layout, view]);
 
+    // hovering a tile lights up its whole project and dims the rest
+  const hoverProject = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    const p = e.type === "pointerleave" ? null : (e.target as HTMLElement).closest<HTMLElement>("[data-p]")?.dataset.p ?? null;
+    fieldRef.current?.querySelectorAll<HTMLElement>(".sq__tile").forEach((t) => t.classList.toggle("is-dim", p !== null && t.dataset.p !== p));
+  };
+
   // memoised, so a name change never re-renders the images
   const field = useMemo(
     () => (
@@ -412,20 +462,46 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
         className={"sq__field" + (morph ? " is-morph" : "")}
         data-view={view}
         ref={fieldRef}
+        onPointerOver={hoverProject}
+        onPointerLeave={hoverProject}
         style={{ "--h": layout.total, "--cols": layout.cols, "--hn": layout.gaps } as CSSProperties}
       >
         {layout.items.map((it, i) => {
           const id = `${list[it.p].id}:${it.k}`; // the same image keeps the same tile when the category changes
+          const vsrc = list[it.p].videos?.[it.src]; // set when this tile is a video
           return (
           <figure
             className="sq__tile"
             data-id={id}
+            data-p={it.p}
             key={id}
             style={{ "--x": it.x, "--y": it.y, "--ar": it.ar, "--n": it.n ?? 0, "--s": it.s ?? 1 } as CSSProperties}
           >
             <figcaption className="sq__cap" aria-hidden="true">
-              {String((it.k ?? i) + 1).padStart(2, "0")}
+              <span className="sq__cap-name">{it.k === 0 ? list[it.p].name : ""}</span>
+              <span className="sq__cap-num">{String((it.k ?? i) + 1).padStart(2, "0")}</span>
             </figcaption>
+              {vsrc ? (
+              <video
+                src={vsrc}
+                aria-label={it.alt}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                onLoadedMetadata={(e) => {
+                  const v = e.currentTarget;
+                  if (!v.videoWidth) return;
+                  const r = v.videoWidth / v.videoHeight;
+                  v.parentElement?.style.setProperty("--ar", String(r));
+                  if (ratios.current.get(it.src) !== r) {
+                    ratios.current.set(it.src, r);
+                    bump();
+                  }
+                }}
+              />
+            ) : (
             <img
               src={it.src}
               srcSet={srcSet(it.src)}
@@ -453,6 +529,8 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
                 img.src = `https://picsum.photos/id/${BACKUP[i % BACKUP.length]}/480/600`;
               }}
             />
+            )}
+            {list[it.p].videos?.[it.src] && <span className="sq__play" aria-hidden="true" />}
           </figure>
           );
         })}
@@ -462,6 +540,23 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   );
 
   const project = list[active] ?? list[0];
+
+  // videos play only while near the screen, so a long Grid never runs them all at once
+  useEffect(() => {
+    const f = fieldRef.current;
+    if (!f || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }),
+      { rootMargin: "200px" }
+    );
+    f.querySelectorAll("video").forEach((v) => io.observe(v));
+    return () => io.disconnect();
+  }, [layout, view]);
 
   // each list has a header with a collapse button, the same chip as Info
   const tabsList = (
@@ -540,7 +635,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
 
       {lb && list[lb.p] && <Lightbox list={list} start={{ p: lb.p, i: lb.i }} origin={lb.rect} onClose={() => setLb(null)} />}
 
-      {project && view !== "List" && (
+      {project && (view === "Snap" || view === "Wall") && (
         <div className="sq__id">
           {info && (
             <ul className="sq__panel" id="sq-info-panel" key={"info-" + project.id}>

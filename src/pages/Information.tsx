@@ -513,7 +513,8 @@ export default function Information() {
           </ul>
         </section>
       </div>
-            <div className="information__hub" ref={hubRef} aria-hidden="true" />
+      <img className="information__lore" src="/information/lore-gradient.png" alt="My lore" draggable={false} decoding="async" loading="lazy" />
+      <div className="information__hub" ref={hubRef} aria-hidden="true" />
       <Suspense fallback={null}>
         <ThreadIndex headRef={hubRef} landRef={landRef} />
       </Suspense>

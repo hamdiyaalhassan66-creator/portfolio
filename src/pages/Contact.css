@@ -1,121 +1,12 @@
-.contact {
-  --u: calc(100vw / 1728); /* 1 Figma px at the current screen width */
-  --ink: #1F1313;
-  --face-w: calc(var(--u) * 350);
-
-  position: relative;
-  height: 100vh;
-  height: 100dvh; /* exactly one screen, no scrolling */
-  margin-top: -40px; /* cancels the sticky header's 40px, like the Information page */
-  background: #FCF8F5;
-  color: #FCF8F5; /* light text on the dark scrim, same as the work detail info overlay */
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-  overflow: clip;
-}
-
-/* frosted overlay: a flat tint instead of backdrop-filter, which is very costly on a full screen */
-.contact::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: rgba(31, 19, 19, 0.6); /* same scrim as the work detail info overlay */
-  pointer-events: none;
-}
-
-/* the blurred faces */
-.contact__faces {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  z-index: 0;
-  display: flex;
-  align-items: center;
-  height: calc(var(--face-w) * 1.037);
-  transform: translateY(calc(-50% - var(--u) * 167)); /* Figma: 167px above the middle */
-  opacity: 0.6;
-  pointer-events: none;
-  user-select: none;
-}
-.contact__track {
-  display: flex;
-  align-items: center;
-  flex: none;
-  width: max-content;
-  will-change: transform;
-  animation: contact-scroll 45s linear infinite; /* same speed as the Information page */
-}
-@keyframes contact-scroll {
-  to { transform: translateX(-33.3333%); } /* a third of the track = one full set of faces */
+/* same page as Information (faces strip, intro, label/value blocks), without the scroll-split */
+.contact.information {
+  min-height: 100vh;
+  min-height: max(100dvh, calc(var(--u) * 1000)); /* at least one screen; the blocks are positioned like Information, so this sets the page length */
 }
 @media (prefers-reduced-motion: reduce) {
-  .contact__track { animation: none; }
-}
-.contact__face {
-  position: relative;
-  flex: none;
-  width: var(--face-w);
-  margin-right: calc(var(--face-w) * 0.229); /* the gap sits on each face so the loop has no jump */
-  filter: blur(clamp(12px, calc(var(--u) * 25), 30px)); /* blurred per face, so it is rasterised once and only the layer moves */
-}
-.contact__face img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.contact .contact__sticker {
-  position: absolute;
-  left: calc(var(--face-w) * 0.134);
-  top: calc(var(--face-w) * 0.252);
-  width: calc(var(--face-w) * 0.783);
-  filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.6));
+  .contact .information__track { animation: none; }
 }
 
-/* the text block: 668px wide, centred, its top 730px down in the 1117px design */
-.contact__content {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + var(--u) * 131.5); /* was 171.5, raised by 40 */
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: calc(var(--u) * 668);
-  transform: translateX(-50%);
-}
-
-/* each row: a grey label bar on the left, the values on the right, no gap between them */
-.contact__row {
-  display: flex;
-  align-items: flex-start;
-  min-height: 24px;
-}
-.contact__row--tall { min-height: 40px; }
-.contact__label {
-  box-sizing: border-box;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 24px;
-  margin: 0;
-  padding: 0 0 8px;
-  background: rgba(252, 248, 245, 0.2);
-  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
-  letter-spacing: var(--label-ls);
-  text-transform: uppercase;
-  color: #FCF8F5;
-}
-.contact__vals {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-}
 .contact a { color: inherit; text-decoration: none; }
 .contact .contact__link { text-decoration: underline; }
 
@@ -140,23 +31,7 @@
   margin-left: 8px;
   font-size: var(--label-size);
   white-space: nowrap;
-  color: rgba(252, 248, 245, 0.6);
-}
-
-/* Close: the Info button's own look from InfoButton.css, pinned to the bottom centre of the screen */
-.contact .ibtn.contact__x {
-  position: absolute;
-  left: 50%;
-  bottom: env(safe-area-inset-bottom, 0px);
-  z-index: 3;
-  height: 19px;
-  transform: translateX(-50%);
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-}
-.contact .contact__x svg {
-  width: 16px;
-  height: 16px;
+  color: rgba(31, 19, 19, 0.5);
 }
 
 .contact__phone:focus-visible,
@@ -164,56 +39,16 @@
   outline: 2px solid var(--blue, #BEFF00);
   outline-offset: 3px;
 }
-
 @media (pointer: coarse) {
   .contact__phone,
-  .contact__vals a { touch-action: manipulation; }
+  .contact a { touch-action: manipulation; }
 }
 
-/* tablets and phones: the faces sit above, the block sits at the bottom, Close stays pinned under it */
+/* tablets and phones: normal flow like the Information page, still one screen */
 @media (max-width: 1100px) {
-  .contact {
-    --face-w: clamp(150px, 34vw, 300px);
-    display: flex;
-    flex-direction: column;
-    margin-top: 0; /* the header is not pulled over the page on small screens */
-    height: calc(100dvh - 40px);
-  }
-  .contact__faces {
-    top: clamp(24px, 8dvh, 120px);
-    transform: none;
-  }
-  .contact__content {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
-    width: min(668px, 100%);
-    margin: auto auto 0;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); /* clears the Close button, with the block raised 40px */
-    box-sizing: border-box;
-  }
-}
-
-/* short screens (phones in landscape): the page may scroll inside itself instead of cutting the content off */
-@media (max-width: 1100px) and (max-height: 560px) {
-  .contact { overflow: hidden auto; }
-  .contact__content {
-    gap: 16px;
-    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-/* phones: 0 side margin, the label sits above its values with no gap */
-@media (max-width: 700px) {
-  .contact__content { width: 100%; }
-  .contact__row,
-  .contact__row--tall { flex-direction: column; min-height: 0; }
-  .contact__label { flex: none; width: min(334px, 100%); }
-  .contact__vals { flex: none; width: 100%; }
-  .contact__copied {
-    left: 100%;
-    margin-left: 8px;
+  .contact.information {
+    min-height: calc(100dvh - 40px);
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 }
 

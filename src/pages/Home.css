@@ -30,6 +30,11 @@
 @keyframes works-in {
   from { opacity: 0; }
 }
+@media (min-width: 901px) {
+  .works__stage { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; overscroll-behavior-x: none; } /* vertical swipes still scroll, sideways ones drag the strip */
+  .works__stage a { -webkit-user-drag: none; }
+  .works__stage.is-dragging { cursor: grabbing; user-select: none; }
+}
 
 /* this page: the header lets the panels show through the band under the links and stays on top of them */
 body:has(.works) .header {
@@ -114,6 +119,19 @@ body:has(.works) .header {
 @keyframes work-video-in {
   from { opacity: 0; }
 }
+
+/* pixelated reveal: covers the photo, redrawn in growing resolution, then hidden (see PixelCover.tsx) */
+.work__pixels {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* above the label (2) and the cover link (1) */
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.work__media .work__shot { transform: none; } /* the 1.04 zoom made the photo sit larger than the canvas copy */
+.work__pixels[hidden] { display: none; }
 
 /* the whole card is a link; the label sits above it so its buttons still work */
 .work__cover {
@@ -230,9 +248,14 @@ body:has(.works) .header {
 .works__ui {
   position: fixed;
   top: 60px; /* the bottom of the hanging nav tab */
-  right: 65.32%; /* the Work tab's right edge: the nav starts at 18.35% and each tab is 16.33% wide */
+  right: calc((100% - 8px) * 0.6532); /* the Work tab's right edge: the nav now spans the screen minus the 8px left margin, and each tab is 16.33% of that */
   z-index: 8;
   pointer-events: none; /* only the buttons take clicks */
+}
+/* the nav tabs shrink to 12px while scrolling (Header.css), the View button follows them up */
+@media (min-width: 768px) {
+  .works__ui { transition: top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  body:has(.header__nav.is-scrolling) .works__ui { top: 12px; }
 }
 .works__views {
   display: flex;
@@ -352,3 +375,6 @@ body:has(.works) .header {
 @media (max-width: 767px) {
   .works__ui { right: env(safe-area-inset-right, 0px); }
 }
+/* work page: hide the page scrollbar (scrolling still works) */
+html:has(.works) { scrollbar-width: none; scrollbar-gutter: auto; } /* beats the scrollbar-gutter: stable in SideQuests.css */
+html:has(.works)::-webkit-scrollbar { display: none; }

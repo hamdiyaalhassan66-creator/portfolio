@@ -36,6 +36,11 @@
   --title-lh: 1;
   --title-ls: -0.02em;
 
+  /* subtitle text: project names above the Grid images. 18px at the 1728 frame, smaller than the title */
+  --sub-size: clamp(15px, calc(100vw * 18 / 1728), 20px);
+  --sub-lh: 1;
+  --sub-ls: -0.02em;
+
   /* label text: small uppercase UI text (detail rows, tags, captions) */
   --label-size: 13px;
   --label-lh: 15px;
@@ -93,6 +98,7 @@ img {
 }
 
 body {
+  padding: 0 8px 8px; /* 8px left and right, 8px bottom, for the whole portfolio */
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);

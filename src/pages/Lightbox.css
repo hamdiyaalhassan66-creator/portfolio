@@ -6,7 +6,8 @@ html.lb-open body {
 
 /* full-screen slideshow: the Contact page's frosted background (blurred picture + flat cream tint), sharp corners everywhere */
 .lb {
-  --strip: clamp(40px, 5.2vw, 72px); /* height and width of the filmstrip thumbnails */
+  --strip: calc(40 * var(--u)); /* filmstrip height (Figma: 40px) */
+  --th: calc(80 * var(--u)); /* thumbnail width (Figma: 80px) */
   --ease: cubic-bezier(0.65, 0, 0.2, 1);
   position: fixed;
   inset: 0;
@@ -71,8 +72,8 @@ html.lb-open body {
   position: absolute;
   z-index: 4;
   top: env(safe-area-inset-top, 0px);
-  left: env(safe-area-inset-left, 0px);
-  right: env(safe-area-inset-right, 0px);
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px) - var(--sbw, 0px)); /* --sbw cancels the page's reserved scrollbar gutter */
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -82,7 +83,7 @@ html.lb-open body {
 .lb__left {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   min-width: 0;
   max-width: 100%;
 }
@@ -93,7 +94,7 @@ html.lb-open body {
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  background: #908DFF;
+  background: #BEFF00;
   text-transform: none;
   white-space: nowrap;
 }
@@ -103,13 +104,13 @@ html.lb-open body {
   text-overflow: ellipsis;
   padding-bottom: 0.2em; /* room for descenders inside the clip... */
   margin-bottom: -0.2em; /* ...without changing the strip's height */
-  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
-  letter-spacing: var(--title-ls);
+  font: 500 clamp(20px, calc(32 * var(--u)), 40px)/0.94 var(--font-sans);
+  letter-spacing: -0.04em;
 }
 .lb__cat {
   flex: none;
-  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
-  letter-spacing: var(--title-ls);
+  font: 500 clamp(20px, calc(32 * var(--u)), 40px)/0.94 var(--font-sans);
+  letter-spacing: -0.01em;
   color: rgba(31, 19, 19, 0.5);
 }
 .lb__right {
@@ -118,53 +119,80 @@ html.lb-open body {
   align-items: flex-start;
 }
 .lb__count {
-  position: absolute; /* sits against .lb__top, so it centers on the screen, not inside the right group */
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  position: absolute;
+  z-index: 4;
+  top: env(safe-area-inset-top, 0px);
+  left: calc(50% - 24px);
+  width: 48px;
+  text-align: center;
   white-space: nowrap;
-  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
-  letter-spacing: var(--label-ls);
+  mix-blend-mode: difference;
+  color: #fff; /* with difference, white inverts whatever is behind it */
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* the Info button's own look from InfoButton.css, only the size is set here (17px text, 16px icon) */
 .lb .ibtn {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: var(--body-lh);
+  min-height: 0; /* cancels the 28px from InfoButton.css */
+  padding: 0;
+  border-radius: 0;
+  background: #E6E2DF;
+  color: #1F1313;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
+  text-transform: none;
 }
 .lb .ibtn svg {
   width: 16px;
   height: 16px;
+  margin-bottom: 1px;
 }
-
-/* the project's description, centre left. Same flat strip as the Info panel, clicks pass through to the left half */
-.lb__desc {
-  position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: env(safe-area-inset-left, 0px);
-  transform: translateY(-50%);
-  width: fit-content;
-  max-width: clamp(160px, 20vw, 360px);
+@media (hover: hover) {
+  .lb .ibtn:hover { background: #DAD5D1; }
+}
+.lb__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: clamp(220px, 24vw, 420px);
   margin: 0;
   padding: 0;
+  background: #F1ECEA;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
   text-transform: none;
-  pointer-events: none;
-  animation: lb-in 0.3s ease; /* fades in again when you change project */
+  animation: lb-in 0.3s ease;
 }
+.lb__panel p { margin: 0; }
+.lb__panel ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lb__panel p + ul { margin-top: 8px; } /* space between the description and the tags */
 
 /* the current image, as large as fits above the filmstrip. The old one slides out while the new one slides in */
 .lb__stage {
   position: absolute;
   z-index: 3;
-  inset: calc(56px + env(safe-area-inset-top, 0px)) 16px calc(var(--strip) + 56px + env(safe-area-inset-bottom, 0px));
+  inset: 0 auto var(--strip) 0; /* stops above the filmstrip */
+  box-sizing: border-box;
+  padding: 72px 0 24px; /* clears the name and Info chip on top, and Previous / Next project below */
+  width: 100%;
   display: grid;
-  place-items: center;
+  place-items: center; /* centred horizontally and vertically */
   pointer-events: none; /* clicks fall through to the left and right halves */
 }
+/* (removed: the frame is sized in the script from each image's own ratio, so nothing is cropped) */
 /* the frame is sized in JS to the image's aspect ratio (as large as fits) and glides between sizes */
 .lb__frame {
   position: relative;
@@ -199,7 +227,7 @@ html.lb-open body {
 .lb__bottom {
   position: absolute;
   z-index: 4;
-  bottom: calc(var(--strip) + env(safe-area-inset-bottom, 0px));
+  bottom: env(safe-area-inset-bottom, 0px);
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
   display: flex;
@@ -212,10 +240,14 @@ html.lb-open body {
   position: absolute;
   z-index: 5;
   bottom: env(safe-area-inset-bottom, 0px);
-  left: env(safe-area-inset-left, 0px);
-  right: env(safe-area-inset-right, 0px);
-  height: var(--strip);
+  left: 50%;
+  transform: translateX(-50%); /* centred on the screen */
+  width: max-content; /* hugs the thumbnails */
+  max-width: calc(100% - 320px); /* a long project scrolls sideways instead of running under Previous and Next */
+  height: calc(var(--strip) + 30px); /* room for the hovered thumbnail to grow (keep in sync with GROW) */
   display: flex;
+  align-items: flex-end; /* thumbnails grow upward from the bottom edge */
+  pointer-events: none; /* the empty band above the thumbnails doesn't block the left and right click zones */
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -228,8 +260,9 @@ html.lb-open body {
 .lb__strip > :last-child { margin-right: auto; }
 .lb__th {
   flex: none;
-  width: var(--strip);
-  height: var(--strip);
+  width: var(--th);
+  height: calc(var(--strip) + var(--grow, 0px)); /* --grow is animated from Lightbox.tsx */
+  pointer-events: auto;
   margin: 0;
   padding: 0;
   border: 0;
@@ -242,7 +275,8 @@ html.lb-open body {
 @media (hover: hover) {
   .lb__th:hover { opacity: 0.85; }
 }
-.lb__th img {
+.lb__th img,
+.lb__th video {
   display: block;
   width: 100%;
   height: 100%;
@@ -258,15 +292,17 @@ html.lb-open body {
 /* tablets and phones: the image fills the width, so there is no room beside it */
 @media (max-width: 1024px) {
   .lb__desc { display: none; }
-  .lb__stage { inset: calc(48px + env(safe-area-inset-top, 0px)) 12px calc(var(--strip) + 48px + env(safe-area-inset-bottom, 0px)); }
+  .lb__stage { width: 100%; }
+  .lb__strip { max-width: 100%; }
 }
 
 /* phones: the image runs edge to edge */
 @media (max-width: 700px) {
-  .lb { --strip: 56px; } /* bigger thumbnails to tap */
+  .lb { --strip: 48px; --th: 96px; } /* bigger thumbnails to tap */
   .lb__stage { left: 0; right: 0; }
   .lb__left { max-width: calc(50% - 44px); } /* never runs into the centered counter */
   .lb__bg { filter: blur(12px); } /* cheaper on phone GPUs */
+  .lb__stage { padding: 64px 0 16px; }
 }
 
 /* small phones: the category drops out, the name keeps the room */
@@ -279,3 +315,5 @@ html.lb-open body {
   .lb__frame { transition: none; }
   .lb__th { transition: none; }
 }
+video.lb__img { width: 100%; height: 100%; object-fit: contain; background: #1F1313; }
+.lb__th { position: relative; } /* only if .lb__th doesn't already have a position */

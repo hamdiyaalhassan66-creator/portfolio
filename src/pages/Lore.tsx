@@ -43,7 +43,7 @@ export default function Lore() {
   }
 
   return (
-    <main className="lore">
+    <main className="lore is-dark">
       <h1 className="sr-only">The Lore</h1>
 
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">

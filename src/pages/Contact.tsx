@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
-import "./InfoButton.css"; // the Info button's styles, so Close looks exactly like it (adjust the path if the file lives elsewhere)
+import "./Information.css"; // the faces strip and text blocks are shared with the Information page (adjust the path if needed)
 import "./Contact.css";
 
 const EMAIL = "hamdiyaalhassan66@gmail.com";
@@ -9,10 +8,10 @@ const PHONE = "+233 54 330 9548";
 
 // same five heads as the Figma strip, same images as the Information page
 const FACES = [
-  { id: "a", src: "face-purple.png" },
-  { id: "b", src: "face-red.png" },
-  { id: "c", src: "face-lime.png" },
-  { id: "d", src: "portrait-burgundy.png", sticker: "glasses-sticker.png" },
+  { id: "a", src: "face-purple.webp" },
+  { id: "b", src: "face-red.webp" },
+  { id: "c", src: "face-lime.webp" },
+  { id: "d", src: "portrait-burgundy.webp", sticker: "glasses-sticker.webp" },
 ];
 
 const SOCIALS = [
@@ -21,13 +20,13 @@ const SOCIALS = [
   { label: "X", href: "#" },
 ];
 
-// one row: a grey label bar on the left, the values on the right
-function Row({ label, tall, children }: { label: string; tall?: boolean; children: ReactNode }) {
+// one block: grey label on the left, the values on the right (same as the Information page)
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className={"contact__row" + (tall ? " contact__row--tall" : "")}>
-      <h2 className="contact__label">{label}</h2>
-      <div className="contact__vals">{children}</div>
-    </div>
+    <section className="information__block">
+      <h2 className="information__label">{label}</h2>
+      <div className="information__list">{children}</div>
+    </section>
   );
 }
 
@@ -63,45 +62,31 @@ function Phone({ value }: { value: string }) {
 }
 
 export default function Contact() {
-  const navigate = useNavigate();
-  // go back to where you came from, or to the work page if this is the first page opened
-  const close = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
-
-  // the page is one screen, nothing scrolls while it is open
-  useEffect(() => {
-    const html = document.documentElement;
-    const prev = [html.style.overflow, document.body.style.overflow];
-    html.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prev[0];
-      document.body.style.overflow = prev[1];
-    };
-  }, []);
 
   return (
-    <main className="contact">
-      {/* blurred strip of faces, loops like the Information page */}
-      <div className="contact__faces" aria-hidden="true">
-        <div className="contact__track">
+    <main className="contact information">
+      <p className="information__intro">
+        Let’s make something together. Reach out for projects, collaborations or just to say hi.
+      </p>
+
+      <div className="information__faces" aria-hidden="true">
+        <div className="information__track">
           {[...FACES, ...FACES, ...FACES].map((f, i) => (
-            <div className={`contact__face contact__face--${f.id}`} key={i}>
-              <img src={`/information/${f.src}`} alt="" draggable={false} decoding="async" loading={i < FACES.length ? "eager" : "lazy"} />
-              {f.sticker && (
-                <img className="contact__sticker" src={`/information/${f.sticker}`} alt="" draggable={false} decoding="async" />
-              )}
+            <div className={`face face--${f.id}`} key={i}>
+              <img src={`/information/${f.src}`} alt="" draggable={false} decoding="async" loading="eager" />
+              {f.sticker && <img className="face__sticker" src={`/information/${f.sticker}`} alt="" draggable={false} decoding="async" />}
             </div>
           ))}
         </div>
       </div>
 
-      <div className="contact__content">
-        <Row label="Reach me" tall>
+      <div className="information__sections">
+        <Row label="Reach me">
           <a className="contact__link" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           <Phone value={PHONE} />
         </Row>
 
-        <Row label="For collaborations" tall>
+        <Row label="For collaborations">
           <a className="contact__link" href={`mailto:${EMAIL}?subject=Collaboration`}>{EMAIL}</a>
         </Row>
 
@@ -117,13 +102,6 @@ export default function Contact() {
           ))}
         </Row>
       </div>
-
-      <button type="button" className="ibtn contact__x" onClick={close}>
-        <span>Close</span>
-        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3.3 2.2 8 6.9l4.7-4.7 1.1 1.1L9.1 8l4.7 4.7-1.1 1.1L8 9.1l-4.7 4.7-1.1-1.1L6.9 8 2.2 3.3z" fill="currentColor" />
-        </svg>
-      </button>
     </main>
   );
 }

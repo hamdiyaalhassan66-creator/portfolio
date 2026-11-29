@@ -1,13 +1,10 @@
 [
   {
+    "approach": "- The hero section combines a clear message, “Shaping the future of design in Africa,” with real event photos that immediately show the community behind dEX.\n\n- Education, Community, and Advocacy give visitors a clear idea of what dEX is about without having to dig through all its different programmes.\n\n- The featured projects section highlights the dEX Design Conference and dEX Labs, giving each one enough space to stand out.\n\n- Impact snapshots, testimonials, and partner logos are included right on the homepage, helping visitors understand the work dEX does and the people it reaches.",
     "blurb": "blurb",
+    "challenge": "dEX does many things, from annual conferences and end-of-month labs to advocacy and research. Before, those were hard to read as one story. The website had to be clear for first-time visitors and useful for partners and sponsors.",
     "client": "dEX Ghana",
     "collaborators": [
-      {
-        "_key": "67cc5efec64f",
-        "name": "Oxegene",
-        "role": "Agency"
-      },
       {
         "_key": "ddcc442f47b5",
         "name": "Hamdiya Alhassan",
@@ -20,96 +17,104 @@
       }
     ],
     "deliverables": "Website Design",
-    "description": "A platform for building, connecting, and championing Africa's design community.\", description: \"A website design done for dEX Ghana. It is essentially a platform for building, connecting, educating, and championing Africa's design community.",
+    "description": "dEX Ghana is a design community in Ghana that organises annual conferences, free monthly labs, research, and community programmes for designers across Africa. Its website is the front door to all of that, so it had to do a lot: explain what dEX is, show the work, and get people to join in.",
     "detailMedia": [
       {
         "h": 2880,
         "type": "image",
-        "url": "https://cdn.sanity.io/images/24o55ynn/production/418bb2ae814ae4e5726d0298cc5ba7903185acd9-2160x2880.webp",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/823a54e796e2fd7a4494c27c1aa0f6572dc46596-2160x2880.webp",
         "w": 2160
-      },
-      {
-        "h": 4320,
-        "type": "image",
-        "url": "https://cdn.sanity.io/images/24o55ynn/production/7cc426383aac8ce855ecfd96eb527e708e2a58b4-5760x4320.png",
-        "w": 5760
-      },
-      {
-        "h": null,
-        "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/5185e2e9536148942bfb7422e27e4ed4e782a723.webm",
-        "w": null
-      },
-      {
-        "h": 4320,
-        "type": "image",
-        "url": "https://cdn.sanity.io/images/24o55ynn/production/f27d216641f19e38aae9dfbdce832a78a29a5ce6-3240x4320.png",
-        "w": 3240
-      },
-      {
-        "h": null,
-        "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/0297aa906e47414a76df0081955d72c421f8d1a0.webm",
-        "w": null
-      },
-      {
-        "h": null,
-        "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/3b25368934653d4c3b6406c1383f0de66b796185.webm",
-        "w": null
-      },
-      {
-        "h": null,
-        "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/20ae4b79ccdf007570c8a1da8951fa0128e9cb22.webm",
-        "w": null
-      },
-      {
-        "h": null,
-        "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/2fc4c21391c2c044e3c37a5b9dbbfb5b8dc4062c.webm",
-        "w": null
-      },
-      {
-        "h": null,
-        "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/173cb8a1c319e2f2438a23795a048cb012eff057.webm",
-        "w": null
-      },
-      {
-        "h": 4320,
-        "type": "image",
-        "url": "https://cdn.sanity.io/images/24o55ynn/production/eb82d0a71164293e1554fb1f7d8d42ff04a91d37-7680x4320.png",
-        "w": 7680
       },
       {
         "h": 2160,
         "type": "image",
-        "url": "https://cdn.sanity.io/images/24o55ynn/production/773f4c5cca93df68cf58c447f1c189b34fdd94ac-2880x2160.webp",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/64d9478ad3b16bea1f8c72d070228e94b6487a19-2880x2160.webp",
         "w": 2880
       },
       {
-        "h": 5760,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/d30de301511706e78cb9154d870e234cb9400ddd.webm",
+        "w": null
+      },
+      {
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/2b4a565e3319026cdb307f67a1af750fa9bb16dd.webm",
+        "w": null
+      },
+      {
+        "h": 2880,
         "type": "image",
-        "url": "https://cdn.sanity.io/images/24o55ynn/production/744ff07755d2304bd8b89a30462c62bea79df7aa-4320x5760.png",
-        "w": 4320
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/b48eea20e18ee4dd6211761a54f97e2d139cd00e-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/72f1cc4540ea9c51aeccbe62f93b0e24db677874.webm",
+        "w": null
+      },
+      {
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/d51ccfc68c8587a4fd628467556f3322a243e6a5.webm",
+        "w": null
+      },
+      {
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/bfe62c4f39551a17f75668cfdf021784fff6e432.webm",
+        "w": null
+      },
+      {
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/f61902892eddbff06b5d933cc421b818a58d5e93.webm",
+        "w": null
+      },
+      {
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/ab432ef24517d3ab77a2d1202ee2ba7f31ce5dd0-3840x2160.webp",
+        "w": 3840
+      },
+      {
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/5ea09ce7c11aa6b2d10cd90ea194b607db2016f4-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/262aa0b65302819486d07ade7e965956f3e04531-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/75f01ec4f4f7299c82e6824dc13f6c5088ca37b7-2160x2880.webp",
+        "w": 2160
       }
     ],
     "id": "dex-ghana",
     "industry": "Community",
     "link": "https://dexghana.org/",
     "name": "dEX Ghana",
-    "role": "Website Designer",
-    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/418bb2ae814ae4e5726d0298cc5ba7903185acd9-2160x2880.webp",
+    "results": "A clean, content-focused website that brings everything dEX does together under one clear mission. Visitors can easily get involved, explore partnership opportunities, or find out more about the conference without having to click through too many pages.",
+    "role": "I designed the website end to end: structure, UI, and the design system. I also handled research, wireframes, prototyping, and brand alignment.",
+    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/87603cf89b19e91ac02c59a159caa946bc7b2ab7-2160x2880.webp",
     "video": "https://cdn.sanity.io/files/24o55ynn/production/2e2704f1d8c5fa18de2006a77163a5190784724a.webm",
     "year": "2026",
     "images": [
-      "https://cdn.sanity.io/images/24o55ynn/production/418bb2ae814ae4e5726d0298cc5ba7903185acd9-2160x2880.webp",
-      "https://cdn.sanity.io/images/24o55ynn/production/7cc426383aac8ce855ecfd96eb527e708e2a58b4-5760x4320.png",
-      "https://cdn.sanity.io/images/24o55ynn/production/f27d216641f19e38aae9dfbdce832a78a29a5ce6-3240x4320.png",
-      "https://cdn.sanity.io/images/24o55ynn/production/eb82d0a71164293e1554fb1f7d8d42ff04a91d37-7680x4320.png",
-      "https://cdn.sanity.io/images/24o55ynn/production/773f4c5cca93df68cf58c447f1c189b34fdd94ac-2880x2160.webp",
-      "https://cdn.sanity.io/images/24o55ynn/production/744ff07755d2304bd8b89a30462c62bea79df7aa-4320x5760.png"
+      "https://cdn.sanity.io/images/24o55ynn/production/823a54e796e2fd7a4494c27c1aa0f6572dc46596-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/64d9478ad3b16bea1f8c72d070228e94b6487a19-2880x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/b48eea20e18ee4dd6211761a54f97e2d139cd00e-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/ab432ef24517d3ab77a2d1202ee2ba7f31ce5dd0-3840x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/5ea09ce7c11aa6b2d10cd90ea194b607db2016f4-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/262aa0b65302819486d07ade7e965956f3e04531-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/75f01ec4f4f7299c82e6824dc13f6c5088ca37b7-2160x2880.webp"
     ]
   },
   {
@@ -816,7 +821,7 @@
     "industry": "Consulting",
     "link": "https://bitternconsulting.com",
     "name": "Bittern Consulting",
-    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/22b4936f40c29ec1ba71621120155c9648b773f8-2160x2880.webp",
+    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/15128869e8c97e9fd8d5dd0d705f977af225e794-2160x2880.webp",
     "video": "https://cdn.sanity.io/files/24o55ynn/production/b58b66d79792c8d6e68dc6aeb8a23ce1932863e8.webm",
     "year": "2024",
     "images": [

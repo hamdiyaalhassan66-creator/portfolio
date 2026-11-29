@@ -9,7 +9,7 @@ const query = `*[_type == "project" && defined(slug.current) && defined(name)] |
   "video": video.asset->url,
   "detailMedia": detailMedia[defined(asset)]{ "type": _type, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height },
   "thumbnail": thumbnail.asset->url,
-  deliverables, industry, year, client, role, link, collaborators
+  deliverables, industry, year, client, role, challenge, approach, results, link, collaborators
 }`;
 
 const strip = (o) =>
