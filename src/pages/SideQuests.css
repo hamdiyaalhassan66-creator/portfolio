@@ -12,8 +12,8 @@
   text-transform: uppercase;
 }
 
-html:has(.sq) { scrollbar-width: none; } /* no scrollbar on these pages, scrolling still works */
-body:has(.sq) { margin: 0; padding: 0; } /* the page's own side margin, so Snap and Wall run edge to edge */
+html:has(.sq) { scrollbar-width: none; overflow-x: clip; overscroll-behavior-x: none; } /* no scrollbar on these pages, scrolling still works. No sideways scroll or swipe-back */
+body:has(.sq) { margin: 0; padding: 0; overflow-x: clip; } /* the page's own side margin, so Snap and Wall run edge to edge */
 html:has(.sq)::-webkit-scrollbar { display: none; }
 
 .sq__field {
@@ -107,7 +107,7 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
 .sq__field[data-view="Grid"] .sq__tile {
   left: calc(var(--x) * var(--cw));
   top: calc(var(--top) + var(--y) * var(--rh)); /* tiles hang from the top of their row */
-  width: var(--gw);
+  width: calc(var(--gw) + var(--gap) * clamp(0, var(--x) - var(--cols) + 2, 1)); /* the last column also covers the gap, so nothing is left on the right */
   height: calc(var(--lab) + min(var(--gw) / var(--ar, 0.8), var(--gw) * 1.5)); /* the image's own ratio, capped at 2:3 */
   translate: none;
   display: flex;

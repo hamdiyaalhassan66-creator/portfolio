@@ -109,6 +109,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* work page: panels run edge to edge, no side or bottom padding */
+body:has(.works) {
+  padding: 0;
+}
+
 .label {
   font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
   letter-spacing: var(--label-ls);

@@ -136,19 +136,6 @@ export default function Home() {
       window.scrollBy(0, e.deltaX);
     };
     box.addEventListener("wheel", onWheel, { passive: false });
-    // no press needed: moving the cursor sideways over the strip pushes it along
-    const PUSH = 1.6; // strip distance per pixel of cursor travel
-    let hx = 0;
-    const onHover = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      const dx = e.clientX - hx;
-      hx = e.clientX;
-      if (!travel || e.buttons || Math.abs(dx) > 80) return; // ignore jumps when the cursor enters
-      window.scrollBy(0, -dx * PUSH); // cursor right = strip moves right
-    };
-    const onEnter = (e: PointerEvent) => { hx = e.clientX; };
-    box.addEventListener("pointerenter", onEnter);
-    box.addEventListener("pointermove", onHover);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -161,8 +148,6 @@ export default function Home() {
       box.removeEventListener("click", onClick, true);
       box.removeEventListener("dragstart", noGhost);
       box.removeEventListener("wheel", onWheel);
-      box.removeEventListener("pointerenter", onEnter);
-      box.removeEventListener("pointermove", onHover);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
