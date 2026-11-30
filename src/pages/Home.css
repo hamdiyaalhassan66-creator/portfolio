@@ -19,6 +19,9 @@
 /* Drift fills the screen and has its own motion, so the page itself never scrolls */
 .works[data-view="Drift"] { height: var(--ph); }
 
+/* Index scrolls like a normal page; --travel can linger from the Strip view, so reset the height */
+.works[data-view="Index"] { height: auto; min-height: var(--ph); }
+
 /* the panels sit in a stage that stays pinned under the nav while the strip slides */
 .works__stage {
   position: sticky;
@@ -334,8 +337,74 @@ body:has(.works) .header {
   }
 }
 
+/* ---- Index view: text list, preview image on hover ---- */
+.works__index {
+  margin: 0;
+  padding: 40px 8px 40px;
+  list-style: none;
+}
+.idx { border-top: 1px solid rgba(31, 19, 19, 0.15); }
+.idx:last-child { border-bottom: 1px solid rgba(31, 19, 19, 0.15); }
+.idx__link {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  color: rgba(31, 19, 19, 0.35);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.idx__name {
+  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
+  letter-spacing: var(--title-ls);
+}
+.idx__meta,
+.idx__year {
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
+}
+.idx__preview {
+  position: fixed;
+  top: 50%;
+  right: 4vw;
+  z-index: 2;
+  display: block;
+  width: min(26vw, calc(var(--ph) * 0.45));
+  aspect-ratio: 3 / 4;
+  background: #D9D9D9;
+  opacity: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.idx__preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.idx:focus-within .idx__link,
+.works__index:not(:hover) .idx__link { color: #1F1313; } /* all dark at rest */
+.works__index:hover .idx__link { color: rgba(31, 19, 19, 0.35); }
+.works__index .idx:hover .idx__link { color: #1F1313; }
+.idx:focus-within .idx__preview { opacity: 1; }
+@media (hover: hover) {
+  .idx:hover .idx__preview { opacity: 1; }
+}
+.idx__link:focus-visible { outline: 2px solid #1046F9; outline-offset: -2px; }
+@media (hover: none), (max-width: 900px) {
+  .idx__preview { display: none; }
+}
+@media (max-width: 700px) {
+  .idx__link { grid-template-columns: minmax(0, 1fr) auto; }
+  .idx__meta { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .work__shot,
+  .idx__link,
+  .idx__preview,
   .work__chip { transition: none; }
   .works__stage { animation: none; }
 }

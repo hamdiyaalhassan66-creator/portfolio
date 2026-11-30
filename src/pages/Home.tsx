@@ -8,12 +8,13 @@ import "./Home.css";
 
 const Drift = lazy(() => import("./Drift"));
 
-const VIEWS = ["Strip", "Drift"] as const; // add new showcase styles here
+const VIEWS = ["Strip", "Index", "Drift"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
 
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 // lets the browser pick the smallest file that fits: portrait cards are narrow, landscape ones are wide
 const SIZES_P = "(max-width: 700px) 100vw, (max-width: 900px) 50vw, 75vh";
+const SIZES_I = "30vw"; // index hover preview
 
 const Arrow = () => (
   <svg className="work__arrow" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -249,10 +250,32 @@ export default function Home() {
             })}
           </div>
         </div>
+      ) : view === "Index" ? (
+        <ul className="works__index" aria-label="Projects">
+          {PROJECTS.map((p) => {
+            const still = p.thumbnail ?? p.images[0];
+            return (
+              <li key={p.id} className="idx">
+                <Link to={`/works/${p.id}`} className="idx__link">
+                  <span className="idx__name">{p.name}</span>
+                  <span className="idx__meta">{p.deliverables}</span>
+                  <span className="idx__year">{p.year}</span>
+                </Link>
+                {still && (
+                  <picture className="idx__preview" aria-hidden="true">
+                    <source type="image/avif" srcSet={srcSet(still, "avif")} sizes={SIZES_I} />
+                    <source type="image/webp" srcSet={srcSet(still, "webp")} sizes={SIZES_I} />
+                    <img src={still} alt="" loading="lazy" decoding="async" draggable={false} />
+                  </picture>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <Suspense fallback={null}>
-  <Drift />
-</Suspense>
+          <Drift />
+        </Suspense>
       )}
       <div className="works__ui">{viewsList}</div>
     </main>

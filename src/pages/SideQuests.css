@@ -273,7 +273,7 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   flex: 0 1 auto;
   min-width: 0; /* a long name shrinks instead of pushing Info off screen */
   margin: 0;
-  background: #908DFF;
+  background: #BEFF00;
   text-transform: none;
   white-space: nowrap;
   animation: sq-name 0.3s ease; /* replays each time the name changes */
