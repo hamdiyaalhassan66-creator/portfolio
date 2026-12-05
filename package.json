@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n sanity,vite \"node scripts/fetch-projects.mjs --watch\" \"vite\"",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/seo-pages.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "images": "node scripts/optimize-images.mjs",

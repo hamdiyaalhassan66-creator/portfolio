@@ -3,6 +3,9 @@ import { readFile, writeFile } from "node:fs/promises";
 const PROJECT_ID = process.env.SANITY_PROJECT_ID ?? "24o55ynn";
 const DATASET = process.env.SANITY_DATASET ?? "production";
 const OUT = new URL("../src/pages/projects.generated.json", import.meta.url);
+const SITEMAP = new URL("../public/sitemap.xml", import.meta.url);
+const SITE = process.env.SITE_URL ?? "https://dee-space07.vercel.app";
+const PAGES = ["/", "/info", "/side-quests", "/archive", "/lore", "/contact"];
 
 const query = `*[_type == "project" && defined(slug.current) && defined(name)] | order(coalesce(order, 9999) asc) {
   "id": slug.current, name, blurb, description,
@@ -36,6 +39,14 @@ const run = async () => {
         collaborators: p.collaborators ?? [],
       })
     );
+    const urls = [...PAGES, ...projects.map((p) => `/works/${p.id}`)];
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      urls.map((u) => `  <url><loc>${SITE}${u === "/" ? "/" : u}</loc></url>`).join("\n") +
+      `\n</urlset>\n`;
+    const prevMap = await readFile(SITEMAP, "utf8").catch(() => "");
+    if (xml !== prevMap) await writeFile(SITEMAP, xml);
+
     const next = JSON.stringify(projects, null, 2);
     const prev = await readFile(OUT, "utf8").catch(() => "");
     if (next !== prev) {

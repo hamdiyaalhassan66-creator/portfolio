@@ -1,0 +1,91 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+
+const SITE = process.env.SITE_URL ?? "https://dee-space07.vercel.app";
+const NAME = "Hamdiya Alhassan";
+const projects = JSON.parse(await readFile(new URL("../src/pages/projects.generated.json", import.meta.url), "utf8"));
+const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const clip = (s, n = 155) => {
+  const t = String(s ?? "").replace(/\s+/g, " ").trim();
+  return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…";
+};
+const setTag = (src, re, value) => src.replace(re, (_, a, b) => a + esc(value) + b);
+
+const build = ({ path, title, description, image, body, ld }) => {
+  const url = SITE + path;
+  let out = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`);
+  out = setTag(out, /(<meta name="description" content=")[^"]*(")/, description);
+  out = setTag(out, /(<link rel="canonical" href=")[^"]*(")/, url);
+  out = setTag(out, /(<meta property="og:title" content=")[^"]*(")/, title);
+  out = setTag(out, /(<meta property="og:description" content=")[^"]*(")/, description);
+  out = setTag(out, /(<meta property="og:url" content=")[^"]*(")/, url);
+  if (image) out = setTag(out, /(<meta property="og:image" content=")[^"]*(")/, image);
+  out = out.replace(/<main[^>]*data-seo-fallback>[\s\S]*?<\/main>/, () => `<main style="position:absolute;left:-9999px" data-seo-fallback>${body}</main>`);
+  if (ld) {
+    const json = JSON.stringify(ld).replace(/</g, "\\u003c");
+    out = out.replace("</head>", () => `<script type="application/ld+json">${json}</script></head>`);
+  }
+  return out;
+};
+
+const write = async (path, content) => {
+  const dir = new URL(`../dist${path}/`, import.meta.url);
+  await mkdir(dir, { recursive: true });
+  await writeFile(new URL("index.html", dir), content);
+};
+
+// the simple pages: edit these titles and descriptions to match your real page content
+const pages = [
+  { path: "/info", title: `About ${NAME} | UI/UX & Product Designer`, description: "About Hamdiya Alhassan, a UI/UX and product designer and Framer developer based in Accra, Ghana, working with clients across Africa and internationally.", h1: `About ${NAME}`, ld: { "@context": "https://schema.org", "@type": "ProfilePage", url: `${SITE}/info`, mainEntity: { "@id": `${SITE}/#person` } } },
+  { path: "/side-quests", title: `Side Quests | ${NAME}`, description: "Personal and experimental design projects by Hamdiya Alhassan, outside client work.", h1: "Side Quests" },
+  { path: "/archive", title: `Archive | ${NAME}`, description: "An archive of past design work and explorations by Hamdiya Alhassan.", h1: "Archive" },
+  { path: "/lore", title: `The Lore | ${NAME}`, description: "The Lore: the influences and references behind the design work of Hamdiya Alhassan.", h1: "The Lore" },
+  { path: "/contact", title: `Contact ${NAME} | Hire a UI/UX Designer`, description: "Get in touch with Hamdiya Alhassan for freelance UI/UX design, product design and Framer website projects.", h1: "Contact" },
+];
+for (const p of pages) {
+  await write(p.path, build({ ...p, body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p><a href="/">Back to work</a>` }));
+}
+
+// one page per project, straight from Sanity
+for (const p of projects) {
+  const path = `/works/${p.id}`;
+  const url = SITE + path;
+  const desc = clip(p.blurb || p.description) || `${p.name}, a design project by ${NAME}.`;
+  const cover = p.thumbnail ?? p.images?.[0];
+  const image = cover ? `${cover}?w=1200&auto=format&q=85` : undefined;
+  const row = (label, v) => (v ? `<p><strong>${label}:</strong> ${esc(v)}</p>` : "");
+  const body =
+    `<h1>${esc(p.name)}</h1><p>${esc(p.description)}</p>` +
+    row("Deliverables", p.deliverables) + row("Industry", p.industry) + row("Year", p.year) + row("Client", p.client) +
+    row("Role", p.role) + row("Challenge", p.challenge) + row("Approach", p.approach) + row("Results", p.results) +
+    (p.collaborators ?? []).map((c) => row(c.role, c.name)).join("") +
+    `<a href="/">Back to work</a>`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${url}#project`,
+        name: p.name,
+        description: p.description || desc,
+        url,
+        ...(image && { image }),
+        ...(p.industry && { genre: p.industry }),
+        ...(p.deliverables && { keywords: p.deliverables }),
+        ...(/^\d{4}$/.test(p.year ?? "") && { dateCreated: p.year }),
+        creator: { "@id": `${SITE}/#person` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Work", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: p.name, item: url },
+        ],
+      },
+    ],
+  };
+  await write(path, build({ path, title: `${p.name} | ${NAME}`, description: desc, image, body, ld }));
+}
+
+console.log(`SEO pages written: ${pages.length} pages + ${projects.length} projects`);

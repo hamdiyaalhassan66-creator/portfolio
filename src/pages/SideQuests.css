@@ -2,6 +2,7 @@
   --u: calc(100vw / 1728);
   --ink: #1F1313;
   --tw: clamp(110px, 12.5vw, 290px); /* tile width, kept for new styles */
+  --gx: 8px; /* Grid view only: left and right margin (keep in sync with tileY in SideQuests.tsx) */
 
   background: #FCF8F5;
   color: var(--ink);
@@ -83,7 +84,7 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   box-sizing: border-box;
   max-width: min(450px, 100%);
   margin: 0;
-  padding: var(--top) 0 24px; /* the text starts where the thumbnails used to start, 24px before the grid */
+  padding: var(--top) var(--gx) 24px; /* the text starts where the thumbnails used to start, 24px before the grid. Left edge matches the grid margin */
   text-align: left;
   text-transform: none;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
@@ -97,7 +98,8 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
 .sq__cap { display: none; }
 
 .sq__field[data-view="Grid"] {
-  --cw: calc(100vw / var(--cols)); /* cell width, the script then sets the exact value */
+  margin-inline: var(--gx); /* the side margins, only in Grid */
+  --cw: calc((100vw - var(--gx) * 2) / var(--cols)); /* cell width, the script then sets the exact value */
   --gap: clamp(4px, calc(var(--cw) * 0.05), 8px); /* space between tiles */
   --gw: calc(var(--cw) - var(--gap)); /* every image is this wide */
   --lab: 43px; /* 21px name + 8px gap + 14px number chip, all above the image */

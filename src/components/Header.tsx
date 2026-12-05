@@ -142,7 +142,7 @@ export default function Header() {
       <img className="header__logo-img header__logo-img--light" src="/logo-light.svg" alt="" />
     </Link>
     <header className="header">
-      <nav className="header__nav" ref={navRef} onPointerEnter={measureTabs} onPointerMove={handleMove} onPointerLeave={handleLeave}>
+      <nav className="header__nav" aria-label="Primary" ref={navRef} onPointerEnter={measureTabs} onPointerMove={handleMove} onPointerLeave={handleLeave}>
         {links.map(({ to, label, icon }) => (
           <NavLink
             key={to}

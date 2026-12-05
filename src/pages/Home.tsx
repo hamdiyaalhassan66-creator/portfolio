@@ -7,14 +7,14 @@ import PixelCover from "./PixelCover";
 import "./Home.css";
 
 const Drift = lazy(() => import("./Drift"));
+const Cascade = lazy(() => import("./Cascade"));
 
-const VIEWS = ["Strip", "Index", "Drift"] as const; // add new showcase styles here
+const VIEWS = ["Strip", "Cascade", "Drift"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
 
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 // lets the browser pick the smallest file that fits: portrait cards are narrow, landscape ones are wide
 const SIZES_P = "(max-width: 700px) 100vw, (max-width: 900px) 50vw, 75vh";
-const SIZES_I = "30vw"; // index hover preview
 
 const Arrow = () => (
   <svg className="work__arrow" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -31,6 +31,7 @@ export default function Home() {
   const track = useRef<HTMLElement>(null); // the page-tall area the strip slides through
   const stage = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const ui = useRef<HTMLDivElement>(null); // the View button, lined up with the active nav tab
 
   const pick = (v: View) => {
     if (v === view) return;
@@ -160,6 +161,26 @@ export default function Home() {
     };
   }, [view]);
 
+    // right-align the View button with the active nav tab's real edge, at any window width
+  useEffect(() => {
+    const el = ui.current;
+    const tab = document.querySelector<HTMLElement>('.header [aria-current="page"]');
+    if (!el || !tab) return; // falls back to the CSS percentage
+    const set = () => {
+      const r = tab.getBoundingClientRect();
+      if (!r.width) return; // nav hidden (phones), keep the CSS value
+      el.style.setProperty("--right", `${document.documentElement.clientWidth - r.right}px`);
+    };
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(tab);
+    window.addEventListener("resize", set, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", set);
+    };
+  }, []);
+
   // header with a collapse button, the same chip as Info
   const viewsList = (
     <div className="works__views">
@@ -185,6 +206,7 @@ export default function Home() {
 
   return (
     <main className="works" data-view={view} ref={track}>
+      <h1 className="sr-only">Hamdiya Alhassan: UI/UX & product designer and Framer developer in Accra, Ghana. Selected work</h1>
       {view === "Strip" ? (
         <div className="works__stage" ref={stage}>
 
@@ -209,6 +231,7 @@ export default function Home() {
                         <img
                           src={src}
                           alt=""
+                          crossOrigin="anonymous"
                           className="work__shot is-on"
                           loading={n < 2 ? "eager" : "lazy"}
                           fetchPriority={n === 0 ? "high" : "auto"}
@@ -223,7 +246,7 @@ export default function Home() {
                     </div>
 
                   <Link to={`/works/${p.id}`} className="work__cover" tabIndex={-1} aria-hidden="true" draggable={false} />
-                  <PixelCover delay={n < 3 ? n * 120 : 0} />
+                  <PixelCover delay={0} />
 
                   <div className="work__label">
                     {p.deliverables && <p className="work__cat">{p.deliverables}</p>}
@@ -250,34 +273,16 @@ export default function Home() {
             })}
           </div>
         </div>
-      ) : view === "Index" ? (
-        <ul className="works__index" aria-label="Projects">
-          {PROJECTS.map((p) => {
-            const still = p.thumbnail ?? p.images[0];
-            return (
-              <li key={p.id} className="idx">
-                <Link to={`/works/${p.id}`} className="idx__link">
-                  <span className="idx__name">{p.name}</span>
-                  <span className="idx__meta">{p.deliverables}</span>
-                  <span className="idx__year">{p.year}</span>
-                </Link>
-                {still && (
-                  <picture className="idx__preview" aria-hidden="true">
-                    <source type="image/avif" srcSet={srcSet(still, "avif")} sizes={SIZES_I} />
-                    <source type="image/webp" srcSet={srcSet(still, "webp")} sizes={SIZES_I} />
-                    <img src={still} alt="" loading="lazy" decoding="async" draggable={false} />
-                  </picture>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+      ) : view === "Cascade" ? (
+        <Suspense fallback={null}>
+          <Cascade />
+        </Suspense>
       ) : (
         <Suspense fallback={null}>
           <Drift />
         </Suspense>
       )}
-      <div className="works__ui">{viewsList}</div>
+      <div className="works__ui" ref={ui}>{viewsList}</div>
     </main>
   );
 }

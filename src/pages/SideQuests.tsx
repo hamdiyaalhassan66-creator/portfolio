@@ -12,6 +12,7 @@ const builder = imageUrlBuilder(client);
 // the "w=480" in the URL is what sized() and srcSet() swap out for other widths
 const img = (src: any) => builder.image(src).width(480).auto("format").quality(60).url();
 const QUERY = `*[_type == "sideQuest"] | order(order asc) { "id": slug.current, name, category, description, tags, "media": images[]{ ..., "url": select(_type == "video" => asset->url) } }`;
+const ARCHIVE_QUERY = `*[_type == "archiveEntry"] | order(order asc) { "id": _id, name, tags, "media": images[]{ ..., "url": select(_type == "video" => asset->url) } }`;
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
 type Category = "Tools" | "Mobile Apps" | "Creative" | "Game";
@@ -30,34 +31,11 @@ const MORPH = 900; // ms, how long tiles glide when the style changes (keep in s
 const NAV_H = 50; // px, height of the site nav including the hanging tab; tweak if it differs
 const TOP = NAV_H + 40; // the thumbnails start 40px below the nav
 
-// placeholder photos (the same Unsplash ones as the Archive page), swap for your project images
-const PHOTO_IDS = [
-  "1634671459608-2f449da23a5e",
-  "1541908328660-db3f2c9ee652",
-  "1615269258407-02af965f7ef6",
-  "1638317875669-719f70b4c27c",
-  "1568230940446-77e19e3a9fac",
-  "1649289787452-2bac003a4096",
-  "1647580424745-f418ac9adfe8",
-];
-const BACKUP = [64, 1005, 1011, 1027, 91, 177, 338]; // Picsum IDs, used only if an Unsplash link fails
-const photos = (start: number, n: number) =>
-  Array.from(
-    { length: n },
-    (_, i) => `https://images.unsplash.com/photo-${PHOTO_IDS[(start + i) % PHOTO_IDS.length]}?auto=format&fit=crop&w=480&q=60`
-  );
+const BACKUP = [64, 1005, 1011, 1027, 91, 177, 338]; // Picsum IDs, used only if an image fails to load
+
 const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`);
 const srcSet = (src: string) => [240, 360, 480, 720, 1080].map((w) => `${sized(src, w)} ${w}w`).join(", ");
 const sizesFor = (span = 1, cols = 6) => `${Math.round((span * 100) / cols)}vw`; // a tile is one column wide, a landscape tile two
-
-// the Archive page: the same tile field with two blocks of images, no filters or labels
-const ARCHIVE: Project[] = [0, 3].map((s, i) => ({
-  id: "archive-" + i,
-  name: `Archive ${i + 1}`,
-  category: "Creative" as const,
-  tags: ["Archive", "Photography"], // swap for your real tags
-  images: photos(s, 8),
-}));
 
 // TODO: replace with your own copy
 const INTRO = "Side projects and experiments I make outside client work: small tools, apps, prints and games.";
@@ -89,7 +67,7 @@ function build(list: Project[], _view: View, _bp: Bp, ratios: Map<string, number
 // page y (px) of a tile's centre, mirrors the CSS of each style. New styles get a branch here too
 function tileY(it: Item, view: View, W: number, _H: number, cols: number) {
   if (view === "Grid") {
-    const cw = W / cols;
+    const cw = (W - 16) / cols; // 16 = the Grid's left and right margin (2 x --gx in the CSS)
     const gap = Math.min(8, Math.max(4, cw * 0.05)); // same as --gap in the CSS
     return TOP + (it.y + 0.5) * ((cw - gap) * 1.5 + 43 + gap); // same as --rh in the CSS
   }
@@ -100,10 +78,10 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   useScrollWarp();
   const [projects, setProjects] = useState<Project[]>([]); // filled from Sanity
   useEffect(() => {
-    if (archive) return;
+    setProjects([]); // clears the other page's entries when switching between Side Quests and Archive
     let live = true;
     client
-      .fetch(QUERY)
+      .fetch(archive ? ARCHIVE_QUERY : QUERY)
       .then((rows: any[]) => {
         if (!live) return;
         setProjects(
@@ -121,7 +99,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
               return {
                 id: r.id,
                 name: r.name,
-                category: r.category,
+                category: r.category ?? "Creative",
                 description: r.description,
                 tags: r.tags ?? [],
                 images, // photos and videos in the order you set them in Sanity
@@ -172,7 +150,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   useEffect(() => {
     if ((navigator as any).connection?.saveData) return; // images still snap to their ratio as they load
     const run = () => {
-      new Set((archive ? ARCHIVE : projects).flatMap((p) => p.images)).forEach((src) => {
+      new Set(projects.flatMap((p) => p.images)).forEach((src) => {
         if (ratios.current.has(src)) return;
         const im = new Image();
         im.decoding = "async";
@@ -206,7 +184,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   }, [morph]);
 
   const list = useMemo(
-    () => (archive ? ARCHIVE : tab === "All" ? projects : projects.filter((p) => p.category === tab)),
+    () => (archive || tab === "All" ? projects : projects.filter((p) => p.category === tab)),
     [tab, archive, projects]
   );
   const cols = ZOOMS[bp][zoom];

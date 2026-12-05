@@ -248,7 +248,7 @@ function useBox() {
 }
 
 /* ---------- the scroll curve: while you scroll, every image bends like a "<" (middle stays, top and bottom slide right) and settles back ---------- */
-const CURVE = 0.36; // how far the top and bottom slide at full strength, as a share of the image height
+const CURVE = 0.18; // how far the top and bottom slide at full strength, as a share of the image height
 const CURVE_FALL = 0.37; // weaker toward the screen sides
 const CURVE_TAU = 0.62; // s, how slowly the curve fades once you stop
 const STRIPS = 32;
@@ -329,7 +329,7 @@ function Snap({ list, ratios, onActive }: Props) {
     const cx = W / (bp === 0 ? 3 : 6); // same columns as the Grid view: 3 on phones, 6 elsewhere
     const cy = H / 3.4; // rows of dots: with the half-row offset, 4 rows fit on screen
     const wc = 2; // every tile is this many columns wide
-    const gap = cx * 0.4; // space between neighbouring images, was one full column
+    const gap = cx * 0.2; // space between neighbouring images, was one full column
     let x = 0;
     let prev = 0;
     const items = imgs.map((im, i) => {

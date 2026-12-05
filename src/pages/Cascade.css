@@ -1,0 +1,164 @@
+.cascade {
+  position: relative;
+  height: var(--ph, 100svh);
+  overflow: hidden;
+  contain: layout paint;
+  overscroll-behavior: contain;
+  perspective: 3200px;
+  perspective-origin: 50% 42%;
+  touch-action: none; /* vertical drags move the stack, the page itself never scrolls here */
+  user-select: none;
+  -webkit-user-select: none;
+  animation: cascade-in 0.4s ease;
+}
+@keyframes cascade-in {
+  from { opacity: 0; }
+}
+/* the stack fades into white toward the bottom of the screen */
+.cascade::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 20%;
+  z-index: 999; /* above the cards, below the labels and the cursor */
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #FFFFFF);
+  pointer-events: none;
+}
+
+.cascade__card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--cw, 40vw);
+  height: var(--ch, 25vw);
+  opacity: 0; /* Cascade.tsx sets opacity and transform every frame */
+  will-change: transform;
+  backface-visibility: hidden;
+  contain: layout paint style;
+}
+.cascade__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #D9D9D9; /* shows while a photo loads */
+  box-shadow: none;
+}
+.cascade__face picture { display: contents; }
+.cascade__face img,
+.cascade__video {
+  -webkit-user-drag: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cascade__video {
+  pointer-events: none;
+  animation: cascade-in 0.4s ease both; /* fades in over the still */
+}
+.cascade__hit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.cascade__hit:focus-visible { outline: 2px solid #1046F9; outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .cascade__hit[data-hit="active"] { cursor: none; } /* the blue circle takes over */
+}
+
+/* labels: category over title on the left, count on the right */
+.cascade__side {
+  position: absolute;
+  top: 46%;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.cascade__side--l { left: 8px; align-items: flex-start; }
+.cascade__side--r { right: 8px; align-items: flex-end; text-align: right; }
+.cascade__cat {
+  background: #FFFFFF;
+  color: rgba(31, 19, 19, 0.5);
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
+}
+.cascade__name {
+  margin: 0;
+  overflow: hidden; /* the title slides up from under this edge */
+  background: #FFFFFF;
+  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
+  letter-spacing: var(--title-ls);
+}
+.cascade__name span {
+  display: inline-block;
+  animation: cascade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cascade-up {
+  from { transform: translateY(100%); }
+}
+
+/* blue "View project" circle that follows the mouse over the front card */
+.cascade__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #1046F9;
+  color: #FFFFFF;
+  font: 500 12px/1.15 var(--font-sans);
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: scale(0);
+  pointer-events: none;
+  will-change: transform;
+}
+@media (hover: none), (pointer: coarse) {
+  .cascade__cursor { display: none; }
+}
+
+/* visually hidden link list */
+.cascade__all {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  list-style: none;
+}
+
+/* tablet and phone: the card is wide, so labels move below the stack */
+@media (max-width: 1024px) {
+  .cascade__side {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    max-width: 62%;
+  }
+  .cascade__side--l { left: max(8px, env(safe-area-inset-left, 0px)); }
+  .cascade__side--r { right: max(8px, env(safe-area-inset-right, 0px)); }
+  .cascade__name { overflow-wrap: anywhere; }
+}
+@media (max-width: 700px) {
+  .cascade::after { height: 14%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cascade,
+  .cascade__video,
+  .cascade__name span { animation: none; }
+}

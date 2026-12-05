@@ -1,64 +1,72 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { PROJECTS, srcSet } from "./projects";
 import PixelCover from "./PixelCover";
+import { useSeo } from "../components/useSeo";
 import "./WorkDetail.css";
 
 type Project = (typeof PROJECTS)[number];
-const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
-const ArrowIcon = ({ d }: { d: string }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
+// bottom-right bar: keep scrolling past the end of the page and it fills, then the next project opens
+function UpNext({ next }: { next: Project }) {
+  const navigate = useNavigate();
+  const [progress, setProgress] = useState(0);
+  const [near, setNear] = useState(false); // within 600px of the end of the page
 
-// one half of the bottom grid: "Previous / Next Work" heading above, photo below with the title + View project stack on it
-function Adjacent({ p, dir }: { p: Project; dir: "prev" | "next" }) {
-  const [hovered, setHovered] = useState(false); // mouse hover plays the project video, like the Work cards
-  const still = p.thumbnail ?? p.images[0];
-  const to = `/works/${p.id}`;
+  useEffect(() => {
+    let fill = 0;
+    let opened = false;
+    let idle: number | undefined;
+    let lastY = 0;
+    const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const set = (v: number) => {
+      fill = Math.min(1, Math.max(0, v));
+      setProgress(fill);
+      window.clearTimeout(idle);
+      if (fill >= 1 && !opened) {
+        opened = true;
+        navigate(`/works/${next.id}`);
+      } else if (fill > 0) {
+        idle = window.setTimeout(() => set(0), 1200); // stop scrolling and it drains
+      }
+    };
+    const push = (amount: number) => {
+      if (document.querySelector(".info")) return; // the info overlay is open
+      if (amount > 0 && atEnd()) set(fill + amount);
+      else if (amount < 0 && fill > 0) set(0);
+    };
+    const onWheel = (e: WheelEvent) => push(e.deltaY / 3000);
+    const onTouchStart = (e: TouchEvent) => {
+      lastY = e.touches[0].clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0].clientY;
+      push((lastY - y) / 700);
+      lastY = y;
+    };
+    const onScroll = () =>
+      setNear(document.documentElement.scrollHeight - (window.scrollY + window.innerHeight) < 600);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      window.clearTimeout(idle);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [next.id, navigate]);
+
   return (
-    <article
-      className={"pn pn--" + dir}
-      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-    >
-      <Link to={to} className="pn__dir">
-        {dir === "prev" ? "Previous Work" : "Next Work"}
-      </Link>
-      <div className="pn__frame">
-        <div className="pn__media" aria-hidden="true">
-          {still && (
-            <picture>
-              <source type="image/avif" srcSet={srcSet(still, "avif")} sizes="(max-width: 700px) 100vw, 50vw" />
-              <source type="image/webp" srcSet={srcSet(still, "webp")} sizes="(max-width: 700px) 100vw, 50vw" />
-              <img src={still} alt="" loading="lazy" decoding="async" draggable={false} />
-            </picture>
-          )}
-          {hovered && p.video && (
-            <video className="pn__video" src={p.video} autoPlay muted loop playsInline preload="auto" />
-          )}
-        </div>
-        <Link to={to} className="pn__cover" tabIndex={-1} aria-hidden="true" />
-        <PixelCover delay={dir === "next" ? 120 : 0} />
-        <div className="pn__label">
-          <h2 className="pn__name">
-            <Link to={to}>{p.name}</Link>
-          </h2>
-          {p.link && (
-            <a className="ibtn pn__site" href={p.link} target="_blank" rel="noopener noreferrer">
-              <span>{host(p.link)}</span>
-              <ArrowIcon d="M5 11 11 5M6 5h5v5" />
-            </a>
-          )}
-          <Link to={to} className="ibtn pn__view">
-            <span>View project</span>
-            <ArrowIcon d="M5 11 11 5M6 5h5v5" />
-          </Link>
-        </div>
-      </div>
-    </article>
+    <Link to={`/works/${next.id}`} className={"upnext" + (near ? " is-near" : "")}>
+      <span className="upnext__fill" aria-hidden="true" style={{ transform: `scaleX(${progress})` }} />
+      <span className="upnext__text">Next project: {next.name}</span>
+    </Link>
   );
 }
 
@@ -93,14 +101,10 @@ export default function WorkDetail() {
   const project = PROJECTS.find((p) => p.id === id);
   const [infoOpen, setInfoOpen] = useState(false);
   const [videoKind, setVideoKind] = useState<Record<string, string>>({}); // videos are assumed "wide" until their size is known
-  const strip = useRef<HTMLDivElement>(null);
   const infoBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const g = strip.current;
-    const first = g?.querySelector<HTMLElement>(".detail__item");
-    if (g && first) g.scrollTo(first.getBoundingClientRect().left - g.getBoundingClientRect().left + g.scrollLeft, 0);
     setInfoOpen(false);
   }, [id]);
 
@@ -117,20 +121,6 @@ export default function WorkDetail() {
     return () => window.removeEventListener("keydown", onKey);
   }, [infoOpen]);
 
-  // up/down trackpad or wheel scrolling moves the row sideways (desktop layout only)
-  useEffect(() => {
-    const g = strip.current;
-    if (!g) return;
-    const onWheel = (e: WheelEvent) => {
-      if (window.innerWidth <= 700 || document.querySelector(".info")) return; // phones scroll normally, the info overlay scrolls itself
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // sideways swipes already work
-      e.preventDefault();
-      g.scrollLeft += e.deltaY;
-    };
-    window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, [id]);
-
   // freeze the page behind the overlay; the browser scrollbar then scrolls the overlay
   useEffect(() => {
     if (!infoOpen) return;
@@ -139,11 +129,16 @@ export default function WorkDetail() {
     return () => window.scrollTo(0, y);
   }, [infoOpen]);
 
+  useSeo(
+    project ? `${project.name} | Hamdiya Alhassan` : "Hamdiya Alhassan",
+    project ? project.blurb || project.description.slice(0, 155) : "",
+    `/works/${id}`
+  );
+
   if (!project) return <Navigate to="/" replace />;
 
   const at = PROJECTS.findIndex((p) => p.id === project.id);
-  const prev = PROJECTS[(at - 1 + PROJECTS.length) % PROJECTS.length]; // wraps around
-  const next = PROJECTS[(at + 1) % PROJECTS.length];
+  const next = PROJECTS[(at + 1) % PROJECTS.length]; // wraps around to the first project
 
   const media: { type: string; url: string; w?: number | null; h?: number | null }[] = project.detailMedia?.length
     ? project.detailMedia
@@ -190,9 +185,9 @@ export default function WorkDetail() {
         </div>
       </header>
 
-      <section className="detail__gallery" ref={strip} aria-label={`${project.name} media`}>
+      <section className="detail__gallery" aria-label={`${project.name} media`}>
         {media.map((m, i) => {
-          const kind = m.type === "video" ? videoKind[m.url] ?? "wide" : shape(m.w, m.h);
+          const kind = m.type === "video" && !(m.w && m.h) ? videoKind[m.url] ?? "wide" : shape(m.w, m.h);
           const cls = "detail__item" + (kind === "portrait" ? "" : " is-" + kind);
           const sizes =
             kind === "full" ? "100vw" : kind === "wide" ? "(max-width: 700px) 100vw, 67vw" : "(max-width: 700px) 100vw, 34vw";
@@ -200,6 +195,7 @@ export default function WorkDetail() {
             <div key={m.url} className={cls}>
               <video
                 src={m.url}
+                crossOrigin="anonymous"
                 autoPlay
                 muted
                 loop
@@ -219,6 +215,7 @@ export default function WorkDetail() {
                 <source type="image/webp" srcSet={srcSet(m.url, "webp")} sizes={sizes} />
                 <img
                   src={m.url}
+                  crossOrigin="anonymous"
                   alt={`${project.name} ${i + 1}`}
                   decoding="async"
                   loading={i < 2 ? "eager" : "lazy"}
@@ -229,24 +226,9 @@ export default function WorkDetail() {
             </div>
           );
         })}
-        {PROJECTS.length > 1 && (
-          <>
-            <div className="pn-row">
-              <Adjacent p={prev} dir="prev" />
-            </div>
-            <div className="pn-row">
-              <Adjacent p={next} dir="next" />
-            </div>
-          </>
-        )}
       </section>
 
-      {PROJECTS.length > 1 && (
-        <nav className="pn-grid" aria-label="More projects">
-          <Adjacent p={prev} dir="prev" />
-          <Adjacent p={next} dir="next" />
-        </nav>
-      )}
+      {PROJECTS.length > 1 && <UpNext next={next} />}
     </main>
 
       {infoOpen && (
