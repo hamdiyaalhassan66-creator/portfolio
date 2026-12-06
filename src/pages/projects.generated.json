@@ -1,23 +1,23 @@
 [
   {
-    "approach": "- The hero section combines a clear message, “Shaping the future of design in Africa,” with real event photos that immediately show the community behind dEX.\n\n- Education, Community, and Advocacy give visitors a clear idea of what dEX is about without having to dig through all its different programmes.\n\n- The featured projects section highlights the dEX Design Conference and dEX Labs, giving each one enough space to stand out.\n\n- Impact snapshots, testimonials, and partner logos are included right on the homepage, helping visitors understand the work dEX does and the people it reaches.",
+    "approach": "I used bold visuals, structured layouts, and clear navigation to make the content engaging and easy to explore",
     "blurb": "blurb",
-    "challenge": "dEX does many things, from annual conferences and end-of-month labs to advocacy and research. Before, those were hard to read as one story. The website had to be clear for first-time visitors and useful for partners and sponsors.",
+    "challenge": "Bringing multiple programmes, initiatives, and community activities together in one clear and cohesive platform",
     "client": "dEX Ghana",
     "collaborators": [
       {
         "_key": "ddcc442f47b5",
         "name": "Hamdiya Alhassan",
-        "role": "Website Designer"
+        "role": "Design"
       },
       {
-        "_key": "9c82dd47c73a",
+        "_key": "c9c09d626e50",
         "name": "Stephen Okyere",
-        "role": "Developer"
+        "role": "Development"
       }
     ],
     "deliverables": "Website Design",
-    "description": "dEX Ghana is a design community in Ghana that organises annual conferences, free monthly labs, research, and community programmes for designers across Africa. Its website is the front door to all of that, so it had to do a lot: explain what dEX is, show the work, and get people to join in.",
+    "description": "dEX Ghana is a design community and foundation that connects, supports, and empowers creatives across Africa through education, collaboration, and design experiences",
     "detailMedia": [
       {
         "alt": null,
@@ -37,14 +37,14 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/d30de301511706e78cb9154d870e234cb9400ddd.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/5c3a927c69f0fc04dc5ee9de48d424162479fb53.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/2b4a565e3319026cdb307f67a1af750fa9bb16dd.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/312e544a7e6dd89dbd572941b7bbad6460b67ff4.webm",
         "w": null
       },
       {
@@ -58,28 +58,28 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/72f1cc4540ea9c51aeccbe62f93b0e24db677874.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/ab0028f146451c48dd3b94d94dc861475166192c.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/d51ccfc68c8587a4fd628467556f3322a243e6a5.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/c250807b366dceb1644761320515172fecc15687.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/bfe62c4f39551a17f75668cfdf021784fff6e432.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/95db22cb89140e57d7b79a8b86bc712286c3d429.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/f61902892eddbff06b5d933cc421b818a58d5e93.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/438f184c390bdff069b1eedb5e0aa3321d07197c.webm",
         "w": null
       },
       {
@@ -115,10 +115,10 @@
     "industry": "Community",
     "link": "https://dexghana.org/",
     "name": "dEX Ghana",
-    "results": "A clean, content-focused website that brings everything dEX does together under one clear mission. Visitors can easily get involved, explore partnership opportunities, or find out more about the conference without having to click through too many pages.",
-    "role": "I designed the website end to end: structure, UI, and the design system. I also handled research, wireframes, prototyping, and brand alignment.",
+    "results": "A vibrant digital platform that communicates dEX Ghana's mission, showcases its initiatives, and connects creatives to opportunities",
+    "role": "I worked on the website design, focusing on creating an engaging digital experience that reflects the organisation's identity and connects with its creative community",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/87603cf89b19e91ac02c59a159caa946bc7b2ab7-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/2e2704f1d8c5fa18de2006a77163a5190784724a.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/c7a05e2b162de8daf37e88535179fc6f4dba69c7.webm",
     "year": "2026",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/823a54e796e2fd7a4494c27c1aa0f6572dc46596-2160x2880.webp",
@@ -131,27 +131,25 @@
     ]
   },
   {
-    "blurb": "A platform for building Africa's design community.",
+    "approach": "I used a minimal layout, bold visuals, and clear typography to let the projects take centre stage",
+    "blurb": "blurb ",
+    "challenge": "Creating a portfolio that showcases the quality of the work while giving each project room to stand out",
+    "client": "Mihilov Mann",
     "collaborators": [
       {
-        "_key": "c0",
-        "name": "Oxegene",
-        "role": "Agency"
-      },
-      {
         "_key": "c1",
-        "name": "Stephen",
-        "role": "Developer"
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
       }
     ],
-    "deliverables": "Website Design",
-    "description": "A website design done for MANNTION. Replace this with the project brief.",
+    "deliverables": "Website Design, Framer Development",
+    "description": "Manntion is a creative design portfolio showcasing branding and visual identity projects for businesses looking to build a strong presence and stand out globally",
     "detailMedia": [
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/d87e1609a681269e4a0c5fa80b33986cdc015558.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/800cb1e9312e70b5b028f4ee0c47797534a68d48.webm",
         "w": null
       },
       {
@@ -165,7 +163,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/58aa9e5954570bcbc47e774dfccacb3d24bc67b9.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/a00967260031e2b98d70abecbe16de5da1d44489.webm",
         "w": null
       },
       {
@@ -186,7 +184,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/8b89cce00db1c675c25f00cea8d1f2c948f3e9f9.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/5e379dc5eb23737f77d66806aa2db6fbeac01c40.webm",
         "w": null
       },
       {
@@ -200,7 +198,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/69fb5ba4e4a0650c7f8feb10ba5128af559307d2.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/024094b44a08c9172e34bb75a8039ecaa9af9897.webm",
         "w": null
       },
       {
@@ -215,8 +213,10 @@
     "industry": "Portfolio",
     "link": "https://manntion.com",
     "name": "MANNTION",
+    "results": "A clean, visually driven portfolio that highlights the work, communicates the designer's identity, and makes exploring projects effortless",
+    "role": "I worked on the website design, focusing on presenting creative work in a visually engaging and easy-to-navigate way, and built it on Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/5d393a9003f6c0052fac93fe90c82750b2a32f1e-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/f309dcf7b1300c9317a5802b32a5a0078300e82f.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/913b6857f149d94e7b6d0f17cc968ff9ba81b66a.webm",
     "year": "2025",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/04cd8eea8d32e581d594fcbc16e83f7c6c5125f0-2160x2880.webp",
@@ -227,27 +227,30 @@
     ]
   },
   {
-    "blurb": "A platform for building Africa's design community.",
+    "approach": "I focused on clean layouts, clear messaging, and intuitive navigation to make the platform easy to understand and explore",
+    "blurb": "blurb",
+    "challenge": "Making a technical AI product feel simple and approachable while communicating its value in preserving African languages",
+    "client": "Khaya",
     "collaborators": [
       {
-        "_key": "c0",
+        "_key": "fba7c78dbd7c",
         "name": "Oxegene",
-        "role": "Agency"
+        "role": "Studio"
       },
       {
-        "_key": "c1",
-        "name": "Stephen",
-        "role": "Developer"
+        "_key": "c0",
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
       }
     ],
-    "deliverables": "Website Design",
-    "description": "A website design done for Khaya AI. Replace this with the project brief.",
+    "deliverables": "Website Design, Framer Development",
+    "description": "Khaya AI is an AI-powered language platform making communication across African languages easier through translation, speech recognition, and text-to-speech tools",
     "detailMedia": [
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/e15c0bd31d80ba82dcb18fa917d48cdbddcf1718.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/15e2f90e389a3994b2993f2ed9b1fcfddc277ff9.webm",
         "w": null
       },
       {
@@ -261,7 +264,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/1ffc87f81a5cd4be7cae979bedb0f86b6b79e455.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/f402c0222b2e02548d942bca565b6439120833be.webm",
         "w": null
       },
       {
@@ -296,28 +299,28 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/d976687ab0447cb0397b31bbf0e7f3c428dd0d4d.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/7b362a2053e3c4a27510daef8bd8a5d8e9bace0c.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/2b68e0626b4b39013d1d61502aca8625486eff62.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/49834106e509caf971be106001188d91a473b91e.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/09d2bbaae4bd8d5337f69e0fa3ace8a684192363.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/4e9ca18d341c52b75e966935ef17d4a20923069f.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/8a6f610969938cbbc6aa085432542764dde340d5.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/2a0945c5c5cda10e098260fc226d98b585d20c5b.webm",
         "w": null
       },
       {
@@ -332,8 +335,10 @@
     "industry": "AI",
     "link": "https://khaya.ai",
     "name": "Khaya AI",
+    "results": "A clean, engaging website that communicates Khaya AI's purpose and makes its tools easier to discover and access",
+    "role": "I handled the entire process, from UI/UX design to building and developing the website in Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/5fb7cfadb4b937aaf4804ba0b24a848461a0f491-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/7d56992f9fec5b31cd851d3b81c5187921d3c5e3.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/e206a2e2e2e224e18b28e27b047aa77a60dcf995.webm",
     "year": "2025",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/352cf35175152cb671f81001e6e77eccf2eefcef-4320x5760.webp",
@@ -345,21 +350,29 @@
     ]
   },
   {
-    "blurb": "A platform for building Africa's design community.",
+    "approach": "I focused on a structured layout, strong visuals, and clear content hierarchy to make the company's services and expertise easy to explore",
+    "blurb": "blurb",
+    "challenge": "Presenting a wide range of technical services without making the website feel overwhelming, while ensuring the brand came across as credible and professional",
+    "client": "Gecric Integrity",
     "collaborators": [
       {
         "_key": "c0",
         "name": "Oxegene",
-        "role": "Agency"
+        "role": "Studio"
+      },
+      {
+        "_key": "03a6a88aca16",
+        "name": "Hamdiya Alhassan",
+        "role": "Design"
       },
       {
         "_key": "c1",
-        "name": "Stephen",
-        "role": "Developer"
+        "name": "Stephen Okyere",
+        "role": "Development"
       }
     ],
     "deliverables": "Website Design",
-    "description": "A website design done for Gecric Integrity. Replace this with the project brief.",
+    "description": "Gecric Integrity provides specialised inspection, maintenance, and engineering solutions for the oil and gas, energy, mining, and manufacturing industries",
     "detailMedia": [
       {
         "alt": null,
@@ -372,14 +385,14 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/7eaf3812545861b540d484200735d613ade78a4f.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/1b16b9e47f6f255eec1dd5f3b5ac83a9f8d4fa66.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/c52e6fb512c4a0f98b876ba69485290eff5809fd.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/dee0e11b026e6d098754a5eecd906626c8d15a31.webm",
         "w": null
       },
       {
@@ -407,28 +420,28 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/83f0a6e37a85d6ef0832c6fc3278a6a4910b91bf.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/9b5a10cfcaedc58a2cd8d4fe5c17eaa29b14d53f.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/6dca1dce43f3e0ecdcc170c636bd803f2de741f2.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/3da90faf6e7c55290faeb1575bd226d3dece5e97.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/3352eb46b1fa3b09887eefd5b63231facc4691ed.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/c07be95565f34a05ae1d175df36ee94ad7e7c3b2.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/cacd9dca5c19cde8b326b830184a90ff8c411dc7.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/8b74aef460d9d103f261557d44e492802a88dd8d.webm",
         "w": null
       },
       {
@@ -450,8 +463,10 @@
     "industry": "Energy/Industrial",
     "link": "https://gecricintegrity.com",
     "name": "Gecric Integrity",
+    "results": "A professional digital presence that strengthens the company's credibility and makes its services, projects, and capabilities easier to discover",
+    "role": "I worked on the website design, focusing on communicating the company's expertise and presenting its services in a professional and accessible way",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/22cecb42381c8857c8d300bfdbf4dd9d7953652d-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/7889d218c23b5876277938fdf8bb253c0d1273ac.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/9feb64b7493498189eb94ce8aba705a8a4af3653.webm",
     "year": "2025",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/bce8b5a68e9a1a4af3b2a475b243d161168f5402-7680x4320.webp",
@@ -463,27 +478,25 @@
     ]
   },
   {
-    "blurb": "A platform for building Africa's design community.",
+    "approach": "I combined bold visuals, clean layouts, and expressive typography to communicate the brand's identity and showcase its products",
+    "blurb": "blurb",
+    "challenge": "Balancing the brand's faith-driven message with a modern fashion aesthetic while keeping the shopping experience simple and engaging",
+    "client": "HIS SON JESUS",
     "collaborators": [
       {
-        "_key": "c0",
-        "name": "Oxegene",
-        "role": "Agency"
-      },
-      {
         "_key": "c1",
-        "name": "Stephen",
-        "role": "Developer"
+        "name": "Stephen Okyere",
+        "role": "Development"
       }
     ],
-    "deliverables": "Website Design",
-    "description": "A website design done for HIS SON JESUS. Replace this with the project brief.",
+    "deliverables": "E-commerce Design",
+    "description": "His Son Jesus is a faith-inspired lifestyle brand that blends Christian values with contemporary culture through thoughtfully designed apparel and products",
     "detailMedia": [
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/6e87d99d919c4722ad883c06a2e0e3d5a7de7abd.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/9e150280fccfeb306603278ad7a55f88ed564dbb.webm",
         "w": null
       },
       {
@@ -518,21 +531,21 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/3baddb2d3d271e04e22a10996336eb4f051853e5.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/2b35e8cc257495b56f078a93d6fcc5ea80ab8ec6.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/ab4740d04afcb269d24acd7bc8253ba1b581ba82.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/2664e5d125496d32b277f10aa24ff3f17f8de1a5.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/db743105abf3153923a4c3e8f7055aadf43341ff.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/a0ca44c88b424085317d778dc2484829a5e89f52.webm",
         "w": null
       },
       {
@@ -546,14 +559,14 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/661885d3582dd51dc7761e915e3ab4a8b92554cf.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/e4e1df93cf08a69d0b5435d6e2ca5a487664bdc6.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/c729f467450e93a6757552b715a7232afcb11693.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/a73e774fac1b7c59e6dd64943aa73804609dc4e7.webm",
         "w": null
       },
       {
@@ -581,7 +594,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/468e88afdc7015136ead40ae9f5b68af600d920f.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/069451e8258791fddfe194ba1713610aaf76490b.webm",
         "w": null
       },
       {
@@ -600,11 +613,13 @@
       }
     ],
     "id": "his-son-jesus",
-    "industry": "E-commerce",
+    "industry": "E-commerce (Clothing)",
     "link": "https://hissonjesus.com",
     "name": "HIS SON JESUS",
+    "results": "A modern e-commerce experience that brings faith and culture together while making shopping simple and intuitive",
+    "role": "I worked on the website design, creating an engaging shopping experience that reflects the brand's identity and makes its products easy to explore",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/137391375f3b1ca00b742aeecaeea9c321843a44-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/9cd9df83f9b2f7ba1baf917d4bd4dc174bbc2a56.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/81af7e3fce7f647dd2c9f8cf41731431599d348e.webm",
     "year": "2025",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/7fe202062befd5fd6961c872fd53f3a5ae72c84b-2160x2880.webp",
@@ -620,27 +635,25 @@
     ]
   },
   {
-    "blurb": "A platform for building Africa's design community.",
+    "approach": "I combined bold visuals, modern layouts, and clear content hierarchy to make the experience engaging and easy to navigate",
+    "blurb": "blurb",
+    "challenge": "Presenting a broad range of technical services while maintaining a clear and cohesive brand experience",
+    "client": "Digiits Agency",
     "collaborators": [
       {
-        "_key": "c0",
-        "name": "Oxegene",
-        "role": "Agency"
-      },
-      {
         "_key": "c1",
-        "name": "Stephen",
-        "role": "Developer"
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
       }
     ],
-    "deliverables": "Website Design",
-    "description": "A website design done for Digiits Agency. Replace this with the project brief.",
+    "deliverables": "Website Design, Framer Development",
+    "description": "Digiits is a digital innovation company that combines strategy, design, and technology to build digital products, software, and solutions for businesses",
     "detailMedia": [
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/b36b88fc6150ab8e15db11b1a3e96fba1f7b1f5a.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/cce44e95dcae159503de289cec639dadc16ee069.webm",
         "w": null
       },
       {
@@ -682,14 +695,14 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/ed4f1890e40d8ef7b93fdf78fdcf498bfe148d9c.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/f49c743b9d8eeaa563471f8a268f5a18455c0875.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/0f65975a682e467735c862a9c313752b9beaaad8.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/41789407e41e93c1012fbbedcd6b7c004eed528b.webm",
         "w": null
       },
       {
@@ -703,14 +716,14 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/e9799f0fc7bc31cb4567cbf0ca5baff32ecee932.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/9fa958a08b8459f086c723ae45440a1f5c936785.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/469e60e69ee3fa1b1616625e595bd44797886307.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/469443cd1c3fcfccdd4cdbf31a51ccd178ba4476.webm",
         "w": null
       },
       {
@@ -738,21 +751,21 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/ddebfa2f2a071c88be8d1344f9b93774e92ec941.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/9cfcaf2ce06dd70a5b8e63d9b7c1f0117e706440.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/62731eeb2d7b59b24dea039fbd69726507c47169.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/2474e64a7833ae9db2f46da9048271e7c02e1c94.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/90d5f3f28d6e38ae4942f87e5b97246c835e04a3.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/ecbbb33190d5b7c00622bbf92d49f4c9d3a64cd5.webm",
         "w": null
       },
       {
@@ -771,11 +784,13 @@
       }
     ],
     "id": "digiits-agency",
-    "industry": "Consulting",
+    "industry": "Consulting/Agency",
     "link": "https://digiits.com",
     "name": "Digiits Agency",
+    "results": "A modern digital experience that communicates Digiits' capabilities, builds credibility, and makes its work and services easy to explore",
+    "role": "I worked on the website design, focusing on communicating the company's expertise and showcasing its services and portfolio, & built it on Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/49c99862f7af5a6602c483850d252310c95cf9cc-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/f4199d68d0a7ee099979f2a5420e0552fcee7578.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/d66ed77409615a35255ebcc188eed4bd8a3c9a03.webm",
     "year": "2025",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/d238fb76d87aba65a07c11b559244f4e38c8f861-2160x2880.webp",
@@ -792,27 +807,30 @@
     ]
   },
   {
-    "blurb": "A platform for building Africa's design community.",
+    "approach": "I used clean layouts, strong visuals, and structured content to communicate the company's work and values",
+    "blurb": "blurb",
+    "challenge": "Presenting complex sustainability solutions in a way that feels clear, engaging, and accessible",
+    "client": "Bittern Consulting",
     "collaborators": [
       {
         "_key": "c0",
         "name": "Oxegene",
-        "role": "Agency"
+        "role": "Studio"
       },
       {
         "_key": "c1",
-        "name": "Stephen",
-        "role": "Developer"
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
       }
     ],
-    "deliverables": "Website Design",
-    "description": "A website design done for Bittern Consulting. Replace this with the project brief.",
+    "deliverables": "Website Design & Framer Development",
+    "description": "Bittern Consulting is a strategy and research firm focused on sustainable development, environmental impact, and community-driven solutions across Africa",
     "detailMedia": [
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/a0dc00174f2da9134a45374ad58098ea2da60190.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/eb62f6a38e1e82f0200811b7861756c704e9f24a.webm",
         "w": null
       },
       {
@@ -854,7 +872,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/a714974701e12b4c0669b8dd35d46fbca6a3f63d.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/1d866302f5087045cb3cf93aa8d825d327fec9b9.webm",
         "w": null
       },
       {
@@ -882,7 +900,7 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/51fe138d3ec0d2f3fd9ea666ca05d4a0e7337408.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/6b15efb79e8acf47bd1c78b626e09eb013ee9a43.webm",
         "w": null
       },
       {
@@ -896,21 +914,21 @@
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/81b1f11c1035af9af088fded44bd1a411cf79e8e.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/63642382a55f40585a78377f7a53095bbd8420eb.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/dcd41f87f6a0358920110e355400f84226c7c272.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/7a0f5f10cfe978ccf0f3b0ff2000f4c483c730d3.webm",
         "w": null
       },
       {
         "alt": null,
         "h": null,
         "type": "video",
-        "url": "https://cdn.sanity.io/files/24o55ynn/production/59c7873e53efa5848cc8928d1544da317956a78c.webm",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/a7a0ea9bc0857b1ff9c69184432d7254faae3321.webm",
         "w": null
       }
     ],
@@ -918,8 +936,10 @@
     "industry": "Consulting",
     "link": "https://bitternconsulting.com",
     "name": "Bittern Consulting",
+    "results": "A professional digital experience that communicates Bittern's vision and makes its services and impact easier to understand",
+    "role": "I worked on the website design, focusing on communicating the company's mission, expertise, and range of services & built it on Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/15128869e8c97e9fd8d5dd0d705f977af225e794-2160x2880.webp",
-    "video": "https://cdn.sanity.io/files/24o55ynn/production/b58b66d79792c8d6e68dc6aeb8a23ce1932863e8.webm",
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/72fa6fb16951330ce82cc93d095514ac31b241f9.webm",
     "year": "2024",
     "images": [
       "https://cdn.sanity.io/images/24o55ynn/production/ad1c50cf92e03f465a564024d7b4588768dc4a93-2880x2160.webp",

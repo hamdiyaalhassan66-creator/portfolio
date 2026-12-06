@@ -138,8 +138,8 @@ export default function Header() {
   return (
     <>
     <Link to="/" className="header__logo" aria-label="Dee-Space home">
-      <img className="header__logo-img header__logo-img--dark" src="/logo.svg" alt="" />
-      <img className="header__logo-img header__logo-img--light" src="/logo-light.svg" alt="" />
+      <img className="header__logo-img header__logo-img--dark" alt="Dee-Space" src="/logo.svg" />
+      <img className="header__logo-img header__logo-img--light" alt="Dee-Space" src="/logo-light.svg" />
     </Link>
     <header className="header">
       <nav className="header__nav" aria-label="Primary" ref={navRef} onPointerEnter={measureTabs} onPointerMove={handleMove} onPointerLeave={handleLeave}>
