@@ -233,6 +233,7 @@ export default function Home() {
                           alt=""
                           crossOrigin="anonymous"
                           className="work__shot is-on"
+                          onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
                           loading={n < 2 ? "eager" : "lazy"}
                           fetchPriority={n === 0 ? "high" : "auto"}
                           decoding="async"

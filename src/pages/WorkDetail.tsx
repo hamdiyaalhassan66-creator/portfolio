@@ -30,8 +30,9 @@ function UpNext({ next }: { next: Project }) {
         idle = window.setTimeout(() => set(0), 1200); // stop scrolling and it drains
       }
     };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const push = (amount: number) => {
-      if (document.querySelector(".info")) return; // the info overlay is open
+      if (still || document.querySelector(".info")) return; // reduced motion: the bar stays a plain link
       if (amount > 0 && atEnd()) set(fill + amount);
       else if (amount < 0 && fill > 0) set(0);
     };
@@ -67,6 +68,46 @@ function UpNext({ next }: { next: Project }) {
       <span className="upnext__fill" aria-hidden="true" style={{ transform: `scaleX(${progress})` }} />
       <span className="upnext__text">Next project: {next.name}</span>
     </Link>
+  );
+}
+
+function LazyVideo({ src, onMeta }: { src: string; onMeta: (w: number, h: number) => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || still) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [still]);
+
+  return (
+    <video
+      ref={ref}
+      src={`${src}#t=0.001`}
+      crossOrigin="anonymous"
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      controls={still}
+      onError={(e) => {
+        const v = e.currentTarget;
+        if (!v.hasAttribute("crossorigin")) return;
+        v.removeAttribute("crossorigin"); // CORS failed: retry without it so the video still plays
+        v.load();
+        if (!still) v.play().catch(() => {});
+      }}
+      onLoadedMetadata={(e) => onMeta(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+    />
   );
 }
 
@@ -193,18 +234,9 @@ export default function WorkDetail() {
             kind === "full" ? "100vw" : kind === "wide" ? "(max-width: 700px) 100vw, 67vw" : "(max-width: 700px) 100vw, 34vw";
           return m.type === "video" ? (
             <div key={m.url} className={cls}>
-              <video
+              <LazyVideo
                 src={m.url}
-                crossOrigin="anonymous"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                onLoadedMetadata={(e) => {
-                  const v = e.currentTarget;
-                  setVideoKind((s) => ({ ...s, [m.url]: shape(v.videoWidth, v.videoHeight) }));
-                }}
+                onMeta={(w, h) => setVideoKind((s) => ({ ...s, [m.url]: shape(w, h) }))}
               />
               <PixelCover />
             </div>
@@ -218,6 +250,7 @@ export default function WorkDetail() {
                   crossOrigin="anonymous"
                   alt={m.alt || `${project.name}: ${project.deliverables || "design"}, screen ${i + 1}`}
                   decoding="async"
+                  onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
                   loading={i < 2 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : undefined}
                 />
