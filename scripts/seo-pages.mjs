@@ -12,7 +12,7 @@ const clip = (s, n = 155) => {
 };
 const setTag = (src, re, value) => src.replace(re, (_, a, b) => a + esc(value) + b);
 
-const build = ({ path, title, description, image, body, ld }) => {
+const build = ({ path, title, description, image, body, ld, preload }) => {
   const url = SITE + path;
   let out = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`);
   out = setTag(out, /(<meta name="description" content=")[^"]*(")/, description);
@@ -26,6 +26,7 @@ const build = ({ path, title, description, image, body, ld }) => {
     const json = JSON.stringify(ld).replace(/</g, "\\u003c");
     out = out.replace("</head>", () => `<script type="application/ld+json">${json}</script></head>`);
   }
+  if (preload) out = out.replace("</head>", () => preload + "</head>");
   return out;
 };
 
@@ -66,6 +67,17 @@ for (const p of projects) {
   const desc = clip(p.blurb || p.description) || `${p.name}, a design project by ${NAME}.`;
   const cover = p.thumbnail ?? p.images?.[0];
   const image = cover ? `${cover}?w=1200&auto=format&q=85` : undefined;
+
+  // preload the first gallery image (keep widths, quality and sizes in sync with projects.ts and WorkDetail.tsx)
+  const media = p.detailMedia?.length ? p.detailMedia : (p.images ?? []).map((url) => ({ type: "image", url }));
+  const lead = media[0];
+  let preload;
+  if (lead?.type === "image" && lead.url.startsWith("http")) {
+    const kind = !lead.w || !lead.h || lead.w <= lead.h ? "portrait" : lead.w / lead.h >= 1.7 ? "full" : "wide";
+    const sizes = kind === "full" ? "100vw" : kind === "wide" ? "(max-width: 700px) 100vw, 67vw" : "(max-width: 700px) 100vw, 34vw";
+    const set = [480, 864, 1296, 1728, 2400].map((w) => `${lead.url}?w=${w}&auto=format&q=80 ${w}w`).join(", ");
+    preload = `<link rel="preload" as="image" imagesrcset="${esc(set)}" imagesizes="${sizes}" fetchpriority="high" crossorigin="anonymous">`;
+  }
   const row = (label, v) => (v ? `<p><strong>${label}:</strong> ${esc(v)}</p>` : "");
   const body =
     `<h1>${esc(p.name)}</h1><p>${esc(p.description)}</p>` +
@@ -97,7 +109,7 @@ for (const p of projects) {
       },
     ],
   };
-  await write(path, build({ path, title: `${p.name} | ${NAME}`, description: desc, image, body, ld }));
+  await write(path, build({ path, title: `${p.name} | ${NAME}`, description: desc, image, body, ld, preload }));
 }
 
 console.log(`SEO pages written: ${pages.length} pages + ${projects.length} projects`);
