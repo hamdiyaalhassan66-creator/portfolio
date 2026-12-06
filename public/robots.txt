@@ -1,7 +1,16 @@
-User-agent: *
-Allow: /
+User-agent: GPTBot
+Disallow: /
 
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Googlebot
 Allow: /
 
 Sitemap: https://dee-space07.vercel.app/sitemap.xml
