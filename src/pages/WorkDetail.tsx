@@ -74,6 +74,14 @@ function UpNext({ next }: { next: Project }) {
 function LazyVideo({ src, onMeta }: { src: string; onMeta: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // wait for the page load event so the first image gets the bandwidth before any video
+  const [ready, setReady] = useState(() => document.readyState === "complete");
+  useEffect(() => {
+    if (ready) return;
+    const on = () => setReady(true);
+    window.addEventListener("load", on, { once: true });
+    return () => window.removeEventListener("load", on);
+  }, [ready]);
 
   useEffect(() => {
     const v = ref.current;
@@ -87,12 +95,12 @@ function LazyVideo({ src, onMeta }: { src: string; onMeta: (w: number, h: number
     );
     io.observe(v);
     return () => io.disconnect();
-  }, [still]);
+  }, [still, ready]);
 
   return (
     <video
       ref={ref}
-      src={`${src}#t=0.001`}
+      src={ready ? `${src}#t=0.001` : undefined}
       crossOrigin="anonymous"
       muted
       loop
