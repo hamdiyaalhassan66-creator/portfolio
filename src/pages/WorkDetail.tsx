@@ -184,6 +184,7 @@ export default function WorkDetail() {
   const media: { type: string; url: string; alt?: string | null; w?: number | null; h?: number | null }[] = project.detailMedia?.length
     ? project.detailMedia
     : project.images.map((url) => ({ type: "image", url }));
+  const firstImage = media.findIndex((m) => m.type !== "video"); // first image gets high priority even if a video comes first
 
   const closeInfo = () => {
     setInfoOpen(false);
@@ -252,7 +253,7 @@ export default function WorkDetail() {
                   decoding="async"
                   onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
                   loading={i < 2 ? "eager" : "lazy"}
-                  fetchPriority={i === 0 ? "high" : undefined}
+                  fetchPriority={i === firstImage ? "high" : undefined}
                 />
               </picture>
               <PixelCover />

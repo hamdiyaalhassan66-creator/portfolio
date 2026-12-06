@@ -70,7 +70,7 @@ for (const p of projects) {
 
   // preload the first gallery image (keep widths, quality and sizes in sync with projects.ts and WorkDetail.tsx)
   const media = p.detailMedia?.length ? p.detailMedia : (p.images ?? []).map((url) => ({ type: "image", url }));
-  const lead = media[0];
+  const lead = media.find((m) => m.type !== "video"); // preload the first image, even when a video comes first
   let preload;
   if (lead?.type === "image" && lead.url.startsWith("http")) {
     const kind = !lead.w || !lead.h || lead.w <= lead.h ? "portrait" : lead.w / lead.h >= 1.7 ? "full" : "wide";
