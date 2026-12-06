@@ -29,6 +29,18 @@ const build = ({ path, title, description, image, body, ld }) => {
   return out;
 };
 
+// preload the first card's image on the homepage so it starts downloading before React runs
+// (keep WIDTHS, Q and sizes in sync with src/pages/projects.ts and Home.tsx)
+const first = projects[0];
+const firstImg = first && (first.thumbnail ?? first.images?.[0]);
+if (firstImg?.startsWith("http")) {
+  const WIDTHS = [480, 864, 1296, 1728, 2400];
+  const Q = 80;
+  const set = WIDTHS.map((w) => `${firstImg}?w=${w}&auto=format&q=${Q} ${w}w`).join(", ");
+  const link = `<link rel="preload" as="image" imagesrcset="${esc(set)}" imagesizes="(max-width: 700px) 100vw, (max-width: 900px) 50vw, 75vh" fetchpriority="high" crossorigin="anonymous">`;
+  await writeFile(new URL("../dist/index.html", import.meta.url), html.replace("</head>", () => link + "</head>"));
+}
+
 const write = async (path, content) => {
   const dir = new URL(`../dist${path}/`, import.meta.url);
   await mkdir(dir, { recursive: true });
