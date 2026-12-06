@@ -10,7 +10,7 @@ const PAGES = ["/", "/info", "/side-quests", "/archive", "/lore", "/contact"];
 const query = `*[_type == "project" && defined(slug.current) && defined(name)] | order(coalesce(order, 9999) asc) {
   "id": slug.current, name, blurb, description,
   "video": video.asset->url,
-  "detailMedia": detailMedia[defined(asset)]{ "type": _type, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height },
+  "detailMedia": detailMedia[defined(asset)]{ "type": _type, alt, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height },
   "thumbnail": thumbnail.asset->url,
   deliverables, industry, year, client, role, challenge, approach, results, link, collaborators
 }`;

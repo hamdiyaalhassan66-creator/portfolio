@@ -9,7 +9,7 @@ export type Project = {
   description: string; // longer text in the detail page's Project Brief
   images: string[]; // slideshow images
   video?: string; // hover preview, from Sanity
-  detailMedia?: { type: "image" | "video"; url: string; w?: number | null; h?: number | null }[]; // detail page grid, in Sanity order
+  detailMedia?: { type: "image" | "video"; url: string; alt?: string; w?: number | null; h?: number | null }[]; // detail page grid, in Sanity order
   thumbnail?: string; // main card image on the Work page, from Sanity
   deliverables: string;
   industry: string;

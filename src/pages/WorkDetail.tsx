@@ -140,7 +140,7 @@ export default function WorkDetail() {
   const at = PROJECTS.findIndex((p) => p.id === project.id);
   const next = PROJECTS[(at + 1) % PROJECTS.length]; // wraps around to the first project
 
-  const media: { type: string; url: string; w?: number | null; h?: number | null }[] = project.detailMedia?.length
+  const media: { type: string; url: string; alt?: string; w?: number | null; h?: number | null }[] = project.detailMedia?.length
     ? project.detailMedia
     : project.images.map((url) => ({ type: "image", url }));
 
@@ -216,7 +216,7 @@ export default function WorkDetail() {
                 <img
                   src={m.url}
                   crossOrigin="anonymous"
-                  alt={`${project.name} ${i + 1}`}
+                  alt={m.alt || `${project.name}: ${project.deliverables || "design"}, screen ${i + 1}`}
                   decoding="async"
                   loading={i < 2 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : undefined}
