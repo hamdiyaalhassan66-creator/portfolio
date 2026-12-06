@@ -140,7 +140,7 @@ export default function WorkDetail() {
   const at = PROJECTS.findIndex((p) => p.id === project.id);
   const next = PROJECTS[(at + 1) % PROJECTS.length]; // wraps around to the first project
 
-  const media: { type: string; url: string; alt?: string; w?: number | null; h?: number | null }[] = project.detailMedia?.length
+  const media: { type: string; url: string; alt?: string | null; w?: number | null; h?: number | null }[] = project.detailMedia?.length
     ? project.detailMedia
     : project.images.map((url) => ({ type: "image", url }));
 
