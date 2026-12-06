@@ -261,7 +261,7 @@ export default function WorkDetail() {
                   decoding="async"
                   onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
                   loading={i < 2 ? "eager" : "lazy"}
-                  fetchPriority={i === firstImage ? "high" : undefined}
+                  fetchPriority={i === firstImage ? "high" : i > firstImage ? "low" : undefined}
                 />
               </picture>
               <PixelCover />
