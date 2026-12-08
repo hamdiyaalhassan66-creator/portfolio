@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import "./Information.css"; // the faces strip and text blocks are shared with the Information page (adjust the path if needed)
 import "./Contact.css";
+import { track } from "../lib/track";
 
 const EMAIL = "hamdiyaalhassan66@gmail.com";
 const PHONE = "+233 54 330 9548";
@@ -15,9 +16,9 @@ const FACES = [
 ];
 
 const SOCIALS = [
-  { label: "LinkedIn", href: "#" }, // TODO: your profile links
-  { label: "Instagram", href: "#" },
-  { label: "X", href: "#" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/hamdiya-alhassan-03094b218/" },
+  { label: "Instagram", href: "https://www.instagram.com/____de.e____/" },
+  { label: "X", href: "https://x.com/deee__ya" },
 ];
 
 // one block: grey label on the left, the values on the right (same as the Information page)
@@ -39,6 +40,7 @@ function Phone({ value }: { value: string }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
+      track("phone_copy");
       setDone(true);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setDone(false), 1500);
@@ -82,21 +84,21 @@ export default function Contact() {
 
       <div className="information__sections">
         <Row label="Reach me">
-          <a className="contact__link" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <a className="contact__link" href={`mailto:${EMAIL}`} onClick={() => track("email_click", { section: "reach_me" })}>{EMAIL}</a>
           <Phone value={PHONE} />
         </Row>
 
         <Row label="For collaborations">
-          <a className="contact__link" href={`mailto:${EMAIL}?subject=Collaboration`}>{EMAIL}</a>
+          <a className="contact__link" href={`mailto:${EMAIL}?subject=Collaboration`} onClick={() => track("email_click", { section: "collaboration" })}>{EMAIL}</a>
         </Row>
 
         <Row label="Start a project">
-          <a className="contact__link" href={`mailto:${EMAIL}?subject=Project%20enquiry`}>{EMAIL}</a>
+          <a className="contact__link" href={`mailto:${EMAIL}?subject=Project%20enquiry`} onClick={() => track("email_click", { section: "start_project" })}>{EMAIL}</a>
         </Row>
 
         <Row label="Socials">
           {SOCIALS.map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" onClick={() => track("social_click", { network: s.label })}>
               {s.label}
             </a>
           ))}
