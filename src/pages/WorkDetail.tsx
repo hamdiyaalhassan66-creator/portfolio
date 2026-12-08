@@ -101,7 +101,7 @@ function LazyVideo({ src, poster, onMeta }: { src: string; poster?: string; onMe
     <video
       ref={ref}
       src={ready ? `${src}#t=0.001` : undefined}
-      poster={poster}
+      poster={ready ? poster : undefined}
       crossOrigin="anonymous"
       muted
       loop
