@@ -2,9 +2,9 @@ import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
+import WorkDetail from "./pages/WorkDetail";
 
 const Work = lazy(() => import("./pages/Work"));
-const WorkDetail = lazy(() => import("./pages/WorkDetail"));
 const Information = lazy(() => import("./pages/Information"));
 const Archive = lazy(() => import("./pages/Archive"));
 const Contact = lazy(() => import("./pages/Contact"));
