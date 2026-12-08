@@ -16,7 +16,15 @@ const loadGA = () => {
     w.dataLayer.push(arguments);
   };
   w.gtag("js", new Date());
-  w.gtag("config", GA_ID);
+  // visit the site once with ?internal=1 to mark this browser as you (?internal=0 undoes it)
+  let internal = false;
+  try {
+    const q = new URLSearchParams(location.search).get("internal");
+    if (q === "1") localStorage.setItem("internal", "1");
+    if (q === "0") localStorage.removeItem("internal");
+    internal = localStorage.getItem("internal") === "1";
+  } catch {}
+  w.gtag("config", GA_ID, internal ? { traffic_type: "internal" } : {});
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
