@@ -6,9 +6,9 @@ import { useSpringIn } from "./useSpringIn";
 import { AltView, captureTiles, playFlip } from "./SideQuestsViews";
 import Lightbox from "./Lightbox";
 import { client } from "../lib/sanity";
-import imageUrlBuilder from "@sanity/image-url";
+import { createImageUrlBuilder } from "@sanity/image-url";
 
-const builder = imageUrlBuilder(client);
+const builder = createImageUrlBuilder(client);
 // the "w=480" in the URL is what sized() and srcSet() swap out for other widths
 const img = (src: any) => builder.image(src).width(480).auto("format").quality(60).url();
 const QUERY = `*[_type == "sideQuest"] | order(order asc) { "id": slug.current, name, category, description, tags, "media": images[]{ ..., "url": select(_type == "video" => asset->url) } }`;
