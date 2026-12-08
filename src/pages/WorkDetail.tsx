@@ -265,7 +265,7 @@ export default function WorkDetail() {
                   fetchPriority={i === firstImage ? "high" : i > firstImage ? "low" : undefined}
                 />
               </picture>
-              <PixelCover />
+              {i !== firstImage && <PixelCover />}
             </div>
           );
         })}
