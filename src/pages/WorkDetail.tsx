@@ -246,7 +246,7 @@ export default function WorkDetail() {
             <div key={m.url} className={cls}>
               <LazyVideo
                 src={m.url}
-                poster={`/posters/works-${project.id}-${i + 1}.webp`}
+                poster={i < 3 ? undefined : `/posters/works-${project.id}-${i + 1}.webp`}
                 onMeta={(w, h) => setVideoKind((s) => ({ ...s, [m.url]: shape(w, h) }))}
               />
               <PixelCover />
