@@ -6,6 +6,32 @@ import { Analytics } from "@vercel/analytics/react";
 import "@fontsource-variable/archivo";
 import "./index.css";
 
+// Google Analytics 4, loaded after the page is done so it never competes with the first image
+const GA_ID = "G-MYJCCHFC0V";
+const loadGA = () => {
+  if (location.hostname === "localhost") return;
+  const w = window as any;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function () {
+    w.dataLayer.push(arguments);
+  };
+  w.gtag("js", new Date());
+  w.gtag("config", GA_ID);
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  document.head.appendChild(s);
+};
+window.addEventListener(
+  "load",
+  () => {
+    const w = window as any;
+    if (w.requestIdleCallback) w.requestIdleCallback(loadGA, { timeout: 5000 });
+    else window.setTimeout(loadGA, 3000);
+  },
+  { once: true }
+);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
