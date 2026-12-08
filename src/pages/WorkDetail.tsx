@@ -71,7 +71,7 @@ function UpNext({ next }: { next: Project }) {
   );
 }
 
-function LazyVideo({ src, onMeta }: { src: string; onMeta: (w: number, h: number) => void }) {
+function LazyVideo({ src, poster, onMeta }: { src: string; poster?: string; onMeta: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   // wait for the page load event so the first image gets the bandwidth before any video
@@ -101,6 +101,7 @@ function LazyVideo({ src, onMeta }: { src: string; onMeta: (w: number, h: number
     <video
       ref={ref}
       src={ready ? `${src}#t=0.001` : undefined}
+      poster={poster}
       crossOrigin="anonymous"
       muted
       loop
@@ -245,6 +246,7 @@ export default function WorkDetail() {
             <div key={m.url} className={cls}>
               <LazyVideo
                 src={m.url}
+                poster={`/posters/works-${project.id}-${i + 1}.webp`}
                 onMeta={(w, h) => setVideoKind((s) => ({ ...s, [m.url]: shape(w, h) }))}
               />
               <PixelCover />
