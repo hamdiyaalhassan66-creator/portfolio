@@ -480,19 +480,16 @@ function Snap({ list, ratios, onActive }: Props) {
           imgs.map((im, i) => (
             <figure className="sqv-g__item" key={i} data-id={`${list[im.p].id}:${im.k}`} style={{ width: lay.items[i].w, height: lay.items[i].h }}>
               {list[im.p].videos?.[im.src] ? (
-                <video
-                  src={list[im.p].videos?.[im.src]}
-                  aria-label={im.alt}
-                  onLoadedMetadata={(e) => {
-                    const v = e.currentTarget;
-                    if (v.videoWidth) ratios.set(im.src, v.videoWidth / v.videoHeight);
-                  }}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                />
+              <img
+                src={list[im.p].posters?.[im.src]}
+                alt={im.alt}
+                draggable={false}
+                decoding="async"
+                onLoad={(e) => {
+                  const t = e.currentTarget;
+                  if (t.naturalWidth) ratios.set(im.src, t.naturalWidth / t.naturalHeight);
+                }}
+              />
               ) : (
                 <img
                   src={sized(im.src, 1080)}
