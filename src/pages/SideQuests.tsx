@@ -15,7 +15,7 @@ const img = (src: any) => builder.image(src).width(480).auto("format").quality(6
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
 type Category = "Tools" | "Mobile Apps" | "Creative" | "Game";
-export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string> }; // videos: poster url -> video url
+export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string> }; // videos: poster url -> video url. posters: video url -> poster file in /posters
 
 const TABS = ["All", "Tools", "Mobile Apps", "Creative", "Game"] as const;
 type Tab = (typeof TABS)[number];
@@ -79,16 +79,19 @@ function tileY(it: Item, view: View, W: number, _H: number, cols: number) {
 }
 
 // turns the generated Sanity rows into projects (same shaping the page used to do after its fetch)
-const toProjects = (rows: any[]): Project[] =>
+const toProjects = (rows: any[], archive: boolean): Project[] =>
   rows
     .filter((r) => r.media?.length)
     .map((r) => {
       const videos: Record<string, string> = {};
+      const posters: Record<string, string> = {};
+      let nv = 0; // counts this entry's videos, 1-based, same as posterFor()
       const images = r.media
         .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
         .map((m: any) => {
           if (m._type !== "video") return img(m);
           videos[m.url] = m.url; // the video's own url is its key
+          posters[m.url] = `/posters/${archive ? "archive" : "side-quests"}-${r.id}-${++nv}.webp`;
           return m.url;
         });
       return {
@@ -99,12 +102,13 @@ const toProjects = (rows: any[]): Project[] =>
         tags: r.tags ?? [],
         images, // photos and videos in the order you set them in Sanity
         videos,
+        posters,
       };
     });
 
 export default function SideQuests({ archive = false }: { archive?: boolean }) {
   useScrollWarp();
-  const projects = useMemo(() => toProjects((archive ? data.archive : data.sideQuests) as any[]), [archive]);
+  const projects = useMemo(() => toProjects((archive ? data.archive : data.sideQuests) as any[], archive), [archive]);
   const [tab, setTab] = useState<Tab>("All");
   const [active, setActive] = useState(0); // the project whose name is shown
   const VIEW_KEY = "sq-view" + (archive ? "-archive" : ""); // each page remembers its own view
