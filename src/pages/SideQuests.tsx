@@ -36,6 +36,11 @@ const BACKUP = [64, 1005, 1011, 1027, 91, 177, 338]; // Picsum IDs, used only if
 const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`);
 const srcSet = (src: string) => [240, 360, 480, 720, 1080].map((w) => `${sized(src, w)} ${w}w`).join(", ");
 const sizesFor = (span = 1, cols = 6) => `${Math.round((span * 100) / cols)}vw`; // a tile is one column wide, a landscape tile two
+// poster for a video tile: N counts only the videos in that entry, 1-based (matches scripts/video-thumbs.mjs names)
+const posterFor = (archive: boolean, pr: Project, k = 0) => {
+  const n = pr.images.slice(0, k).filter((s) => pr.videos?.[s]).length + 1;
+  return `/posters/${archive ? "archive" : "side-quests"}-${pr.id}-${n}.webp`;
+};
 
 // TODO: replace with your own copy
 const INTRO = "Side projects and experiments I make outside client work: small tools, apps, prints and games.";
@@ -468,6 +473,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
                 loop
                 playsInline
                 preload="metadata"
+                poster={i < layout.cols ? undefined : posterFor(archive, list[it.p], it.k)}
                 onLoadedMetadata={(e) => {
                   const v = e.currentTarget;
                   if (!v.videoWidth) return;
