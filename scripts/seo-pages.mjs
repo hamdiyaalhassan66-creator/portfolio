@@ -56,8 +56,20 @@ const pages = [
   { path: "/lore", title: `The Lore | ${NAME}`, description: "The Lore: the influences and references behind the design work of Hamdiya Alhassan.", h1: "The Lore" },
   { path: "/contact", title: `Contact ${NAME} | Hire a UI/UX Designer`, description: "Get in touch with Hamdiya Alhassan for freelance UI/UX design, product design and Framer website projects.", h1: "Contact" },
 ];
+// the first tile on Side Quests and Archive is a video, so preload its poster instead of waiting for React to find it
+const sq = JSON.parse(await readFile(new URL("../src/pages/sidequests.generated.json", import.meta.url), "utf8"));
+const posterPreload = (rows, prefix) => {
+  const row = rows.find((r) => r.media?.length);
+  const first = row?.media?.find((m) => (m._type === "video" ? m.url : m.asset));
+  if (!row || first?._type !== "video") return undefined; // first tile is an image: no poster to preload
+  return `<link rel="preload" as="image" href="/posters/${prefix}-${row.id}-1.webp" fetchpriority="high">`;
+};
+const preloads = {
+  "/side-quests": posterPreload(sq.sideQuests, "side-quests"),
+  "/archive": posterPreload(sq.archive, "archive"),
+};
 for (const p of pages) {
-  await write(p.path, build({ ...p, body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p><a href="/">Back to work</a>` }));
+  await write(p.path, build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p><a href="/">Back to work</a>` }));
 }
 
 // one page per project, straight from Sanity
