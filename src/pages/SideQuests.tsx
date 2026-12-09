@@ -144,6 +144,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     const run = () => {
       new Set(projects.flatMap((p) => p.images)).forEach((src) => {
         if (ratios.current.has(src)) return;
+        if (projects.some((p) => p.videos?.[src])) return; // a video url, not an image: don't fetch it here
         const im = new Image();
         im.decoding = "async";
         im.onload = () => {
