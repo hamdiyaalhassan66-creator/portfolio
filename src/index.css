@@ -11,3 +11,13 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* no sideways page movement on touch screens; vertical scroll and pinch zoom still work */
+html,
+body {
+  overflow-x: clip; /* clip, not hidden, so the sticky nav keeps working */
+  overscroll-behavior-x: none;
+}
+body {
+  touch-action: pan-y pinch-zoom;
+}

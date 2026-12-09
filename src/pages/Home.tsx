@@ -57,7 +57,7 @@ export default function Home() {
       el.style.transform = travel ? `translate3d(${Math.round(-cur)}px,0,0)` : "";
     };
     const measure = () => {
-      if (window.innerWidth <= 900) {
+      if (window.innerWidth <= 700) {
         travel = 0; // phones stack the panels and scroll down
       } else {
         el.style.transform = "";

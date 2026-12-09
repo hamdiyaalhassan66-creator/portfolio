@@ -32,7 +32,7 @@
 @keyframes works-in {
   from { opacity: 0; }
 }
-@media (min-width: 901px) {
+@media (min-width: 701px) {
   .works__stage { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; overscroll-behavior-x: none; } /* vertical swipes still scroll, sideways ones drag the strip */
   .works__stage a { -webkit-user-drag: none; }
   .works__stage.is-dragging { cursor: grabbing; user-select: none; }
@@ -347,8 +347,8 @@ body:has(.works) .header {
   .work__shot { transform: none; transition: opacity 0.3s ease; }
 }
 
-/* tablets (portrait) and phones: panels stack. Keep 900px in sync with STACK in Home.tsx */
-@media (max-width: 900px) {
+/* phones: panels stack. Keep 700px in sync with the check in Home.tsx */
+@media (max-width: 700px) {
   .works { height: auto; }
   .works[data-view="Drift"],
   .works[data-view="Cascade"] { height: var(--ph); }

@@ -53,6 +53,11 @@
 body:has(.detail) {
   padding: 0;
   overflow-x: clip; /* no sideways scrollbar, and the sticky nav keeps working */
+  touch-action: pan-y pinch-zoom; /* vertical scroll and pinch zoom only, no sideways drag */
+}
+html:has(.detail) {
+  overflow-x: clip;
+  overscroll-behavior-x: none; /* no sideways rubber-banding */
 }
 .detail__head { padding-inline: 8px; } /* the title and description keep their 8px inset */
 
@@ -314,7 +319,7 @@ body:has(.detail) {
   position: relative;
   inset: auto;
   height: auto;
-  min-height: 100vh;
+  min-height: 100dvh; /* follows the mobile browser toolbars as they show and hide */
   overflow: visible;
 }
 .info__backdrop {
@@ -332,7 +337,7 @@ body:has(.detail) {
 }
 .info__close {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px)); /* clears the iPhone home bar */
   z-index: 3;
 }
 
@@ -380,7 +385,7 @@ body:has(.detail) {
 }
 
 /* "Up next" bar: bottom right, fills as the visitor keeps scrolling past the end */
-.detail { padding-bottom: 40px; } /* the last row never hides under the bar */
+.detail { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); } /* the last row never hides under the bar */
 .upnext {
   position: fixed;
   left: 0;
