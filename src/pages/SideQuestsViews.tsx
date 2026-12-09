@@ -167,19 +167,17 @@ function ListView({ list, ratios, onActive }: Props) {
                   style={{ "--ar": ratioOf(ratios, src) } as CSSProperties}
                 >
                   {pr.videos?.[src] ? (
-                    <video
-                      src={pr.videos[src]}
-                      aria-label={pr.name}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="auto"
-                      onLoadedMetadata={(e) => {
-                        const v = e.currentTarget;
-                        if (v.videoWidth) v.parentElement?.style.setProperty("--ar", String(v.videoWidth / v.videoHeight));
-                      }}
-                    />
+                  <img
+                    src={pr.posters?.[src]}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                    loading="lazy"
+                    onLoad={(e) => {
+                      const im = e.currentTarget;
+                      if (im.naturalWidth) im.parentElement?.style.setProperty("--ar", String(im.naturalWidth / im.naturalHeight));
+                    }}
+                  />
                   ) : (
                     <img
                       src={src}
