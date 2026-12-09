@@ -392,8 +392,8 @@ body:has(.detail) {
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
+  min-height: calc(40px + env(safe-area-inset-bottom, 0px)); /* clears the iPhone home bar */
+  padding: 0 12px env(safe-area-inset-bottom, 0px);
   overflow: hidden;
   background: #E8FFA4;
   color: #1F1313;
