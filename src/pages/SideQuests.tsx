@@ -473,7 +473,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
                 loop
                 playsInline
                 preload="metadata"
-                poster={i < layout.cols ? undefined : posterFor(archive, list[it.p], it.k)}
+                poster={posterFor(archive, list[it.p], it.k)}
                 onLoadedMetadata={(e) => {
                   const v = e.currentTarget;
                   if (!v.videoWidth) return;
