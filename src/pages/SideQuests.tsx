@@ -452,26 +452,23 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
               <span className="sq__cap-num">{String((it.k ?? i) + 1).padStart(2, "0")}</span>
             </figcaption>
               {vsrc ? (
-              <video
-                src={vsrc}
-                aria-label={it.alt}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                poster={posterFor(archive, list[it.p], it.k)}
-                onLoadedMetadata={(e) => {
-                  const v = e.currentTarget;
-                  if (!v.videoWidth) return;
-                  const r = v.videoWidth / v.videoHeight;
-                  v.parentElement?.style.setProperty("--ar", String(r));
-                  if (ratios.current.get(it.src) !== r) {
-                    ratios.current.set(it.src, r);
-                    bump();
-                  }
-                }}
-              />
+            <img
+              src={posterFor(archive, list[it.p], it.k)}
+              alt={it.alt}
+              draggable={false}
+              decoding="async"
+              loading={i < layout.cols * 2 ? "eager" : "lazy"}
+              fetchPriority={i < layout.cols ? "high" : "auto"}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (!img.naturalWidth) return;
+                const r = snap(img.naturalWidth, img.naturalHeight);
+                const had = ratios.current.get(it.src);
+                ratios.current.set(it.src, r);
+                if (had !== r) bump();
+                img.parentElement?.style.setProperty("--ar", String(r));
+              }}
+            />
             ) : (
             <img
               src={it.src}
