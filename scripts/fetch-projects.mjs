@@ -4,6 +4,12 @@ const PROJECT_ID = process.env.SANITY_PROJECT_ID ?? "24o55ynn";
 const DATASET = process.env.SANITY_DATASET ?? "production";
 const OUT = new URL("../src/pages/projects.generated.json", import.meta.url);
 const SIZES = new URL("../src/pages/video-sizes.json", import.meta.url); // made by scripts/video-sizes.mjs
+const SQ_OUT = new URL("../src/pages/sidequests.generated.json", import.meta.url); // Side Quests and Archive, read by SideQuests.tsx
+const SQ_MEDIA = `images[]{ ..., "url": select(_type == "video" => asset->url) }`;
+const SQ_QUERY = `{
+  "sideQuests": *[_type == "sideQuest"] | order(order asc) { "id": slug.current, name, category, description, tags, "media": ${SQ_MEDIA} },
+  "archive": *[_type == "archiveEntry"] | order(order asc) { "id": _id, name, tags, "media": ${SQ_MEDIA} }
+}`;
 const SITEMAP = new URL("../public/sitemap.xml", import.meta.url);
 const SITE = process.env.SITE_URL ?? "https://dee-space07.vercel.app";
 const PAGES = ["/", "/info", "/side-quests", "/archive", "/lore", "/contact"];
@@ -57,6 +63,16 @@ const run = async () => {
     if (next !== prev) {
       await writeFile(OUT, next); // only when something changed, so Vite doesn't reload for nothing
       console.log(`Updated ${projects.length} projects from Sanity`);
+    }
+
+    const sqUrl = `https://${PROJECT_ID}.${host}.sanity.io/v2025-01-01/data/query/${DATASET}?query=${encodeURIComponent(SQ_QUERY)}`;
+    const sqRes = await fetch(sqUrl);
+    if (!sqRes.ok) throw new Error(`Sanity responded ${sqRes.status} (Side Quests)`);
+    const sq = JSON.stringify((await sqRes.json()).result, null, 2);
+    const sqPrev = await readFile(SQ_OUT, "utf8").catch(() => "");
+    if (sq !== sqPrev) {
+      await writeFile(SQ_OUT, sq);
+      console.log("Updated Side Quests and Archive from Sanity");
     }
   } catch (e) {
     console.warn("Sanity fetch skipped, keeping the existing file:", e.message); // build never breaks because of the CMS

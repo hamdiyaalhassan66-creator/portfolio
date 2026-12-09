@@ -1,0 +1,845 @@
+{
+  "archive": [
+    {
+      "id": "7fbc9ed2-b7eb-40d4-b094-4dec59342db9",
+      "media": [
+        {
+          "_key": "590405be0d1d",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-170084588ce5313b6a053bc1bbdb8dc0093be215-2592x1676-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "01386688624a",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-871bc8dbbb79779891be52fa690b02a4437a1d4c-2592x1676-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "1c142342eb27",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-dbec6931b648a4df61562ea5a9330a26e907312e-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/dbec6931b648a4df61562ea5a9330a26e907312e.webm"
+        },
+        {
+          "_key": "413f82d3a860",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-898b8ae408a6a91affb7e5368158bf8e49735f06-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/898b8ae408a6a91affb7e5368158bf8e49735f06.webm"
+        },
+        {
+          "_key": "9e7e6f226d4d",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-7e72c2fa5876e067fc3243fc22039e094dc35a17-2592x1676-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "4247ef1930a1",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-aa4e12db90f3ac3b262bc060f53811ee6eeb5226-2592x1676-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "c510d820b791",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-490d1dd48bdbb21bb031a37423effd58c4f9c37c-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/490d1dd48bdbb21bb031a37423effd58c4f9c37c.webm"
+        },
+        {
+          "_key": "255e12ef2299",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-2a1bffedeb52f756d05dcbed66896427a537b9c3-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/2a1bffedeb52f756d05dcbed66896427a537b9c3.webm"
+        },
+        {
+          "_key": "2904012e447c",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-6e5e65b670d50d05af50b03eb31e0175a6dd4d75-2592x1676-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "cf9389424f2d",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-d83ad9c8f0ad41b3f3b9ac7afd281ce53a235efb-2592x1676-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "72941c823ed7",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-0bf0ec175d7924378f688e03f3ddc4862a79ce0b-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "9d0df49d0de0",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-1b1cef0c3fbf82c818ef23445ad2004b35820ee3-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/1b1cef0c3fbf82c818ef23445ad2004b35820ee3.webm"
+        },
+        {
+          "_key": "929a788e3df6",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-4f055c1868570ad32ddc176aa13aa3c50da93eee-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/4f055c1868570ad32ddc176aa13aa3c50da93eee.webm"
+        },
+        {
+          "_key": "0944879ff1bb",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-51860fd7aabd2d6efe011280e94a20ee60ce337b-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "c159716943eb",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-4296e4474e8b2b32f323c8ca84165c9c7824ae72-3840x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "bbbc5466c46b",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-c967bfc5089f71919ae0efe16eff910f0ecd8def-3840x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "3e93aea96710",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-b628e2120e5d10b03a544974037f9bdc9747a474-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/b628e2120e5d10b03a544974037f9bdc9747a474.webm"
+        }
+      ],
+      "name": "Past Portfolio Concepts",
+      "tags": [
+        "portfolio",
+        "visuals"
+      ]
+    },
+    {
+      "id": "a4bb3fcd-ade4-4f5c-9551-b49f20709646",
+      "media": [
+        {
+          "_key": "37de7e7778e6",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-a93f496cad93ff6ec25fd35f252686b9a411cc61-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "4b13e346474c",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-dd8f8da73f2af40674246007ac237fcf2a60a85d-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/dd8f8da73f2af40674246007ac237fcf2a60a85d.webm"
+        },
+        {
+          "_key": "b29b389c291c",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-9fab721b75cac91cd172919a46644f35a42441cd-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "652d98563a40",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-ed12dcb87e92b965a3bb74f2f6c53a491e940a5d-1440x1080-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "5ec052467d89",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-d19862fc3cd32d26404beee943320cf708c44b51-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "23d30319f948",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-6a12a88eaf68510ac9979198f0a6b2c088486ad7-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/6a12a88eaf68510ac9979198f0a6b2c088486ad7.webm"
+        },
+        {
+          "_key": "3d876949830d",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-3251a5fba50c859254fa8484d05d30aeade3ce9b-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "Crux Global",
+      "tags": [
+        "entertainment",
+        "music",
+        "management",
+        "artists"
+      ]
+    },
+    {
+      "id": "c109c9e5-0f5a-41f6-91ae-aa0d00f6c1f3",
+      "media": [
+        {
+          "_key": "85fc80b2f800",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-0cf2f8b4b0b30f386ba06650afa6c50de422d699-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "90c10a09ff58",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-4e6e8067061fb352d2b806820a0e1ff9004d11a5-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "c33626f42f15",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-fc3d38a3b196991089890626a141f35fa56e8bc5-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "566b5ad5870d",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-0bbb074611bc74698cf97d5735c6961f44f3a694-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "c4886934934b",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-205514205097b2ad9a6f117f6cee13d97b60f0f7-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "d8f487b4c266",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-faba30810a93c68805a9173b331541cf8e0dc399-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "2a42cfbf0a2a",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-8caeb18f5796c65c8a01fc506fc8a5e3c764f9bb-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "417cf0c9514c",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-45be5a901f3bca0e382ea4ad8b16315b6652cb6f-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "Prekesse",
+      "tags": [
+        "food",
+        "restaurant",
+        "beverages"
+      ]
+    },
+    {
+      "id": "eaf442cd-1f81-46e1-8224-6f5a19329386",
+      "media": [
+        {
+          "_key": "edd10f561bb3",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-abc6d019c5e5a2265a8f50741b2cf4ea3071fd96-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "422a2c94a492",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-fbe2369c4b3d8ec3451aea0fe118f033b3b138a4-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "9cc60ea2e0ac",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-e0550fa18a9ebb545742b8c13addb9bd1beef944-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "870286b0c74e",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-57835a6d43041f15dfdc6bb579ba7cb7ec3a00ba-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/57835a6d43041f15dfdc6bb579ba7cb7ec3a00ba.webm"
+        },
+        {
+          "_key": "6d7e08e0d6e9",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-6d45950a2cedf38bcd04b479a70ff61877d1ec94-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "Wavelength UI (Framer Hackathon)",
+      "tags": [
+        "framer",
+        "AI",
+        "music"
+      ]
+    }
+  ],
+  "sideQuests": [
+    {
+      "category": "Creative",
+      "description": "A community directory where people share what they're actually watching, listening to, and reading. Others can see what others like and find something new.",
+      "id": "thee-monolith",
+      "media": [
+        {
+          "_key": "7782b88611b2",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-1348d2e7654e6fddc339cd56eb80f86d605143f6-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/1348d2e7654e6fddc339cd56eb80f86d605143f6.webm"
+        },
+        {
+          "_key": "82279998f0d2",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-293285fb85768f8f0d1baa7c80aab8a0166486f4-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "67a06eade80b",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-20392fe3eede295e96fe3d7ea401eae317c9c921-6540x4320-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "b0b4a2c69a5b",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-fe4fe77f0028bddb10cb156b288410163d926706-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "0f45b11dcfb8",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-eace8e04a9504f0dfda2866c19221ddd51dede26-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "395ae96e29fd",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-1c10cebab7e6c50614d7c7b794a5984889e7e60a-6540x4320-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "f934662d7d6a",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-d11cf376d749c412031cae25416195b476f287fd-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/d11cf376d749c412031cae25416195b476f287fd.webm"
+        },
+        {
+          "_key": "190d92faecf1",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-56b2f7c0f7a977f186ec34882e1c76b644ba14fe-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "4181183ed981",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-9bf673c6e9a541b633bac95c10b851a91196ed45-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/9bf673c6e9a541b633bac95c10b851a91196ed45.webm"
+        },
+        {
+          "_key": "ed3e09252f72",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-225ae5194aeefbc562ffbe86ac806f56cccd5fd5-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/225ae5194aeefbc562ffbe86ac806f56cccd5fd5.webm"
+        },
+        {
+          "_key": "bc07a43f9c74",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-5d257ab9191b594459221662592388f476c584fc-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/5d257ab9191b594459221662592388f476c584fc.webm"
+        },
+        {
+          "_key": "c2df3f462a64",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-10b44d95ff717366fa73227141ac47ad2c1913bc-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/10b44d95ff717366fa73227141ac47ad2c1913bc.webm"
+        },
+        {
+          "_key": "d99fb1cda10b",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-2135953cb4884c3278c04fdd6a56beb8e386f37c-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/2135953cb4884c3278c04fdd6a56beb8e386f37c.webm"
+        },
+        {
+          "_key": "64f1ddf0602c",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-e48e7d3acb1a9d07f6da0175cea118d3d23b0ffa-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "6ceb1a5e32ea",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-265c6f65c8b2cd6e8fe804e104ae3679bf0c3b58-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "Thee-Monolith",
+      "tags": [
+        "music",
+        "framer"
+      ]
+    },
+    {
+      "category": "Creative",
+      "description": "A little personal music tool to share the kind of music I listen to regularly",
+      "id": "the-sound-archive",
+      "media": [
+        {
+          "_key": "4115686045fc",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-54df135c32d6bf1105ceb29a8c80947a4d2871d3-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "acc591918a3f",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-8867b44ce21d2919d51ba49b7914a5d1da4b77e2-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/8867b44ce21d2919d51ba49b7914a5d1da4b77e2.webm"
+        },
+        {
+          "_key": "e4d7fee52303",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-e18c978c89a97727ba280a8f8e188f1fbece50eb-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/e18c978c89a97727ba280a8f8e188f1fbece50eb.webm"
+        },
+        {
+          "_key": "645795d0dbf0",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-0a9ce1b0c1c072d7c41d7fbf1fe71908678f9883-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "2499c2ada767",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-27f11808135d067c250517b49ecb815f91ce597e-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/27f11808135d067c250517b49ecb815f91ce597e.webm"
+        },
+        {
+          "_key": "6e529a48fecf",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-ee0f037ee79039e993f7cbea476e912d0c030f8e-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "7979e088c420",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-5af7d921f924d12a9753216da95ce9827d29152e-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "dc78ba9b2a14",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-50d05101b3058b9e164acc1fd8bbaf683d4925b2-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "f1b17d55568a",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-6c27b56f020c76d9fe77fdb25137d7354fee2049-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/6c27b56f020c76d9fe77fdb25137d7354fee2049.webm"
+        },
+        {
+          "_key": "c42655307f19",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-4633de9217604499ed2906d089bd365dab80f567-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/4633de9217604499ed2906d089bd365dab80f567.webm"
+        },
+        {
+          "_key": "5500435b1770",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-237a593ecbaf97b7de054fdd26d8d2b4894b38ff-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "2a78e904a911",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-716e37065a4122da95c4f2722f7be21459aeec4e-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "e699d1af5e41",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-5c21fc817ce67e10138b0d12cefb3ae8634df6c4-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/5c21fc817ce67e10138b0d12cefb3ae8634df6c4.webm"
+        },
+        {
+          "_key": "77020a7ab512",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-d701f239f7bcf1168e0509e9f5898bbd9995e3ac-3840x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "The Sound Archive",
+      "tags": [
+        "personal",
+        "collection",
+        "music"
+      ]
+    },
+    {
+      "category": "Creative",
+      "description": "A Framer component of a prompt box for a music generation app where you make a prompt and it generates a curated list of music based on that prompt. It curates music based on feelings or a description you give it. It was created as an entry during the Framer Agent Hackatho",
+      "id": "wavelength",
+      "media": [
+        {
+          "_key": "146281111a83",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-2d35bdb9d26ab58242ee16ee266866920ad89e93-2880x2160-webp",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "Wavelength",
+      "tags": [
+        "music",
+        "AI"
+      ]
+    },
+    {
+      "category": "Creative",
+      "description": "My first time creating a graphic design project. I attempted to make a birthday magazine requested as a gift.",
+      "id": "serwah-s-magazine",
+      "media": [
+        {
+          "_key": "c8e0ef867e00",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-77020d29b9ff6775e46178e69a93be3e49b6b86e-893x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "16473d0d470e",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-558216b6869890edeb8453831a28a921abd9d2e3-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "5ec4554621ae",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-7007b2d2e0b5add125ade7363dfc9b18f1e802e1-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "05f8c1febd7f",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-edd4bf188f13acc644df5521c6ee7a6dabc91f73-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "4ba28445c358",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-b740ff743e4f0b5fc3c3d014dc6eda38e8ec8c68-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "7652c168ea02",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-9f9b13b0792487380ff0e89804391a2454f7c04d-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "520595354d7d",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-eacc276b71194ceb4f1cb4b91042f699163ef152-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "1f3a65545e7a",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-8d1e1e827206af76cb184f91847aa85110c603ff-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "86e7d5a7f4d8",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-84632e0c61ec06d3c31e273c4861b80993501b87-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "98e3b0c733e4",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-a76108911b99cff43190a62da391524f97772ea6-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "e5a65bce1cc9",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-022b2f8eedb45fc04f62196a64c2c9eaa62a4dbd-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "8d8b0432cb25",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-f266c3ccfd68cf9cbeb03694a6e5c6f5bfc08b5d-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "fdd4fbbec2dc",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-29d41eef0f51e1389498b1c574f6f0132f6961f8-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "945ed544dd06",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-1dce55a1b7e734ae636fbfd0b51992a20506fb55-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "d0883c3249ec",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-93e99297b56cf3339253330c185fd2a439a9e621-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        },
+        {
+          "_key": "9012043a4f90",
+          "_type": "image",
+          "asset": {
+            "_ref": "image-99c4c72e3da05b3df56f44abc6df9b3023e3af8a-1797x1263-png",
+            "_type": "reference"
+          },
+          "url": null
+        }
+      ],
+      "name": "Serwah's Magazine ",
+      "tags": [
+        "magazine"
+      ]
+    }
+  ]
+}

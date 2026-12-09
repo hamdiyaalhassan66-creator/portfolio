@@ -7,12 +7,11 @@ import { AltView, captureTiles, playFlip } from "./SideQuestsViews";
 import Lightbox from "./Lightbox";
 import { client } from "../lib/sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
+import data from "./sidequests.generated.json"; // made at build time by scripts/fetch-projects.mjs
 
 const builder = createImageUrlBuilder(client);
 // the "w=480" in the URL is what sized() and srcSet() swap out for other widths
 const img = (src: any) => builder.image(src).width(480).auto("format").quality(60).url();
-const QUERY = `*[_type == "sideQuest"] | order(order asc) { "id": slug.current, name, category, description, tags, "media": images[]{ ..., "url": select(_type == "video" => asset->url) } }`;
-const ARCHIVE_QUERY = `*[_type == "archiveEntry"] | order(order asc) { "id": _id, name, tags, "media": images[]{ ..., "url": select(_type == "video" => asset->url) } }`;
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
 type Category = "Tools" | "Mobile Apps" | "Creative" | "Game";
@@ -79,45 +78,33 @@ function tileY(it: Item, view: View, W: number, _H: number, cols: number) {
   return TOP + it.y * (W / cols);
 }
 
+// turns the generated Sanity rows into projects (same shaping the page used to do after its fetch)
+const toProjects = (rows: any[]): Project[] =>
+  rows
+    .filter((r) => r.media?.length)
+    .map((r) => {
+      const videos: Record<string, string> = {};
+      const images = r.media
+        .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
+        .map((m: any) => {
+          if (m._type !== "video") return img(m);
+          videos[m.url] = m.url; // the video's own url is its key
+          return m.url;
+        });
+      return {
+        id: r.id,
+        name: r.name,
+        category: r.category ?? "Creative",
+        description: r.description,
+        tags: r.tags ?? [],
+        images, // photos and videos in the order you set them in Sanity
+        videos,
+      };
+    });
+
 export default function SideQuests({ archive = false }: { archive?: boolean }) {
   useScrollWarp();
-  const [projects, setProjects] = useState<Project[]>([]); // filled from Sanity
-  useEffect(() => {
-    setProjects([]); // clears the other page's entries when switching between Side Quests and Archive
-    let live = true;
-    client
-      .fetch(archive ? ARCHIVE_QUERY : QUERY)
-      .then((rows: any[]) => {
-        if (!live) return;
-        setProjects(
-          rows
-            .filter((r) => r.media?.length)
-            .map((r) => {
-              const videos: Record<string, string> = {};
-              const images = r.media
-                .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
-                .map((m: any) => {
-                  if (m._type !== "video") return img(m);
-                  videos[m.url] = m.url; // the video's own url is its key
-                  return m.url;
-                });
-              return {
-                id: r.id,
-                name: r.name,
-                category: r.category ?? "Creative",
-                description: r.description,
-                tags: r.tags ?? [],
-                images, // photos and videos in the order you set them in Sanity
-                videos,
-              };
-            })
-        );
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [archive]);
+  const projects = useMemo(() => toProjects((archive ? data.archive : data.sideQuests) as any[]), [archive]);
   const [tab, setTab] = useState<Tab>("All");
   const [active, setActive] = useState(0); // the project whose name is shown
   const VIEW_KEY = "sq-view" + (archive ? "-archive" : ""); // each page remembers its own view
