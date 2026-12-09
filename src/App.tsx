@@ -3,12 +3,12 @@ import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
 import WorkDetail from "./pages/WorkDetail";
+import SideQuests from "./pages/SideQuests";
+import Archive from "./pages/Archive";
 
 const Work = lazy(() => import("./pages/Work"));
 const Information = lazy(() => import("./pages/Information"));
-const Archive = lazy(() => import("./pages/Archive"));
 const Contact = lazy(() => import("./pages/Contact"));
-const SideQuests = lazy(() => import("./pages/SideQuests"));
 const Lore = lazy(() => import("./pages/Lore"));
 
 // once the browser is idle, fetch the nav pages in the background so tab clicks feel instant
