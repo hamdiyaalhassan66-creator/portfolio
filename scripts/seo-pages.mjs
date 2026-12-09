@@ -60,9 +60,8 @@ const pages = [
 const sq = JSON.parse(await readFile(new URL("../src/pages/sidequests.generated.json", import.meta.url), "utf8"));
 const posterPreload = (rows, prefix) => {
   const row = rows.find((r) => r.media?.length);
-  const first = row?.media?.find((m) => (m._type === "video" ? m.url : m.asset));
-  if (!row || first?._type !== "video") return undefined; // first tile is an image: no poster to preload
-  return `<link rel="preload" as="image" href="/posters/${prefix}-${row.id}-1.webp" fetchpriority="high">`;
+  if (!row?.media?.some((m) => m._type === "video" && m.url)) return undefined; // no video in the first project
+  return `<link rel="preload" as="image" href="/posters/${prefix}-${row.id}-1.webp" fetchpriority="high">`; // -1 = that project's first video, same naming as posterFor()
 };
 const preloads = {
   "/side-quests": posterPreload(sq.sideQuests, "side-quests"),
