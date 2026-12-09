@@ -9,7 +9,7 @@ const AT = process.env.AT ?? "1"; // seconds into the video the frame is taken f
 const EXT = process.env.EXT ?? "jpg"; // "jpg" or "webp"
 const WIDTH = Number(process.env.WIDTH ?? 1080);
 
-const client = createClient({ projectId: "24o55ynn", dataset: "production", apiVersion: "2024-01-01", useCdn: true });
+const client = createClient({ projectId: "24o55ynn", dataset: "production", apiVersion: "2024-01-01", useCdn: false });
 const jobs = [];
 
 // project detail videos (the file is made by scripts/fetch-projects.mjs)
