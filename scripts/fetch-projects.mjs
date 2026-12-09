@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const PROJECT_ID = process.env.SANITY_PROJECT_ID ?? "24o55ynn";
 const DATASET = process.env.SANITY_DATASET ?? "production";
 const OUT = new URL("../src/pages/projects.generated.json", import.meta.url);
+const SIZES = new URL("../src/pages/video-sizes.json", import.meta.url); // made by scripts/video-sizes.mjs
 const SITEMAP = new URL("../public/sitemap.xml", import.meta.url);
 const SITE = process.env.SITE_URL ?? "https://dee-space07.vercel.app";
 const PAGES = ["/", "/info", "/side-quests", "/archive", "/lore", "/contact"];
@@ -27,9 +28,13 @@ const run = async () => {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Sanity responded ${res.status}`);
     const { result } = await res.json();
+    const sizes = JSON.parse(await readFile(SIZES, "utf8").catch(() => "{}"));
     const projects = result.map((p) =>
       strip({
         ...p,
+        detailMedia: (p.detailMedia ?? []).map((m) =>
+          m.type === "video" && sizes[m.url] ? { ...m, ...sizes[m.url] } : m
+        ),
         blurb: p.blurb ?? "",
         description: p.description ?? "",
         images: (p.detailMedia ?? []).filter((m) => m.type === "image").map((m) => m.url),

@@ -38,7 +38,7 @@ if (firstImg?.startsWith("http")) {
   const WIDTHS = [480, 864, 1296, 1728, 2400];
   const Q = 80;
   const set = WIDTHS.map((w) => `${firstImg}?w=${w}&auto=format&q=${Q} ${w}w`).join(", ");
-  const link = `<link rel="preload" as="image" imagesrcset="${esc(set)}" imagesizes="(max-width: 700px) 100vw, (max-width: 900px) 50vw, 75vh" fetchpriority="high" crossorigin="anonymous">`;
+  const link = `<link rel="preload" as="image" imagesrcset="${esc(set)}" imagesizes="(max-width: 700px) 100vw, 75vh" fetchpriority="high" crossorigin="anonymous">`;
   await writeFile(new URL("../dist/index.html", import.meta.url), html.replace("</head>", () => link + "</head>"));
 }
 

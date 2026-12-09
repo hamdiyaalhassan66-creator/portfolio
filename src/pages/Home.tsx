@@ -14,7 +14,7 @@ type View = (typeof VIEWS)[number];
 
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 // lets the browser pick the smallest file that fits: portrait cards are narrow, landscape ones are wide
-const SIZES_P = "(max-width: 700px) 100vw, (max-width: 900px) 50vw, 75vh";
+const SIZES_P = "(max-width: 700px) 100vw, 75vh";
 
 const Arrow = () => (
   <svg className="work__arrow" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
