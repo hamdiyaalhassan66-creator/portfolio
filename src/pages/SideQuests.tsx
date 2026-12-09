@@ -15,12 +15,12 @@ const img = (src: any) => builder.image(src).width(480).auto("format").quality(6
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
 type Category = "Tools" | "Mobile Apps" | "Creative" | "Game";
-export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string> }; // videos: poster url -> video url. posters: video url -> poster file in /posters
+export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string>; ar?: Record<string, number> }; // videos: poster url -> video url. posters: video url -> poster file in /posters
 
 const TABS = ["All", "Tools", "Mobile Apps", "Creative", "Game"] as const;
 type Tab = (typeof TABS)[number];
 
-const VIEWS = ["Grid", "Snap", "Wall", "List"] as const; // add new showcase styles here
+const VIEWS = ["Grid", "Snap"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
 type Bp = "phone" | "tablet" | "desktop";
 const getBp = (): Bp => (window.innerWidth <= 700 ? "phone" : window.innerWidth <= 1100 ? "tablet" : "desktop");
@@ -85,11 +85,17 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
     .map((r) => {
       const videos: Record<string, string> = {};
       const posters: Record<string, string> = {};
+      const ar: Record<string, number> = {}; // image url -> width / height, read from the Sanity asset id
       let nv = 0; // counts this entry's videos, 1-based, same as posterFor()
       const images = r.media
         .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
         .map((m: any) => {
-          if (m._type !== "video") return img(m);
+          if (m._type !== "video") {
+            const u = img(m);
+            const d = /-(\d+)x(\d+)-/.exec(m.asset?._ref ?? "");
+            if (d) ar[u] = Number(d[1]) / Number(d[2]);
+            return u;
+          }
           videos[m.url] = m.url; // the video's own url is its key
           posters[m.url] = `/posters/${archive ? "archive" : "side-quests"}-${r.id}-${++nv}.webp`;
           return m.url;
@@ -103,6 +109,7 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
         images, // photos and videos in the order you set them in Sanity
         videos,
         posters,
+        ar,
       };
     });
 
@@ -135,6 +142,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   const mainRef = useRef<HTMLElement>(null);
   const anchor = useRef<number | null>(null); // the image in the middle of the screen when the style changes
   const ratios = useRef(new Map<string, number>()); // each image's snapped ratio, filled in as the images load
+  projects.forEach((p) => Object.entries(p.ar ?? {}).forEach(([s, r]) => ratios.current.has(s) || ratios.current.set(s, r))); // known from the build data, so tiles start at their real shape
   const [ver, setVer] = useState(0); // bumps when a new ratio is learned, so the layout re-flows
   const bumpTimer = useRef(0);
   const bump = () => {
@@ -608,7 +616,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
 
       {lb && list[lb.p] && <Lightbox list={list} start={{ p: lb.p, i: lb.i }} origin={lb.rect} onClose={() => setLb(null)} />}
 
-      {project && (view === "Snap" || view === "Wall") && (
+      {project && view === "Snap" && (
         <div className="sq__id">
           {info && (
             <ul className="sq__panel" id="sq-info-panel" key={"info-" + project.id}>
