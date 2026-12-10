@@ -25,19 +25,19 @@
           "_key": "1c142342eb27",
           "_type": "video",
           "asset": {
-            "_ref": "file-dbec6931b648a4df61562ea5a9330a26e907312e-webm",
+            "_ref": "file-61ccc4cb63f10723d7ebd28be9bddd3c0d801349-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/dbec6931b648a4df61562ea5a9330a26e907312e.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/61ccc4cb63f10723d7ebd28be9bddd3c0d801349.webm"
         },
         {
           "_key": "413f82d3a860",
           "_type": "video",
           "asset": {
-            "_ref": "file-898b8ae408a6a91affb7e5368158bf8e49735f06-webm",
+            "_ref": "file-53c48872155a7c20a3883be0adf93bfd2b467301-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/898b8ae408a6a91affb7e5368158bf8e49735f06.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/53c48872155a7c20a3883be0adf93bfd2b467301.webm"
         },
         {
           "_key": "9e7e6f226d4d",
@@ -61,19 +61,19 @@
           "_key": "c510d820b791",
           "_type": "video",
           "asset": {
-            "_ref": "file-490d1dd48bdbb21bb031a37423effd58c4f9c37c-webm",
+            "_ref": "file-162ae14e37638c1ee7a67b165957f241cf898ee3-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/490d1dd48bdbb21bb031a37423effd58c4f9c37c.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/162ae14e37638c1ee7a67b165957f241cf898ee3.webm"
         },
         {
           "_key": "255e12ef2299",
           "_type": "video",
           "asset": {
-            "_ref": "file-2a1bffedeb52f756d05dcbed66896427a537b9c3-webm",
+            "_ref": "file-216218f0e421fb8b9c96ded59185f1861f867927-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/2a1bffedeb52f756d05dcbed66896427a537b9c3.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/216218f0e421fb8b9c96ded59185f1861f867927.webm"
         },
         {
           "_key": "2904012e447c",
@@ -106,19 +106,19 @@
           "_key": "9d0df49d0de0",
           "_type": "video",
           "asset": {
-            "_ref": "file-1b1cef0c3fbf82c818ef23445ad2004b35820ee3-webm",
+            "_ref": "file-ebfa8f90780f2cc1dafe133019a38414e8afe679-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/1b1cef0c3fbf82c818ef23445ad2004b35820ee3.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/ebfa8f90780f2cc1dafe133019a38414e8afe679.webm"
         },
         {
           "_key": "929a788e3df6",
           "_type": "video",
           "asset": {
-            "_ref": "file-4f055c1868570ad32ddc176aa13aa3c50da93eee-webm",
+            "_ref": "file-403b4f3e691f4ccb94f714ff6ce7181363d2676a-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/4f055c1868570ad32ddc176aa13aa3c50da93eee.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/403b4f3e691f4ccb94f714ff6ce7181363d2676a.webm"
         },
         {
           "_key": "0944879ff1bb",
@@ -151,10 +151,10 @@
           "_key": "3e93aea96710",
           "_type": "video",
           "asset": {
-            "_ref": "file-b628e2120e5d10b03a544974037f9bdc9747a474-webm",
+            "_ref": "file-2c0dd4a514b22e893b00f17c7b6b2093d9d2321c-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/b628e2120e5d10b03a544974037f9bdc9747a474.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/2c0dd4a514b22e893b00f17c7b6b2093d9d2321c.webm"
         }
       ],
       "name": "Past Portfolio Concepts",
@@ -179,10 +179,10 @@
           "_key": "4b13e346474c",
           "_type": "video",
           "asset": {
-            "_ref": "file-dd8f8da73f2af40674246007ac237fcf2a60a85d-webm",
+            "_ref": "file-53b7577e045f0d0f60e5562d2164631f6a966f78-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/dd8f8da73f2af40674246007ac237fcf2a60a85d.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/53b7577e045f0d0f60e5562d2164631f6a966f78.webm"
         },
         {
           "_key": "b29b389c291c",
@@ -215,10 +215,10 @@
           "_key": "23d30319f948",
           "_type": "video",
           "asset": {
-            "_ref": "file-6a12a88eaf68510ac9979198f0a6b2c088486ad7-webm",
+            "_ref": "file-066114d5bf52a55f55f14a3f9ab6c0970df5b72f-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/6a12a88eaf68510ac9979198f0a6b2c088486ad7.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/066114d5bf52a55f55f14a3f9ab6c0970df5b72f.webm"
         },
         {
           "_key": "3d876949830d",
@@ -355,10 +355,10 @@
           "_key": "870286b0c74e",
           "_type": "video",
           "asset": {
-            "_ref": "file-57835a6d43041f15dfdc6bb579ba7cb7ec3a00ba-webm",
+            "_ref": "file-d612c553f2ce5f6332f8de522bbf09d5657bedd9-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/57835a6d43041f15dfdc6bb579ba7cb7ec3a00ba.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/d612c553f2ce5f6332f8de522bbf09d5657bedd9.webm"
         },
         {
           "_key": "6d7e08e0d6e9",
@@ -388,10 +388,10 @@
           "_key": "7782b88611b2",
           "_type": "video",
           "asset": {
-            "_ref": "file-1348d2e7654e6fddc339cd56eb80f86d605143f6-webm",
+            "_ref": "file-0698046dd253a5f02c9ce65f035c7e672aa1ab08-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/1348d2e7654e6fddc339cd56eb80f86d605143f6.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/0698046dd253a5f02c9ce65f035c7e672aa1ab08.webm"
         },
         {
           "_key": "82279998f0d2",
@@ -442,10 +442,10 @@
           "_key": "f934662d7d6a",
           "_type": "video",
           "asset": {
-            "_ref": "file-d11cf376d749c412031cae25416195b476f287fd-webm",
+            "_ref": "file-625dfddb7b199367b2de3090f4f91cec67530e06-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/d11cf376d749c412031cae25416195b476f287fd.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/625dfddb7b199367b2de3090f4f91cec67530e06.webm"
         },
         {
           "_key": "190d92faecf1",
@@ -460,46 +460,46 @@
           "_key": "4181183ed981",
           "_type": "video",
           "asset": {
-            "_ref": "file-9bf673c6e9a541b633bac95c10b851a91196ed45-webm",
+            "_ref": "file-39b6994d1496378550c4e1f608262741c91ff6f5-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/9bf673c6e9a541b633bac95c10b851a91196ed45.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/39b6994d1496378550c4e1f608262741c91ff6f5.webm"
         },
         {
           "_key": "ed3e09252f72",
           "_type": "video",
           "asset": {
-            "_ref": "file-225ae5194aeefbc562ffbe86ac806f56cccd5fd5-webm",
+            "_ref": "file-32a567a9d4c162dbfd1b78e8aef8cca943742f4e-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/225ae5194aeefbc562ffbe86ac806f56cccd5fd5.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/32a567a9d4c162dbfd1b78e8aef8cca943742f4e.webm"
         },
         {
           "_key": "bc07a43f9c74",
           "_type": "video",
           "asset": {
-            "_ref": "file-5d257ab9191b594459221662592388f476c584fc-webm",
+            "_ref": "file-5b8a3be473d5af371938c68b18bc7fd2dd6bc098-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/5d257ab9191b594459221662592388f476c584fc.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/5b8a3be473d5af371938c68b18bc7fd2dd6bc098.webm"
         },
         {
           "_key": "c2df3f462a64",
           "_type": "video",
           "asset": {
-            "_ref": "file-10b44d95ff717366fa73227141ac47ad2c1913bc-webm",
+            "_ref": "file-bc41c9d217cf75ac6b3b172197dba53ffd29fe36-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/10b44d95ff717366fa73227141ac47ad2c1913bc.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/bc41c9d217cf75ac6b3b172197dba53ffd29fe36.webm"
         },
         {
           "_key": "d99fb1cda10b",
           "_type": "video",
           "asset": {
-            "_ref": "file-2135953cb4884c3278c04fdd6a56beb8e386f37c-webm",
+            "_ref": "file-f4902876c9551083e9f4244bd70ce0d2df33689e-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/2135953cb4884c3278c04fdd6a56beb8e386f37c.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/f4902876c9551083e9f4244bd70ce0d2df33689e.webm"
         },
         {
           "_key": "64f1ddf0602c",
@@ -544,19 +544,19 @@
           "_key": "acc591918a3f",
           "_type": "video",
           "asset": {
-            "_ref": "file-8867b44ce21d2919d51ba49b7914a5d1da4b77e2-webm",
+            "_ref": "file-c8f72f4eb4539bb5a8381f7f182c99ed63b33383-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/8867b44ce21d2919d51ba49b7914a5d1da4b77e2.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/c8f72f4eb4539bb5a8381f7f182c99ed63b33383.webm"
         },
         {
           "_key": "e4d7fee52303",
           "_type": "video",
           "asset": {
-            "_ref": "file-e18c978c89a97727ba280a8f8e188f1fbece50eb-webm",
+            "_ref": "file-1c8503ad6b7ebf4d8867c58b2886ebc586599ba8-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/e18c978c89a97727ba280a8f8e188f1fbece50eb.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/1c8503ad6b7ebf4d8867c58b2886ebc586599ba8.webm"
         },
         {
           "_key": "645795d0dbf0",
@@ -571,10 +571,10 @@
           "_key": "2499c2ada767",
           "_type": "video",
           "asset": {
-            "_ref": "file-27f11808135d067c250517b49ecb815f91ce597e-webm",
+            "_ref": "file-853ffa9803a0821ea2b9ec6b4caecdddd2b3eaca-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/27f11808135d067c250517b49ecb815f91ce597e.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/853ffa9803a0821ea2b9ec6b4caecdddd2b3eaca.webm"
         },
         {
           "_key": "6e529a48fecf",
@@ -607,19 +607,19 @@
           "_key": "f1b17d55568a",
           "_type": "video",
           "asset": {
-            "_ref": "file-6c27b56f020c76d9fe77fdb25137d7354fee2049-webm",
+            "_ref": "file-853179350198d2b4960fb946f0606ac202e48d02-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/6c27b56f020c76d9fe77fdb25137d7354fee2049.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/853179350198d2b4960fb946f0606ac202e48d02.webm"
         },
         {
           "_key": "c42655307f19",
           "_type": "video",
           "asset": {
-            "_ref": "file-4633de9217604499ed2906d089bd365dab80f567-webm",
+            "_ref": "file-f54c29c7508e9a3f581321b27f50515acfb129d5-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/4633de9217604499ed2906d089bd365dab80f567.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/f54c29c7508e9a3f581321b27f50515acfb129d5.webm"
         },
         {
           "_key": "5500435b1770",
@@ -643,10 +643,10 @@
           "_key": "e699d1af5e41",
           "_type": "video",
           "asset": {
-            "_ref": "file-5c21fc817ce67e10138b0d12cefb3ae8634df6c4-webm",
+            "_ref": "file-c0028567f7488ebd6a56822fb8bfd4b6287e1171-webm",
             "_type": "reference"
           },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/5c21fc817ce67e10138b0d12cefb3ae8634df6c4.webm"
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/c0028567f7488ebd6a56822fb8bfd4b6287e1171.webm"
         },
         {
           "_key": "77020a7ab512",
