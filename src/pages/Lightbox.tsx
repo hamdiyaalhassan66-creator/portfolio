@@ -179,6 +179,7 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
   useEffect(() => {
     [1, -1].forEach((d) => {
       const s = imgs[(at.i + d + n) % n];
+      if (proj.videos?.[s]) return; // a video url, not an image: don't fetch it here
       const im = new Image();
       im.srcset = srcSet(s);
       im.sizes = SIZES;
@@ -435,7 +436,7 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
             onClick={() => jump(k)}
           >
             {proj.videos?.[s] ? (
-              <video src={`${proj.videos[s]}#t=0.1`} muted playsInline preload="metadata" aria-hidden="true" />
+              <img src={proj.posters?.[s]} alt="" draggable={false} decoding="async" loading="lazy" />
             ) : (
               <img src={sized(s, 240, 60)} alt="" draggable={false} decoding="async" loading="lazy" />
             )}
