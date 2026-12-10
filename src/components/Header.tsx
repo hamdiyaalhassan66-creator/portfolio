@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./Header.css";
 
 import type { PointerEvent, ReactNode } from "react";
@@ -117,7 +117,10 @@ export default function Header() {
   const { pathname } = useLocation();
   const onLore = pathname.startsWith("/lore"); // the lore page is reached from Information, so that tab stays lit
   const onWork = pathname.startsWith("/works/"); // a project page is reached from Works, so that tab stays lit
-  const isOn = (to: string, isActive: boolean) => isActive || (to === "/info" && onLore) || (to === "/" && onWork);
+  const isOn = (to: string) =>
+    (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/")) ||
+    (to === "/info" && onLore) ||
+    (to === "/" && onWork);
 
   // while the menu is open: lock page scroll, close on Escape, and close if the screen grows to desktop size
   useEffect(() => {
@@ -135,6 +138,20 @@ export default function Header() {
     };
   }, [open]);
 
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // focus moves into the sheet on open, and back to the menu button on close
+  useEffect(() => {
+    if (open) closeRef.current?.focus();
+    else if (wasOpen.current) menuBtnRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  // browser back/forward also closes the sheet
+  useEffect(() => setOpen(false), [pathname]);
+
   return (
     <>
     <Link to="/" className="header__logo" aria-label="Dee-Space home">
@@ -144,24 +161,25 @@ export default function Header() {
     <header className="header">
       <nav className="header__nav" aria-label="Primary" ref={navRef} onPointerEnter={measureTabs} onPointerMove={handleMove} onPointerLeave={handleLeave}>
         {links.map(({ to, label, icon }) => (
-          <NavLink
+          <Link
             key={to}
             to={to}
-            end={to === "/"}
             aria-label={label}
+            aria-current={isOn(to) ? "page" : undefined}
             title={label}
-            className={({ isActive }) => "header__link" + (isOn(to, isActive) ? " is-active" : "")}
+            className={"header__link" + (isOn(to) ? " is-active" : "")}
           >
             <svg className="header__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               {icons[icon]}
             </svg>
             {label}
-          </NavLink>
+          </Link>
         ))}
       </nav>
 
       <button
         type="button"
+        ref={menuBtnRef}
         className="header__menu"
         aria-label="Open menu"
         aria-expanded={open}
@@ -179,23 +197,23 @@ export default function Header() {
       <nav className="menu__panel" aria-label="Main">
         <div className="menu__bar">
           <span className="menu__title">Menu</span>
-          <button type="button" className="menu__close" aria-label="Close menu" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+          <button type="button" ref={closeRef} className="menu__close" aria-label="Close menu" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M3 8h10" stroke="currentColor" strokeWidth="2" />
             </svg>
           </button>
         </div>
         {links.map(({ to, label }) => (
-          <NavLink
+          <Link
             key={to}
             to={to}
-            end={to === "/"}
+            aria-current={isOn(to) ? "page" : undefined}
             tabIndex={open ? 0 : -1}
-            className={({ isActive }) => "menu__link" + (isOn(to, isActive) ? " is-active" : "")}
+            className={"menu__link" + (isOn(to) ? " is-active" : "")}
             onClick={() => setOpen(false)}
           >
             {label}
-          </NavLink>
+          </Link>
         ))}
       </nav>
     </div>

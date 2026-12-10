@@ -373,11 +373,26 @@ body:has(.works) .header {
 /* phones: one column */
 @media (max-width: 700px) {
   .works__strip { grid-template-columns: 1fr; }
+
+  /* bigger project titles on phones: about 31px on a 390px screen, 26px minimum, 36px maximum */
+  .work { --title-size: clamp(26px, 8vw, 36px); }
+
+  /* title and View Project button touch: no gap */
+  .work__label { row-gap: 0; }
+  .work__links .ibtn { margin: 0; }
 }
 
 /* same breakpoint as the header menu, where the nav tabs disappear */
 @media (max-width: 767px) {
-  .works__ui { right: env(safe-area-inset-right, 0px); }
+  body:has(.works) .header { margin-right: 0; } /* the works page has no body padding, so there is nothing to cancel */
+  .works {
+    --nav-h: 48px; /* must match .header height */
+    --bar-h: 48px; /* panels start right under the menu trigger */
+  }
+  .works__ui {
+    top: 48px;
+    right: env(safe-area-inset-right, 0px);
+  }
 }
 /* work page: hide the page scrollbar (scrolling still works) */
 html:has(.works) { scrollbar-width: none; scrollbar-gutter: auto; } /* beats the scrollbar-gutter: stable in SideQuests.css */
