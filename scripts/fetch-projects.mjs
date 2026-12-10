@@ -75,7 +75,7 @@ const run = async () => {
       console.log("Updated Side Quests and Archive from Sanity");
     }
   } catch (e) {
-    console.warn("Sanity fetch skipped, keeping the existing file:", e.message); // build never breaks because of the CMS
+    console.warn("Sanity fetch skipped, keeping the existing file:", e.message, e.cause?.code ?? e.cause?.message ?? ""); // build never breaks because of the CMS
   }
 };
 

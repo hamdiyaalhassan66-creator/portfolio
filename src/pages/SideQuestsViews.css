@@ -198,20 +198,3 @@
 @media (prefers-reduced-motion: reduce) {
   .sqv, .sqv-g, .sqv-l__tags { animation: none; }
 }
-
-/* ---- scroll curve: the canvas replaces the image while it bends ---- */
-.sqv-g__item.is-curved {
-  overflow: visible;
-  background: transparent;
-}
-.sqv-g__item.is-curved > img,
-.sqv-g__item.is-curved > video {
-  visibility: hidden; /* videos keep playing underneath */
-}
-.sqv-g__item.is-curved .sq__play { display: none; }
-.sqv-g__curve {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-}

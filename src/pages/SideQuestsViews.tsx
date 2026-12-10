@@ -245,78 +245,11 @@ function useBox() {
   return [ref, d] as const;
 }
 
-/* ---------- the scroll curve: while you scroll, every image bends like a "<" (middle stays, top and bottom slide right) and settles back ---------- */
-const CURVE = 0.18; // how far the top and bottom slide at full strength, as a share of the image height
-const CURVE_FALL = 0.37; // weaker toward the screen sides
-const CURVE_TAU = 0.62; // s, how slowly the curve fades once you stop
-const STRIPS = 32;
-const curves = new WeakMap<HTMLElement, HTMLCanvasElement>();
-
-function clearCurve(el: HTMLElement) {
-  const cv = curves.get(el);
-  if (!cv) return;
-  cv.remove();
-  curves.delete(el);
-  el.classList.remove("is-curved");
-}
-
-// amount: the slide as a share of the image height. The image is redrawn as sheared strips, so the edges stay smooth
-function curveTile(el: HTMLElement, w: number, h: number, amount: number) {
-  const media = el.querySelector<HTMLImageElement | HTMLVideoElement>("img, video");
-  const ready =
-    !!media &&
-    (media instanceof HTMLVideoElement ? media.readyState >= 2 && media.videoWidth > 0 : media.complete && media.naturalWidth > 0);
-  if (!media || !ready || Math.abs(amount) < 0.004) {
-    clearCurve(el);
-    return;
-  }
-  const nw = media instanceof HTMLVideoElement ? media.videoWidth : media.naturalWidth;
-  const nh = media instanceof HTMLVideoElement ? media.videoHeight : media.naturalHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  const room = CURVE * h; // the canvas has this much extra room on each side of the image, for the slide either way
-  let cv = curves.get(el);
-  if (!cv) {
-    cv = document.createElement("canvas");
-    cv.className = "sqv-g__curve";
-    el.appendChild(cv);
-    curves.set(el, cv);
-    el.classList.add("is-curved");
-  }
-  const cw = Math.ceil((w + 2 * room) * dpr);
-  const ch = Math.ceil(h * dpr);
-  if (cv.width !== cw || cv.height !== ch) {
-    cv.width = cw;
-    cv.height = ch;
-    cv.style.width = `${w + 2 * room}px`;
-    cv.style.height = `${h}px`;
-    cv.style.left = `${-room}px`; // the extra room is split on both sides of the image
-  }
-  const ctx = cv.getContext("2d");
-  if (!ctx) return;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, cw, ch);
-  const sc = Math.max(w / nw, h / nh); // object-fit: cover
-  const ox = (w - nw * sc) / 2;
-  const oy = (h - nh * sc) / 2;
-  const D = amount * h;
-  const slide = (y: number) => {
-    const t = (2 * y) / h - 1;
-    return D * t * t;
-  };
-  const dh = h / STRIPS;
-  for (let i = 0; i < STRIPS; i++) {
-    const y0 = i * dh;
-    const s0 = slide(y0);
-    const k = (slide(y0 + dh) - s0) / dh; // each strip is a parallelogram, so neighbours always meet
-    ctx.setTransform(dpr, 0, k * dpr, dpr, (s0 - k * y0 + room) * dpr, 0);
-    ctx.drawImage(media, -ox / sc, (y0 - oy) / sc, w / sc, (dh + 0.75) / sc, 0, y0, w, dh + 0.75);
-  }
-}
-
 function Snap({ list, ratios, onActive }: Props) {
   const imgs = useMemo(() => flat(list).slice(0, 24), [list]);
   const track = useRef<HTMLDivElement>(null);
   const [num, setNum] = useState(0); // the image in focus, shown in the counter
+  const [, setTick] = useState(0); // bumps when a poster teaches a new ratio, so the sizes update
   const [stage, { W, H }] = useBox();
   const arriving = useRef(flipStore.from !== null); // true when we got here from another view
 
@@ -370,8 +303,6 @@ function Snap({ list, ratios, onActive }: Props) {
     let act = -1;
     let raf = 0;
     let last = 0;
-    let I = 0; // curve strength, 0 to 1
-    let Cp = C; // the camera's position a frame ago
     const REST = 160; // ms without scrolling before an image settles
     const FLY = 800; // ms, the length of the flight in playFlip
     // arriving: pretend the page scrolled in the future, so the camera stays pulled back until the tiles have landed, then settles
@@ -389,23 +320,17 @@ function Snap({ list, ratios, onActive }: Props) {
       const ox = (A.ox + (B.ox - A.ox) * e) * (1 - out);
       const oy = (A.oy + (B.oy - A.oy) * e) * (1 - out);
       const k = 1 + (so - 1) * out;
-      const pad = I > 0.004 ? CURVE * H : 0; // the curve pushes an image's top and bottom to the right, past its flat box
       for (let m = 0; m < n; m++) {
         const it = items[m];
         const cx = W / 2 + ox + (it.x - cam) * k;
-        const on = cx + (it.w * k) / 2 + pad > 0 && cx - (it.w * k) / 2 - pad < W;
+        const on = cx + (it.w * k) / 2 > 0 && cx - (it.w * k) / 2 < W;
         if (on !== shown[m]) {
           shown[m] = on;
           els[m].style.display = on ? "" : "none"; // off screen images cost nothing
         }
-        if (!on) {
-          clearCurve(els[m]);
-          continue;
-        }
+        if (!on) continue;
         els[m].style.transformOrigin = "";
         els[m].style.transform = `translate3d(${(cx - it.w / 2).toFixed(1)}px,${(H / 2 + oy - it.h / 2).toFixed(1)}px,0) scale(${k.toFixed(3)})`;
-        const fall = 1 - CURVE_FALL * Math.min(Math.abs(cx - W / 2) / (W / 2), 1.3);
-        curveTile(els[m], it.w, it.h, I * CURVE * fall); // scrolling right bends one way, scrolling left the other
       }
       const idx = clamp(Math.round(C), 0, n - 1);
       if (idx !== act) {
@@ -428,15 +353,10 @@ function Snap({ list, ratios, onActive }: Props) {
         C = damp(C, to, vp, 0.35, dt);
         out = damp(out, busy ? 1 : 0, vo, 0.45, dt);
       }
-      const push = clamp(((C - Cp) / Math.max(dt, 0.001)) * 0.5, -1, 1); // signed: forward is positive, backward is negative
-      Cp = C;
-      const fade = I * Math.exp(-dt / CURVE_TAU);
-      I = still ? 0 : Math.abs(push) > Math.abs(fade) ? push : fade; // jumps with the scroll, fades out slowly, keeps its direction
-      const calm = !busy && Math.abs(C - to) < 1e-3 && out < 1e-3 && Math.abs(I) < 0.004;
+      const calm = !busy && Math.abs(C - to) < 1e-3 && out < 1e-3;
       if (calm) {
         C = to;
         out = 0;
-        I = 0;
         vp.v = vo.v = 0;
       }
       draw();
@@ -459,7 +379,6 @@ function Snap({ list, ratios, onActive }: Props) {
     window.addEventListener("scroll", kick, { passive: true });
     return () => {
       window.clearTimeout(landed);
-      els.forEach(clearCurve);
       window.removeEventListener("scroll", kick);
       cancelAnimationFrame(raf);
     };
@@ -485,7 +404,12 @@ function Snap({ list, ratios, onActive }: Props) {
                 decoding="async"
                 onLoad={(e) => {
                   const t = e.currentTarget;
-                  if (t.naturalWidth) ratios.set(im.src, t.naturalWidth / t.naturalHeight);
+                  if (!t.naturalWidth) return;
+                  const r = t.naturalWidth / t.naturalHeight;
+                  if (ratios.get(im.src) !== r) {
+                    ratios.set(im.src, r);
+                    setTick((v) => v + 1); // re-render so the tile takes its real shape now
+                  }
                 }}
               />
               ) : (
