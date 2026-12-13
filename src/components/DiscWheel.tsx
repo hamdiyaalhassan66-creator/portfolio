@@ -642,6 +642,7 @@ type SceneProps = {
   pickRef: MutableRefObject<((cx: number, cy: number) => PickResult) | null>;
   intro: MutableRefObject<{ value: number }>;
   onReady: () => void;
+  active: number;
 };
 
 function Ready({ onReady }: { onReady: () => void }) {
@@ -651,7 +652,7 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, onReady }: SceneProps) {
+function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, onReady, active }: SceneProps) {
   const groups = useRef<(THREE.Group | null)[]>([]);
   const hits = useRef<(THREE.Mesh | null)[]>([]);
   const lean = useRef<{ x: number; y: number }[]>([]); // smoothed hover lean per sleeve
@@ -778,15 +779,29 @@ function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, o
         <Lightformer form="rect" intensity={2.5} position={[0, 8, 3]} rotation-x={Math.PI / 3} scale={[10, 2, 1]} />
       </Environment>
 
-      <Suspense fallback={null}>
-        {items.map((item, i) => (
+      {items.map((item, i) => {
+        const n = items.length;
+        const near = Math.abs(mod(i - active + n / 2, n) - n / 2) <= (size.width < 768 ? 2 : 4);
+        return (
           <group
             key={item.id}
             ref={(g) => {
               groups.current[i] = g;
             }}
           >
-            <VinylDisc item={item} />
+            {near && (
+              <Suspense fallback={null}>
+                <VinylDisc item={item} />
+                <Ready
+                  onReady={() => {
+                    const g = groups.current[i];
+                    if (g) g.userData.alpha = undefined; // apply the fade to the new disc
+                    if (i === active) onReady();
+                    invalidate();
+                  }}
+                />
+              </Suspense>
+            )}
             {/* invisible plate the pointer is tested against */}
             <mesh
               ref={(mesh) => {
@@ -797,9 +812,8 @@ function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, o
               <meshBasicMaterial visible={false} side={THREE.DoubleSide} />
             </mesh>
           </group>
-        ))}
-        <Ready onReady={onReady} />
-      </Suspense>
+        );
+      })}
     </>
   );
 }
@@ -1093,6 +1107,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
           pickRef={pickRef}
           intro={intro}
           onReady={startIntro}
+          active={activeIndex}
         />
       </Canvas>
       <div className="wheel__glass wheel__glass--top" />

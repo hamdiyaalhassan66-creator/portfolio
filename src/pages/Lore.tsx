@@ -1,11 +1,11 @@
-import { useCallback, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import DiscWheel from "../components/DiscWheel";
-import LoreDrawer from "../components/LoreDrawer";
 import RecsDrawer from "../components/RecsDrawer";
 import { getLoreItems, type LoreCategory } from "../data/lore";
 import "./Lore.css";
 import { useSeo } from "../components/useSeo";
+const DiscWheel = lazy(() => import("../components/DiscWheel"));
+const LoreDrawer = lazy(() => import("../components/LoreDrawer"));
 
 const tabs: { id: LoreCategory; label: string }[] = [
   { id: "music", label: "Music" },
@@ -130,7 +130,9 @@ export default function Lore() {
       </p>
 
       <section className="lore__stage">
-        <DiscWheel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
+        <Suspense fallback={null}>
+          <DiscWheel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
+        </Suspense>
       </section>
 
       {active ? (
@@ -203,7 +205,9 @@ export default function Lore() {
       {recsOpen && <RecsDrawer onClose={closeRecs} />}
 
       {active && (drawerOpen || warmId === active.id) && (
-        <LoreDrawer key={active.id} item={active} open={drawerOpen} onClose={closeDrawer} />
+        <Suspense fallback={null}>
+          <LoreDrawer key={active.id} item={active} open={drawerOpen} onClose={closeDrawer} />
+        </Suspense>
       )}
     </main>
   );
