@@ -9,7 +9,7 @@ import { backTexture, dominantColor, flattenBackUv } from "./sleeveBack";
 import "./DiscWheel.css";
 
 const MODEL = "/models/sleeve.opt.glb";
-const VINYL_MODEL = "/models/vinyl.opt.glb";
+const VINYL_MODEL = "/models/vinyl.glb";
 useGLTF.preload(MODEL, false);
 useGLTF.preload(VINYL_MODEL, false);
 
