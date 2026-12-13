@@ -64,6 +64,7 @@ const posterPreload = (rows, prefix) => {
   return `<link rel="preload" as="image" href="/posters/${prefix}-${row.id}-1.webp" fetchpriority="high">`; // -1 = that project's first video, same naming as posterFor()
 };
 const preloads = {
+  "/info/lore": '<link rel="preload" as="image" href="/lore/music/layover-sm.webp" media="(max-width: 767px)" fetchpriority="high">',
   "/side-quests": posterPreload(sq.sideQuests, "side-quests"),
   "/archive": posterPreload(sq.archive, "archive"),
 };
