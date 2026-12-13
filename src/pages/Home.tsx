@@ -5,6 +5,7 @@ import InfoButton from "./InfoButton";
 import { useSpringIn } from "./useSpringIn";
 import PixelCover from "./PixelCover";
 import "./Home.css";
+import { useSeo } from "../components/useSeo";
 
 const Drift = lazy(() => import("./Drift"));
 const Cascade = lazy(() => import("./Cascade"));
@@ -23,6 +24,7 @@ const Arrow = () => (
 );
 
 export default function Home() {
+  useSeo("Hamdiya Alhassan | Web & Product Designer, Framer Developer", "Hamdiya Alhassan is a UI/UX, web and product designer and Framer developer based in Accra, Ghana. Available for freelance, remote and full-time opportunities across Africa and internationally.", "/");
   const [view, setView] = useState<View>("Strip");
   const [viewsOpen, setViewsOpen] = useState(false); // style list, collapsed by default
   const viewsRef = useRef<HTMLUListElement>(null);
@@ -241,7 +243,7 @@ export default function Home() {
                         />
                       </picture>
                     ))}
-                    {hovered && p.video && (
+                    {hovered && p.video && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && (
                       <video className="work__video" src={p.video} autoPlay muted loop playsInline preload="auto" />
                     )}
                     </div>

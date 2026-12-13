@@ -932,7 +932,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
 
     const onWheel = (e: WheelEvent) => {
       if (!countRef.current) return;
-      if ((e.target as Element).closest?.(".drawer, .drawer-overlay")) return; // drawer scrolls itself, overlay blocks the wheel
+      if ((e.target as Element).closest?.(".drawer, .drawer-overlay, .lore__subnav")) return; // drawer scrolls itself, overlay blocks the wheel
       e.preventDefault();
       tween.current?.kill();
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -1075,7 +1075,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
   }, []);
 
   return (
-    <div className="wheel" ref={rootRef}>
+    <div className="wheel" ref={rootRef} role="region" aria-label={`Collection, showing ${items[activeIndex]?.title ?? ""}. Use the left and right arrow keys.`}>
       <Canvas
         frameloop="demand"
         flat

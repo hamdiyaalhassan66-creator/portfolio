@@ -35,6 +35,8 @@
   max-width: none; /* never squeezed by the container */
 }
 .header__logo-img--light { display: none; }
+.header__logo--light .header__logo-img--dark { display: none; }
+.header__logo--light .header__logo-img--light { display: block; }
 
 /* contact page and the work detail info overlay: swap to the light logo and lift it above the scrim */
 body:has(.info) .header__logo,
@@ -145,8 +147,9 @@ body:has(.is-dark) .header__logo-img--light { display: block; }
 @media (max-width: 767px) {
   .header { height: 48px; } /* matches the 48px menu trigger */
   .header__logo {
+    align-items: center; /* logo and menu icon share the same vertical center */
     max-width: calc(100% - 56px);
-    min-height: 48px; /* same height as the menu trigger, so the logo's bottom edge lines up with the button's */
+    min-height: 48px; /* same height as the menu trigger */
   }
   .header__logo-img { height: 18px; }
   .header__nav { display: none; }
@@ -154,23 +157,23 @@ body:has(.is-dark) .header__logo-img--light { display: block; }
   /* menu trigger: 48 x 48 square, same as the close button */
   .header__menu {
     pointer-events: auto;
+    position: fixed; /* pinned to the screen corner, so no page's body padding can clip it */
+    top: 0;
+    right: env(safe-area-inset-right, 0px);
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    align-self: flex-start;
     width: 48px;
     height: 48px;
     padding: 0;
-    margin-left: auto;
-    margin-right: env(safe-area-inset-right, 0px);
     border: 0;
-    background: #E6E2DF;
+    background: #BEFF00;
     color: #1F1313;
     cursor: pointer;
     touch-action: manipulation;
   }
-  .header__menu[aria-expanded="true"] { background: #BEFF00; }
+  .header__menu[aria-expanded="true"] { background: #E6E2DF; }
   .header__menu:focus-visible {
     outline: 2px solid var(--blue);
     outline-offset: -2px;
@@ -282,19 +285,4 @@ body:has(.is-dark) .header__logo-img--light { display: block; }
   .menu__panel { flex-direction: row; flex-wrap: wrap; }
   .menu__bar { flex: 0 0 100%; }
   .menu__link { flex: 1 1 50%; min-height: 72px; }
-}
-
-/* tablets in the 600–767 range: a two-column grid of links */
-@media (min-width: 600px) and (max-width: 767px) {
-  .menu__panel {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .menu__bar {
-    flex: 0 0 100%;
-  }
-  .menu__link {
-    flex: 1 1 calc(50% - 1px);
-    min-height: 72px;
-  }
 }

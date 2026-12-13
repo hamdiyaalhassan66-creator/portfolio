@@ -317,3 +317,18 @@ html.lb-open body {
 }
 video.lb__img { width: 100%; height: 100%; object-fit: contain; background: #1F1313; }
 .lb__th { position: relative; } /* only if .lb__th doesn't already have a position */
+
+/* phones: the name sits above the category, so a long name is not cut off */
+@media (max-width: 700px) {
+  .lb__id {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .lb__name {
+    max-width: 100%;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}

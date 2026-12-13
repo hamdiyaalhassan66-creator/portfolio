@@ -384,7 +384,6 @@ body:has(.works) .header {
 
 /* same breakpoint as the header menu, where the nav tabs disappear */
 @media (max-width: 767px) {
-  body:has(.works) .header { margin-right: 0; } /* the works page has no body padding, so there is nothing to cancel */
   .works {
     --nav-h: 48px; /* must match .header height */
     --bar-h: 48px; /* panels start right under the menu trigger */

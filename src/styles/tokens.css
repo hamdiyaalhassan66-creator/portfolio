@@ -37,7 +37,7 @@
   --title-ls: -0.02em;
 
   /* subtitle text: project names above the Grid images. 18px at the 1728 frame, smaller than the title */
-  --sub-size: clamp(15px, calc(100vw * 18 / 1728), 20px);
+  --sub-size: clamp(13px, calc(100vw * 15 / 1728), 16px);
   --sub-lh: 1;
   --sub-ls: -0.02em;
 
@@ -112,6 +112,12 @@ body {
 /* work page: panels run edge to edge, no side or bottom padding */
 body:has(.works) {
   padding: 0;
+}
+
+/* information page: keep the 8px side padding, drop the bottom strip so the page ends at the screen edge */
+body:has(.information) {
+  padding-bottom: 0;
+  overflow-x: clip;
 }
 
 .label {

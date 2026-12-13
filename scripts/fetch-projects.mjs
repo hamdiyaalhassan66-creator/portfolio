@@ -8,11 +8,11 @@ const SQ_OUT = new URL("../src/pages/sidequests.generated.json", import.meta.url
 const SQ_MEDIA = `images[]{ ..., "url": select(_type == "video" => asset->url) }`;
 const SQ_QUERY = `{
   "sideQuests": *[_type == "sideQuest"] | order(order asc) { "id": slug.current, name, category, description, tags, "media": ${SQ_MEDIA} },
-  "archive": *[_type == "archiveEntry"] | order(order asc) { "id": _id, name, tags, "media": ${SQ_MEDIA} }
+  "archive": *[_type == "archiveEntry"] | order(order asc) { "id": _id, name, category, description, tags, "media": ${SQ_MEDIA} }
 }`;
 const SITEMAP = new URL("../public/sitemap.xml", import.meta.url);
 const SITE = process.env.SITE_URL ?? "https://dee-space07.vercel.app";
-const PAGES = ["/", "/info", "/side-quests", "/archive", "/lore", "/contact"];
+const PAGES = ["/", "/info", "/side-quests", "/archive", "/info/lore", "/contact"];
 
 const query = `*[_type == "project" && defined(slug.current) && defined(name)] | order(coalesce(order, 9999) asc) {
   "id": slug.current, name, blurb, description,

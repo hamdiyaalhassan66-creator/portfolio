@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import type { Project } from "./SideQuests";
 import "./SideQuestsViews.css";
 
-type Props = { list: Project[]; ratios: Map<string, number>; onActive: (p: number) => void; intro?: string };
+type Props = { list: Project[]; ratios: Map<string, number>; onActive: (p: number) => void };
 type Img = { src: string; alt: string; p: number; k: number };
 
 const flat = (list: Project[]): Img[] => list.flatMap((pr, p) => pr.images.map((src, k) => ({ src, alt: pr.name, p, k })));
@@ -309,6 +309,7 @@ function Snap({ list, ratios, onActive }: Props) {
                 alt={im.alt}
                 draggable={false}
                 decoding="async"
+                onError={(e) => (e.currentTarget.style.visibility = "hidden")}
                 onLoad={(e) => {
                   const t = e.currentTarget;
                   if (!t.naturalWidth) return;

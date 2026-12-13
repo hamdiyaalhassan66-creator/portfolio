@@ -63,7 +63,7 @@ html:has(.detail) {
 
 /* Figma: back link, title + Info in one column, the description steps down to its right */
 .detail__head {
-  padding-top: 12px; /* the back button is out of the flow now, this keeps the title where it was */
+  padding-top: 28px; /* 24px between the bottom of the Back button and the title */
   display: flex;
   flex-direction: row;
   justify-content: space-between; /* left block and description pushed to opposite edges */
@@ -138,7 +138,7 @@ html:has(.detail) {
   z-index: 200;
   display: grid;
   place-items: center;
-  padding: 24px 16px 56px; /* bottom room for the Close button */
+  padding: 0 16px; /* no top or bottom space here, the panel sets the top */
   color: #FCF8F5;
 }
 .info__backdrop {
@@ -237,7 +237,7 @@ html:has(.detail) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 0; /* the first image touches the head, and so the Info button */
   flex: none;
 }
 .detail__item {
@@ -291,7 +291,11 @@ html:has(.detail) {
   body:has(.header__nav.is-scrolling) .detail .detail__back { top: 12px; }
 }
 @media (max-width: 767px) {
-  .detail { --nav-bottom: 40px; }
+  .detail { --nav-h: 48px; --nav-bottom: 48px; } /* matches the 48px header and menu trigger, so the Back button sits flush under it */
+  .detail__titlerow {
+    flex-direction: column; /* title above the deliverable */
+    align-items: flex-start;
+  }
   .detail .detail__back { left: env(safe-area-inset-left, 0px); } /* the tabs are hidden, so it sits at the left edge */
 }
 /* phone: the images stack vertically and the page scrolls instead of the strip */
@@ -300,7 +304,7 @@ html:has(.detail) {
     height: auto; /* no longer locked to one screen */
     min-height: calc(100dvh - var(--nav-h));
   }
-  .detail__head { padding-bottom: 12px; }
+  .detail__head { padding-bottom: 0; }
   .detail__gallery { grid-template-columns: 1fr; }
   .detail__item.is-wide,
   .detail__item.is-full { grid-column: auto; }
@@ -333,7 +337,7 @@ html:has(.detail) {
   max-height: none;
   height: auto;
   overflow: visible;
-  padding-block: 120px; /* clears the blur edges */
+  padding-block: 72px 0; /* top clears the blur edge, no bottom space */
 }
 .info__close {
   position: fixed;

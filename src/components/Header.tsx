@@ -115,11 +115,10 @@ export default function Header() {
     };
   }, []);
   const { pathname } = useLocation();
-  const onLore = pathname.startsWith("/lore"); // the lore page is reached from Information, so that tab stays lit
-  const onWork = pathname.startsWith("/works/"); // a project page is reached from Works, so that tab stays lit
+  const onLore = pathname === "/info/lore"; // light logo
+  const onWork = pathname.startsWith("/works/");
   const isOn = (to: string) =>
     (to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/")) ||
-    (to === "/info" && onLore) ||
     (to === "/" && onWork);
 
   // while the menu is open: lock page scroll, close on Escape, and close if the screen grows to desktop size
@@ -127,7 +126,16 @@ export default function Header() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Tab") return;
+      const f = document.querySelectorAll<HTMLElement>("#menu-sheet .menu__panel :is(a, button)");
+      const edge = e.shiftKey ? f[0] : f[f.length - 1];
+      if (document.activeElement === edge) {
+        e.preventDefault();
+        (e.shiftKey ? f[f.length - 1] : f[0]).focus();
+      }
+    };
     const size = () => window.innerWidth > 767 && setOpen(false);
     window.addEventListener("keydown", key);
     window.addEventListener("resize", size);
@@ -154,7 +162,7 @@ export default function Header() {
 
   return (
     <>
-    <Link to="/" className="header__logo" aria-label="Dee-Space home">
+    <Link to="/" className={"header__logo" + (onLore ? " header__logo--light" : "")} aria-label="Dee-Space home">
       <img className="header__logo-img header__logo-img--dark" alt="Dee-Space" src="/logo.svg" />
       <img className="header__logo-img header__logo-img--light" alt="Dee-Space" src="/logo-light.svg" />
     </Link>
@@ -192,7 +200,7 @@ export default function Header() {
       </button>
     </header>
 
-    <div className={"menu" + (open ? " is-open" : "")} id="menu-sheet" aria-hidden={!open}>
+    <div className={"menu" + (open ? " is-open" : "")} id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open}>
       <button type="button" className="menu__backdrop" aria-label="Close menu" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} />
       <nav className="menu__panel" aria-label="Main">
         <div className="menu__bar">

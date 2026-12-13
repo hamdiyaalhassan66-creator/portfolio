@@ -5,6 +5,7 @@ import LoreDrawer from "../components/LoreDrawer";
 import RecsDrawer from "../components/RecsDrawer";
 import { getLoreItems, type LoreCategory } from "../data/lore";
 import "./Lore.css";
+import { useSeo } from "../components/useSeo";
 
 const tabs: { id: LoreCategory; label: string }[] = [
   { id: "music", label: "Music" },
@@ -19,12 +20,14 @@ const middle = (count: number) => Math.max(0, Math.floor((count - 1) / 2));
 const d = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default function Lore() {
+  useSeo("My Lore | Hamdiya Alhassan", "The music, films, books and photographs behind Hamdiya Alhassan.", "/info/lore");
   const location = useLocation();
   const start = (location.state as { category?: LoreCategory } | null)?.category ?? "music";
   const [category, setCategory] = useState<LoreCategory>(start);
   const [activeIndex, setActiveIndex] = useState(() => middle(getLoreItems(start).length));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [recsOpen, setRecsOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
   const closeRecs = useCallback(() => setRecsOpen(false), []);
   const [warmId, setWarmId] = useState<string | null>(null); // item whose drawer is pre-mounted hidden
   const closeDrawer = useCallback(() => {
@@ -34,11 +37,10 @@ export default function Lore() {
 
   const items = getLoreItems(category);
   const active = items[activeIndex];
-  const step = (delta: number) =>
-    setActiveIndex((i) => (items.length ? (i + delta + items.length) % items.length : 0));
 
   function selectCategory(next: LoreCategory) {
     setCategory(next);
+    setCatOpen(false);
     setActiveIndex(middle(getLoreItems(next).length));
   }
 
@@ -78,39 +80,60 @@ export default function Lore() {
         </filter>
       </svg>
 
-      <section className="lore__intro">
+      <div className="lore__subnav">
         <Link to="/info" className="lore__back">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
           Back to info
         </Link>
 
-        <p className="lore__text">
-          Lorem ipsum dolor sit amet consectetur. Sed enim leo in velit urna id varius magna.
-          Porttitor viverra maecenas sit at egestas ut sapien id. Aliquet feugiat nibh at cras
-          vivamus eu. Rhoncus amet nisl a aliquet et a rutrum nisi. Turpis in ut natoque leo
-          justo tellus.
-        </p>
+        <div
+            className="lore__cat"
+            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setCatOpen(false)}
+            onKeyDown={(e) => e.key === "Escape" && setCatOpen(false)}
+          >
+          <button
+            type="button"
+            className="lore__cat-btn"
+            aria-expanded={catOpen}
+            onClick={() => setCatOpen((o) => !o)}
+          >
+            {tabs.find((t) => t.id === category)?.label}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
 
-        <div className="lore__tabs">
-          {tabs.map(({ id, label }) => {
-            const isActive = id === category;
-            return (
-              <button
-                key={id}
-                className={"lore__tab" + (isActive ? " is-active" : "")}
-                aria-pressed={isActive}
-                onClick={() => selectCategory(id)}
-              >
-                {isActive ? `[${label}]` : label}
-              </button>
-            );
-          })}
+          {catOpen && (
+            <ul className="lore__cat-menu">
+              {tabs.map(({ id, label }) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-pressed={id === category}
+                    onClick={() => selectCategory(id)}
+                  >
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </section>
+      </div>
+
+      <p className="lore__text">
+        Welcome to the dee-space. These are the collection of the things I love to do outside of
+        design. I like exploring various genres [My personal favorites are anything r&amp;b, pop,
+        jazz, dance-pop, k-pop, soul, hiphop, indie and lofi]
+      </p>
 
       <section className="lore__stage">
         <DiscWheel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
+      </section>
 
-        {active ? (
+      {active ? (
           <div className="lore__now" key={active.id} aria-live="polite">
             <div className="lore__head">
               <div className="reveal">
@@ -167,30 +190,14 @@ export default function Lore() {
             </div>
           </div>
         ) : (
-          <p className="lore__empty">Nothing here yet</p>
-        )}
-      </section>
-
-      <div className="player">
-        <button
-          className="player__btn player__btn--back"
-          onClick={() => step(-1)}
-        >
-          <SkipBackIcon /> Back
-        </button>
-        <button className="player__btn player__btn--play">
-          <PlayIcon /> Play
-        </button>
-        <button
-          className="player__btn player__btn--forward"
-          onClick={() => step(1)}
-        >
-          Forward <SkipForwardIcon />
-        </button>
-      </div>
+        <p className="lore__empty">Nothing here yet</p>
+      )}
 
       <button type="button" className="lore__recs" onClick={() => setRecsOpen(true)}>
-        Leave me your recommendations
+        Leave me a recommendation
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M4.5 2.5L8 6 4.5 9.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
       </button>
 
       {recsOpen && <RecsDrawer onClose={closeRecs} />}
@@ -199,37 +206,5 @@ export default function Lore() {
         <LoreDrawer key={active.id} item={active} open={drawerOpen} onClose={closeDrawer} />
       )}
     </main>
-  );
-}
-
-const iconProps = {
-  width: 16,
-  height: 16,
-  viewBox: "0 0 16 16",
-  fill: "currentColor",
-  "aria-hidden": true,
-} as const;
-
-function SkipBackIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M2 2.67h1.67v10.66H2zM14 2.67v10.66L5 8z" />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M3.33 2v12L13.5 8z" />
-    </svg>
-  );
-}
-
-function SkipForwardIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M2 2.67v10.66L11 8zM12.33 2.67H14v10.66h-1.67z" />
-    </svg>
   );
 }

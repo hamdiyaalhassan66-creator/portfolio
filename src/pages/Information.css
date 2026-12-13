@@ -5,18 +5,40 @@
 
   position: relative;
   margin-top: -40px; /* the Figma frame starts at the very top, the sticky nav sits on top of it */
-  min-height: calc(var(--u) * 2361);
+  padding-top: calc(var(--u) * 695); /* where the sections start (Figma) */
+  padding-bottom: calc(100svh + 150px); /* 150px gap under "Available for", then the last full screen belongs to the lore image and shelf */
   background: #FCF8F5;
   color: var(--ink);
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
-  overflow: clip;
-  overflow-clip-margin: 8px; /* lets the lore image reach into the body's 8px padding without being cut off */
+  overflow-x: visible; /* lets the lore image, shelf and faces reach into the body's 8px side padding */
+  overflow-y: clip; /* cuts exactly at the bottom, so nothing adds page height */
 }
 .information p { margin: 0; }
 
-.information__intro {
+/* the "Outside of design" text, at the top of the last screen (the 100svh under the sections), 8px from the left */
+.information .information__aside {
   position: absolute;
+  z-index: 1; /* above the lore image (0) */
+  left: 0;
+  top: calc(100% - 100svh + var(--u) * 60);
+  width: 100%;
+  max-width: 517px;
+}
+
+/* tablets and phones */
+@media (max-width: 1100px) {
+  .information .information__aside {
+    left: 0;
+    top: calc(100% - 100svh + 72px); /* top of the last screen, clear of the nav */
+    width: min(298px, 100%);
+  }
+}
+
+.information__intro {
+  margin: 0;
+  position: absolute;
+  z-index: 1; /* above the lore image (0) */
   left: 50%;
   top: calc(var(--u) * 623);
   width: calc(var(--u) * 666);
@@ -112,17 +134,17 @@
 .is-split.is-spare-hidden .information__track .face { opacity: 0; visibility: hidden; } /* spare faces, toggled from Information.tsx */
 .is-split .information__track .face.is-picked { visibility: hidden; } /* these four are replaced by the stack faces */
 
+.is-pile .information__stacks { visibility: visible; } /* tablets and phones: only the red portrait, from the bottom */
 @media (max-width: 1100px) {
-  .information__stacks { display: none; }
+  .information__stacks .stack-face:not(.face--b) { display: none; }
 }
 
 /* one centred 666px column (Figma), starts under the intro: 623 + 48 + 24 */
 .information__sections {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--u) * 695);
+  position: relative; /* in the flow now, so its height pushes the page down */
+  z-index: 1; /* above the lore image (0) */
   width: calc(var(--u) * 666);
-  transform: translateX(-50%);
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 24);
@@ -184,7 +206,7 @@
 .information__jobs { display: flex; flex-direction: column; gap: 16px; }
 .information__job { display: flex; flex-direction: column; gap: 8px; }
 .information__role { display: flex; flex-direction: column; gap: 2px; }
-.information__years { color: #908DFF; }
+.information__years { color: #5A55D6; }
 .information__list { display: flex; flex-direction: column; gap: 2px; }
 
 /* tablets and phones: normal flow, faces and type sized for the screen */
@@ -194,7 +216,7 @@
     min-height: 0;
     margin-top: 0;
     padding-block: 24px 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: calc(100svh + env(safe-area-inset-bottom, 0px));
   }
   .information__intro {
     position: static;
@@ -225,50 +247,6 @@
   pointer-events: none;
 }
 
-/* the 3D models' section sits over the bottom screen of the page */
-@media (min-width: 1101px) {
-  .information .threads {
-    position: absolute;
-    left: -8px; /* cancels the body's side padding, so the models run edge to edge */
-    right: -8px;
-    bottom: 0;
-    pointer-events: none; /* the models turn their own pointer events on */
-  }
-}
-
-/* the two small lines in the bottom corners, at the very end of the page */
-.information .information__outside {
-  position: absolute;
-  bottom: 0; /* no bottom gap */
-  z-index: 9;
-  margin: 0;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans); /* same as the body copy above */
-  letter-spacing: var(--body-ls);
-  color: var(--ink);
-  pointer-events: none;
-}
-.information__outside--left {
-  left: 0; /* no side margin */
-  width: var(--span2, 380px);
-}
-.information__outside--right {
-  right: 0; /* no side margin */
-  max-width: 260px;
-  text-align: right;
-}
-
-/* tablets and phones: they follow the carousel, centred */
-@media (max-width: 1100px) {
-  .information { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } /* room for the two bottom lines */
-  .information .information__outside {
-    position: absolute;
-    bottom: env(safe-area-inset-bottom, 0px);
-    margin: 0;
-  }
-  .information .information__outside--left { left: 0; width: 56%; max-width: 380px; text-align: left; }
-  .information .information__outside--right { right: 0; width: 38%; max-width: 260px; text-align: right; }
-}
-
 @media (max-width: 600px) {
   .information__block { flex-direction: column; gap: 0; } /* label on top, the text starts right under it */
   .information__label { flex: none; width: min(216px, 100%); }
@@ -293,25 +271,18 @@
 /* gradient + "MY LORE" text at the very bottom of the page, behind the pile of portraits and the models */
 .information .information__lore {
   position: absolute;
-  left: -8px; /* cancels the body's side padding, so it runs edge to edge */
-  bottom: -8px; /* and sits on the very bottom of the screen */
+  left: 50%;
+  bottom: 0;
   z-index: 0;
   display: block;
-  width: calc(100% + 16px);
-  height: auto;
+  width: 100vw; /* the full screen width, whatever the body padding is */
+  max-width: none;
+  height: 100vh;
+  height: 100svh; /* exactly the screen height; svh ignores the phone address bar, so it doesn't jump while scrolling */
+  object-fit: cover; /* scales and crops to fill, never stretches */
+  object-position: center bottom; /* the "MY LORE" text stays anchored at the bottom */
+  transform: translateX(-50%);
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-/* tablets and phones: it follows the content, and the two bottom lines sit on top of it */
-@media (max-width: 1100px) {
-  .information .information__lore {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    margin-inline: -8px;
-    margin-top: 32px;
-    margin-bottom: calc(-150px - 8px - env(safe-area-inset-bottom, 0px)); /* pulls it down into the padding reserved for the bottom lines, and onto the screen edge */
-  }
 }

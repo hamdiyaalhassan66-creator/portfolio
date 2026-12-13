@@ -3,10 +3,14 @@
   top: 40px; /* straight under the site header, so it no longer depends on the intro's height */
   left: 0;
   right: 0;
-  height: calc(100dvh - 48px); /* same as .lore, so it fills the visible page */
+  height: calc(100dvh - 40px);
   touch-action: none;
   user-select: none;
   cursor: grab;
+}
+
+@media (max-width: 767px) {
+  .wheel { top: 48px; height: calc(100dvh - 48px); }
 }
 
 .wheel.is-dragging {
@@ -27,20 +31,6 @@
   -webkit-backdrop-filter: blur(var(--frost)) saturate(1.5) brightness(1.04);
   backdrop-filter: blur(var(--frost)) saturate(1.5) brightness(1.04);
   backdrop-filter: url(#lore-glass) saturate(1.5) brightness(1.04);
-}
-
-/* top: your gradient, lit along its top edge */
-.wheel__glass--top {
-  inset: 0 0 auto 0;
-  height: calc(141 * var(--u));
-  background: linear-gradient(180deg, rgba(249, 247, 246, 0.2) 6.38%, rgba(249, 247, 246, 0) 100%);
-  box-shadow:
-    inset 0 1.5px 0 var(--lit),
-    inset 0 2.5px 0 rgba(255, 70, 90, 0.1),
-    inset 0 3.5px 0 rgba(70, 140, 255, 0.1),
-    inset 0 14px 16px -12px rgba(255, 255, 255, 0.6);
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 
 /* top: small glass patch where sleeves climb out on the top right */

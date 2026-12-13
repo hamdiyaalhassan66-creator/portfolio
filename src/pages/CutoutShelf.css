@@ -1,0 +1,325 @@
+.shelf {
+  --floor: 96px; /* keeps the objects above the two corner lines; 0 = flush with the page bottom */
+  --unit: min(1vw, 1.9vh);
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: 0;
+  height: 100vh;
+  height: 100svh; /* matches the lore image */
+  z-index: 7; /* under the portrait (8) */
+  pointer-events: none;
+}
+.shelf__zone {
+  position: absolute;
+  left: 2%;
+  right: 3.5%;
+  top: 21%;
+  bottom: 12.5%;
+  z-index: -1; /* behind the objects, so they stay clickable */
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.shelf.is-dragging .shelf__zone { cursor: grabbing; }
+.cut {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  width: calc(var(--w) * var(--unit));
+  display: block;
+  color: inherit;
+  opacity: 0;
+}
+.cut img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.cut > img,
+.deck { transition: translate 0.25s ease; }
+.cut:is(:hover, :focus-visible, .is-live) > img,
+.cut:is(:hover, :focus-visible, .is-live) .deck { translate: 0 -8px; }
+.cut:focus-visible { opacity: 1 !important; outline: 2px solid var(--blue); outline-offset: 4px; }
+a.cut { cursor: pointer; } /* the four that open a page (turntable, camera, VHS, book) show the click hand */
+.shelf.is-dragging .cut { cursor: grabbing; }
+
+/* turntable: record art and tonearm layered over the photo */
+.deck { position: relative; display: block; }
+.deck__disc {
+  position: absolute;
+  left: 41.4%;
+  top: 52%;
+  width: 75.3%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.4s 0.5s, scale 0.4s 0.5s; /* on stop: arm lifts first */
+}
+.deck__art {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle closest-side, #efe7d6 0 35%, transparent 36%), #222 center / cover; /* cream label like the photo */
+  animation: deck-spin 1.8s linear infinite paused; /* 33 rpm */
+}
+.deck__art::before { /* a small mark on the label, it's what makes the spin visible */
+  content: "";
+  position: absolute;
+  left: 47.5%;
+  top: 24%;
+  width: 5%;
+  height: 5%;
+  border-radius: 50%;
+  background: #b9a982;
+}
+.deck__disc::after { /* grooves and the spindle, these stay still */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #ddd 0 2.2%, #222 2.6% 3.4%, transparent 3.8%),
+    repeating-radial-gradient(circle, transparent 0 2px, rgba(0, 0, 0, 0.18) 2px 3px),
+    conic-gradient(from 40deg, transparent, rgba(255, 255, 255, 0.22) 12%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.22) 62%, transparent 75%);
+}
+.deck.is-playing .deck__disc { opacity: 1; scale: 1; transition-delay: 0s; }
+.deck.is-playing .deck__art { animation-play-state: running; }
+.deck .deck__arm {
+  position: absolute;
+  inset: 0;
+  transform-origin: 84.9% 25.7%;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+  transition: transform 0.9s ease;
+}
+.deck.is-playing .deck__arm { transition-delay: 0.4s; } /* record first, then the arm lands */
+.deck__song {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  font: 500 var(--label-size)/var(--label-lh) var(--font-mono);
+  color: var(--blue);
+  text-align: center;
+  rotate: calc(var(--tilt, 0rad) * -1);
+}
+@keyframes deck-spin { to { rotate: 360deg; } }
+
+/* hover animations. They play on hover, or on the object at the top of the arc on touch screens */
+.fx {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s, translate 0.25s ease;
+}
+.cut:is(:hover, :focus-visible, .is-live) .fx { opacity: 1; translate: 0 -8px; } /* lifts with the image */
+.cut .fx i, .cut .fx b, .cut .fx path, .cut .fx img { animation-play-state: paused; }
+.cut:is(:hover, :focus-visible, .is-live) .fx i,
+.cut:is(:hover, :focus-visible, .is-live) .fx b,
+.cut:is(:hover, :focus-visible, .is-live) .fx path,
+.cut:is(:hover, :focus-visible, .is-live) .fx img { animation-play-state: running; }
+
+/* mug: steam, soft puffs that rise out of the cup. The turbulence filter (in the TSX) breaks them into vapour.
+   The mask keeps everything above the coffee, plus the coffee's own oval, so the puffs start inside the cup and the front rim hides their bottoms */
+.fx--steam {
+  left: 6%; bottom: 82%; width: 61.6%; height: 150%; /* the box sits on the coffee: its left and width are the coffee's, its bottom edge is the front rim */
+  filter: url(#vapour);
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% 96% no-repeat, radial-gradient(ellipse 50% 4.1% at 50% 96%, #000 98%, transparent 100%);
+  mask: linear-gradient(#000, #000) 0 0 / 100% 96% no-repeat, radial-gradient(ellipse 50% 4.1% at 50% 96%, #000 98%, transparent 100%);
+}
+.fx--steam i {
+  position: absolute;
+  bottom: 4%; /* starts in the middle of the coffee's oval */
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(165, 172, 182, 0.75), rgba(165, 172, 182, 0.35) 55%, rgba(165, 172, 182, 0));
+  filter: blur(4px);
+  opacity: 0;
+  animation: steam 3.4s ease-out infinite;
+}
+.fx--steam i:nth-of-type(1) { left: 10%; --dx: 14px; }
+.fx--steam i:nth-of-type(2) { left: 36%; width: 40%; --dx: -10px; animation-delay: 0.7s; }
+.fx--steam i:nth-of-type(3) { left: 22%; width: 30%; --dx: 18px; animation-delay: 1.4s; }
+.fx--steam i:nth-of-type(4) { left: 44%; --dx: -16px; animation-delay: 2.1s; }
+.fx--steam i:nth-of-type(5) { left: 28%; width: 36%; --dx: 8px; animation-delay: 2.8s; }
+@keyframes steam {
+  0% { translate: 0 0; scale: 0.5; opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { translate: var(--dx) -260%; scale: 1.7; opacity: 0; }
+}
+
+/* headphones: music notes */
+.fx--notes { inset: 0; }
+.fx--notes i {
+  position: absolute;
+  font: 500 calc(var(--w) * var(--unit) * 0.18)/1 var(--font-mono);
+  color: var(--blue);
+  opacity: 0;
+  animation: note 2.2s ease-out infinite;
+}
+.fx--notes i:nth-child(1) { left: 8%; top: 52%; --dx: -26px; }
+.fx--notes i:nth-child(2) { left: 46%; top: 0%; --dx: 4px; animation-delay: 0.7s; }
+.fx--notes i:nth-child(3) { left: 84%; top: 52%; --dx: 26px; animation-delay: 1.4s; }
+@keyframes note {
+  0% { translate: 0 0; scale: 0.7; opacity: 0; }
+  20% { opacity: 1; }
+  100% { translate: var(--dx) -90px; scale: 1.1; opacity: 0; }
+}
+
+/* headphones: sound waves pulsing out around the earcups */
+.fx--waves { inset: 0; }
+.fx--waves i {
+  position: absolute;
+  top: 46%; /* ring centre sits on the earcup centre (about 78% of the height) */
+  width: 64%; /* the earcup is about 44%, so the first ring starts clear of it */
+  aspect-ratio: 1;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  opacity: 0;
+  animation: wave 1.6s ease-out infinite;
+}
+.fx--waves i:nth-child(1),
+.fx--waves i:nth-child(2) { left: -10%; clip-path: inset(0 50% 0 0); } /* left earcup, outer half only */
+.fx--waves i:nth-child(3),
+.fx--waves i:nth-child(4) { left: 46%; clip-path: inset(0 0 0 50%); } /* right earcup, outer half only */
+.fx--waves i:nth-child(2),
+.fx--waves i:nth-child(4) { animation-delay: 0.8s; }
+@keyframes wave {
+  0% { scale: 1; opacity: 0.9; }
+  100% { scale: 1.3; opacity: 0; }
+}
+
+/* VHS: the counter runs, drawn exactly over the red 0:00:00 */
+@property --s { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.fx--vhs {
+  left: 45%; top: 66%; width: 13%; height: 15%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #150606;
+  box-shadow: 0 0 0 3px #150606, 0 0 12px 3px rgba(255, 58, 36, 0.35);
+  overflow: hidden;
+}
+.fx--vhs b {
+  color: #ff3a24;
+  font: 500 calc(var(--w) * var(--unit) * 0.03)/1 var(--font-mono);
+  text-shadow: 0 0 4px rgba(255, 58, 36, 0.8);
+  transform: scaleY(1.5); /* the real digits are tall and narrow */
+  counter-reset: s var(--s);
+  animation: tick 5s steps(24) infinite; /* same 5s loop as the cassette */
+}
+.fx--vhs b::before { content: "0:00:" counter(s, decimal-leading-zero); }
+@keyframes tick {
+  0%, 28% { --s: 0; } /* stays at 0:00:00 while the cassette goes in */
+  72%, 100% { --s: 24; } /* runs while the cassette is inside, resets when the next one drops in */
+}
+
+/* VHS: the cassette goes in, the counter runs, it comes back out, and it loops while the cursor stays on it. 5s loop */
+.fx--tape { left: 17.8%; width: 64.2%; bottom: 56%; } /* the bottom edge sits on the bottom of the slot, tweak these */
+.fx--tape img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: tape 5s ease-in-out infinite;
+}
+@keyframes tape {
+  0% { translate: 0 -170%; scale: 1.06; opacity: 0; } /* above the player */
+  5% { opacity: 1; }
+  20% { translate: 0 0; scale: 1; opacity: 1; } /* in front of the slot */
+  28% { translate: 0 6%; scale: 0.94 0.5; opacity: 1; } /* pushed in */
+  33%, 72% { translate: 0 8%; scale: 0.92 0.15; opacity: 0; } /* inside, the counter runs */
+  78% { translate: 0 6%; scale: 0.94 0.5; opacity: 1; } /* comes back out */
+  85% { translate: 0 0; scale: 1; opacity: 1; }
+  100% { translate: 0 -170%; scale: 1.06; opacity: 0; } /* flies up, then drops in again */
+}
+
+/* Game Boy: pieces fall in the playfield, above the real stack */
+.fx--tetris {
+  --g: #2d3b1e;
+  left: 26.5%; top: 13.6%; width: 30.7%; height: 17.5%; /* the empty part of the playfield, 10 blocks wide */
+  font-size: calc(var(--w) * var(--unit) * 0.0307); /* 1em = one block */
+  background: #a2b155; /* the LCD green, nudge it if it doesn't match */
+  overflow: hidden;
+}
+.fx--tetris i {
+  position: absolute;
+  top: -3em;
+  width: 0.88em;
+  height: 0.88em;
+  background: var(--g);
+  animation: drop 2.8s steps(7) infinite;
+}
+.fx--tetris i:nth-child(1) { left: 1em; box-shadow: 1em 0 var(--g), 2em 0 var(--g), 1em 1em var(--g); } /* T */
+.fx--tetris i:nth-child(2) { left: 5em; animation-delay: 0.9s; box-shadow: 1em 0 var(--g), 2em 0 var(--g), 3em 0 var(--g); } /* I */
+.fx--tetris i:nth-child(3) { left: 8em; animation-delay: 1.8s; box-shadow: 1em 0 var(--g), 0 1em var(--g), 1em 1em var(--g); } /* O */
+@keyframes drop {
+  0% { top: -3em; opacity: 1; }
+  85% { top: calc(100% - 3em); opacity: 1; }
+  100% { top: calc(100% - 3em); opacity: 0; }
+}
+
+/* pictures that change while the cursor is on the object and stay after it leaves.
+   The change itself is animated in CutoutShelf.tsx (anime.js), the CSS only holds the starting look */
+.fx--swap, .fx--screen, .fx--cover { opacity: 1; } /* always on, so the last picture stays */
+
+/* dumbbell: dumbbell, kettlebell, jump rope, barbell */
+.fx--swap { inset: 0; }
+.fx--swap .swap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  height: auto;
+  max-width: none;
+  opacity: 0;
+  scale: 0.85;
+}
+.fx--swap .swap--kettlebell { width: 55%; }
+.fx--swap .swap--rope { width: 67%; }
+.fx--swap .swap--barbell { width: 112%; }
+
+/* camera: original selfie centred, selfie 1 waiting on the right, selfie 2 on the left */
+.fx--screen { left: 13.4%; top: 11.9%; width: 69.1%; height: 57%; overflow: hidden; } /* the photo area of the screen, tweak these */
+.fx--screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%; /* keeps the face in frame */
+}
+.fx--screen .o { translate: 0 0; }
+.fx--screen .a { translate: 100% 0; }
+.fx--screen .b { translate: -100% 0; }
+
+/* book: Weak Hero, then the two other covers on top of it */
+.fx--cover { left: 0; top: 0; width: 100%; height: 100%; }
+.fx--cover img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 5px; opacity: 0; }
+
+/* turntable: hover puts a vinyl on and moves the arm, same look as "now playing" */
+.cut--turntable:is(:hover, :focus-visible, .is-live) .deck__disc { opacity: 1; scale: 1; transition-delay: 0s; }
+.cut--turntable:is(:hover, :focus-visible, .is-live) .deck__art { animation-play-state: running; }
+.cut--turntable:is(:hover, :focus-visible, .is-live) .deck:not(.is-playing) .deck__arm { transform: rotate(20deg); transition-delay: 0.4s; }
+
+/* tablets and phones: same ring as desktop, just bigger objects relative to the screen */
+@media (max-width: 1100px) {
+  .shelf { --unit: min(2.6vw, 1.9vh, 14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut { opacity: 1; pointer-events: auto; }
+  .cut > img, .deck, .deck__disc, .deck .deck__arm { transition: none; }
+  .deck__art { animation: none; }
+  .fx i, .fx b, .fx path { animation: none; }
+  .fx img, .cut > img { animation: none !important; }
+  .fx--tape { display: none; }
+  .fx--swap img, .fx--screen img, .fx--cover img { transition: none; }
+}

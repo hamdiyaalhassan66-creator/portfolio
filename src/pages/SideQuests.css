@@ -14,7 +14,7 @@
 }
 
 html:has(.sq) { scrollbar-width: none; overflow-x: clip; overscroll-behavior-x: none; } /* no scrollbar on these pages, scrolling still works. No sideways scroll or swipe-back */
-body:has(.sq) { margin: 0; padding: 0; overflow-x: clip; } /* the page's own side margin, so Snap and Wall run edge to edge */
+body:has(.sq) { margin: 0; padding: 0; overflow-x: clip; touch-action: pan-y; } /* the page's own side margin, so Snap and Wall run edge to edge. Vertical scroll only, so the pinch reaches the script instead of zooming the page */
 html:has(.sq)::-webkit-scrollbar { display: none; }
 
 .sq__field {
@@ -93,8 +93,6 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
 /* the field's own 90px top space is cancelled, so the tiles start 2px under the description */
 .sq__intro + .sq__field { margin-top: calc(var(--top) * -1); }
 
-.sq--archive .sq__tabs { display: none; } /* the Archive keeps the name, category and Info, but has no category filter */
-
 .sq__cap { display: none; }
 
 .sq__field[data-view="Grid"] {
@@ -103,12 +101,11 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   --gap: clamp(4px, calc(var(--cw) * 0.05), 8px); /* space between tiles */
   --gw: calc(var(--cw) - var(--gap)); /* every image is this wide */
   --lab: 43px; /* 21px name + 8px gap + 14px number chip, all above the image */
-  --rh: calc(var(--gw) * 1.5 + var(--lab) + var(--gap)); /* row height: tallest image (2:3) + label + gap */
-  height: calc(var(--top) + var(--h) * var(--rh));
+  height: calc(var(--top) + var(--hk) * var(--gw) + var(--h) * (var(--lab) + var(--gap)) - var(--gap)); /* each row is as tall as its tallest image, and nothing is left under the last row */
 }
 .sq__field[data-view="Grid"] .sq__tile {
   left: calc(var(--x) * var(--cw));
-  top: calc(var(--top) + var(--y) * var(--rh)); /* tiles hang from the top of their row */
+  top: calc(var(--top) + var(--ry) * var(--gw) + var(--y) * (var(--lab) + var(--gap))); /* tiles hang from the top of their row, which starts right under the tallest image above it */
   width: calc(var(--gw) + var(--gap) * clamp(0, var(--x) - var(--cols) + 2, 1)); /* the last column also covers the gap, so nothing is left on the right */
   height: calc(var(--lab) + min(var(--gw) / var(--ar, 0.8), var(--gw) * 1.5)); /* the image's own ratio, capped at 2:3 */
   translate: none;
@@ -141,7 +138,7 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   white-space: nowrap;
 }
 .sq__cap-name {
-  font: 500 var(--sub-size)/var(--sub-lh) var(--font-sans);
+  font: 500 clamp(13px, calc(100vw * 15 / 1728), 16px)/var(--sub-lh) var(--font-sans);
   letter-spacing: var(--sub-ls);
   min-width: 0;
   overflow: visible; /* the full name shows, even past its own tile */
@@ -435,5 +432,100 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   .sq {
     --tl: env(safe-area-inset-left, 0px);
     --tr: calc(100% - env(safe-area-inset-right, 0px));
+    --ct: 48px; /* the bottom of the 48px header and menu trigger, so the lists sit flush under them */
   }
+}
+
+/* Info overlay (same look as the work detail overlay) */
+.sqi {
+  position: fixed;
+  inset: 0;
+  z-index: 200; /* above the header (100) and the fixed labels (8) */
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* the page behind never scrolls */
+  padding: 96px 16px 96px;
+  color: #FCF8F5;
+  text-transform: none;
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
+}
+.sqi__backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: rgba(31, 19, 19, 0.6);
+  -webkit-backdrop-filter: blur(14.85px);
+  backdrop-filter: blur(14.85px);
+  cursor: default;
+}
+.sqi__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(668px, 100%);
+  margin: auto; /* centred, and still scrollable when the content is tall */
+}
+.sqi__title {
+  margin: 0;
+  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
+  letter-spacing: var(--title-ls);
+}
+.sqi__section { display: flex; flex-direction: row; align-items: flex-start; }
+.sqi__sub {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding-bottom: 8px;
+  background: rgba(252, 248, 245, 0.2);
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
+  text-transform: uppercase;
+}
+.sqi__body { flex: none; width: 67.57%; min-width: 0; }
+.sqi__text { margin: 0; }
+.sqi__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sqi__tags li {
+  padding: 0 4px;
+  background: rgba(252, 248, 245, 0.2);
+}
+.sqi__close {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: #E6E2DF;
+  color: #1F1313;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sqi__close span { text-decoration: underline; }
+.sqi__close svg { width: 0.8em; height: 0.8em; flex: none; }
+.sqi__close:focus-visible { outline: 2px solid #1046F9; outline-offset: 2px; }
+@media (hover: hover) {
+  .sqi__close:hover { background: #DAD5D1; }
+}
+@media (max-width: 600px) {
+  .sqi__section { flex-direction: column; gap: 12px; }
+  .sqi__sub { align-self: flex-start; flex: none; width: min(216px, 100%); }
+  .sqi__body { width: 100%; }
 }

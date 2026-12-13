@@ -4,6 +4,7 @@ import type { Project } from "./SideQuests";
 import "./Lightbox.css";
 import { flushSync } from "react-dom";
 import InfoButton from "./InfoButton";
+import InfoOverlay from "./InfoOverlay";
 
 type Props = { list: Project[]; start: { p: number; i: number }; origin: DOMRect | null; onClose: () => void };
 
@@ -117,8 +118,8 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
     );
     timer.current = window.setTimeout(onClose, 540);
   };
-  const act = useRef({ go, close });
-  act.current = { go, close };
+  const act = useRef({ go, close, info });
+  act.current = { go, close, info };
 
   // keys, focus and scroll blocking (no scrollbar toggling, so the page behind never shifts)
   useEffect(() => {
@@ -127,12 +128,11 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
     el?.focus();
     // the page behind can't scroll and its scrollbar is hidden. The page keeps its width, so nothing shifts under the overlay
     const html = document.documentElement;
-    const pad = html.style.paddingRight;
     el?.style.setProperty("--sbw", `${window.innerWidth - html.clientWidth}px`); // the width of the page's scrollbar gutter
     // (no overflow lock: it resets the page's scroll position. The overlay blocks wheel and touch, the keys are blocked below)
     const key = (e: KeyboardEvent) => {
-      if ([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"].includes(e.key) && !(e.target as HTMLElement).closest("button")) e.preventDefault(); // the page behind never scrolls
-      if (e.key === "Escape") act.current.close();
+      if ([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"].includes(e.key) && !(e.target as HTMLElement).closest("button, .sqi")) e.preventDefault(); // the page behind never scrolls
+      if (e.key === "Escape") act.current.info ? setInfo(false) : act.current.close();
       else if (e.key === "ArrowRight") act.current.go(1);
       else if (e.key === "ArrowLeft") act.current.go(-1);
       else if (e.key === "Tab" && el) {
@@ -148,7 +148,10 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
         }
       }
     };
-    const stop = (e: Event) => e.preventDefault();
+    const stop = (e: Event) => {
+      if ((e.target as HTMLElement).closest(".sqi")) return; // the Info overlay scrolls
+      e.preventDefault();
+    };
     window.addEventListener("keydown", key);
     el?.addEventListener("wheel", stop, { passive: false });
     return () => {
@@ -157,11 +160,10 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
       window.clearTimeout(timer.current);
       window.clearTimeout(goneTimer.current);
       if (hidden.current) hidden.current.style.visibility = ""; // the thumbnail is back, the image has landed on it
-      html.style.paddingRight = pad;
       const y = keepY.current;
       window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior }); // the page never jumps back to the top
       requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior })); // once more after the layout settles
-      back?.focus?.();
+      back?.focus?.({ preventScroll: true });
     };
   }, []);
 
@@ -330,16 +332,6 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
             <span className="lb__cat">{proj.category}</span>
           </p>
           <InfoButton open={info} controls="lb-info-panel" onClick={() => setInfo((v) => !v)} />
-          {info && (
-            <div className="lb__panel" id="lb-info-panel" key={"i-" + proj.id}>
-              {proj.description && <p>{proj.description}</p>}
-              <ul>
-                {proj.tags.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
         <div className="lb__right">
           <button type="button" className="ibtn" onClick={close}>
@@ -436,7 +428,14 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
             onClick={() => jump(k)}
           >
             {proj.videos?.[s] ? (
-              <img src={proj.posters?.[s]} alt="" draggable={false} decoding="async" loading="lazy" />
+              <img
+                src={proj.posters?.[s]}
+                alt=""
+                draggable={false}
+                decoding="async"
+                loading="lazy"
+                onError={(e) => (e.currentTarget.style.visibility = "hidden")} // a missing poster leaves the grey thumbnail, not a broken icon
+              />
             ) : (
               <img src={sized(s, 240, 60)} alt="" draggable={false} decoding="async" loading="lazy" />
             )}
@@ -444,6 +443,8 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
           </button>
         ))}
       </div>
+
+      {info && <InfoOverlay project={proj} onClose={() => setInfo(false)} />}
     </div>
   );
 }

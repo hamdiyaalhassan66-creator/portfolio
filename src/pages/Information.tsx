@@ -1,7 +1,7 @@
 import "./Information.css";
-import { Suspense, lazy, useEffect, useRef } from "react";
-// three.js lives in its own chunk, so the text and faces paint first
-const ThreadIndex = lazy(() => import("../components/ThreadIndex"));
+import { useEffect, useRef } from "react";
+import CutoutShelf from "./CutoutShelf";
+import { useSeo } from "../components/useSeo";
 
 // the five head shots in the strip, shapes are baked into the images
 const FACES = [
@@ -14,9 +14,11 @@ const FACES = [
 const SCROLL_DIST = 900; // how much scrolling (in Figma px) the move takes
 const STACK_VIEW_Y = 0.5; // while scrolling, the faces ride at this height of the screen (0 = top, 0.5 = centre, 1 = bottom)
 const PILE_VIEW_Y = 0.95; // where the portrait settles once you reach the bottom. Higher = more of it cut off by the page edge. The models come out of it
-const PILE_SCALE = 1.4; // size of the end portrait compared to its size in the strip (1 = same size)
+const PILE_SCALE = 1.1; // size of the end portrait compared to its size in the strip (1 = same size)
 const SMOOTH = 0.3; // how fast the faces catch up with the scroll (0.12 felt floaty, 1 = locked to the scroll)
 const CONVERGE = 1.8; // the stacks merge into the pile only in the last stretch of the page, this many screen heights long (smaller = later)
+const MINI_REACH = 0.6; // tablets and phones: the portrait starts coming in when this many screen heights of scrolling are left (bigger = starts earlier)
+const PILE_SCALE_MINI = 1.6; // tablets and phones: size of the portrait compared to its size in the strip (desktop uses PILE_SCALE)
 
 // where each face ends up, in Figma px: centre x / y of its stack, plus the offset and tilt inside the stack
 const STACK: Record<string, { x: number; y: number; r: number }> = {
@@ -70,6 +72,7 @@ const CLIENTS = [
 const STACK_ORDER = [...FACES.filter((f) => f.id !== "b"), ...FACES.filter((f) => f.id === "b")];
 
 export default function Information() {
+  useSeo("About Hamdiya Alhassan | UI/UX & Product Designer", "About Hamdiya Alhassan, a UI/UX and product designer and Framer developer based in Accra, Ghana, working with clients across Africa and internationally.", "/info");
   const rootRef = useRef<HTMLElement>(null);
   const stacksRef = useRef<HTMLDivElement>(null);
   const hubRef = useRef<HTMLDivElement>(null);
@@ -80,8 +83,6 @@ export default function Information() {
   useEffect(() => {
     // decode the stack portraits now, so the first scroll doesn't wait for them
     stacksRef.current?.querySelectorAll("img").forEach((im) => void im.decode?.().catch(() => {}));
-    const t = window.setTimeout(() => void import("../components/ThreadIndex"), 1200);
-    return () => window.clearTimeout(t);
   }, []);
 
   // hovering a portrait in the strip pixelates it (mouse only, nothing runs until you hover)
@@ -273,6 +274,7 @@ export default function Information() {
     let up = false; // last scroll direction
     let last = 0; // time of the previous frame
     let spareHidden = false;
+    let mini = false; // tablets and phones: only the red portrait comes in, from the bottom
     const REVEAL = 0.6; // going up, the spare faces come back once the stacks are this far out (1 = fully out, 0 = home)
 
     // remember where each face is in the strip right now, so the stack starts exactly there
@@ -317,6 +319,21 @@ export default function Information() {
 
     // p runs 0..2: 0 to 1 = strip to the two stacks, 1 to 2 = stacks converge into one pile at the bottom
     const render = () => {
+      if (mini) {
+        landRef.current = p; // the models come out once the portrait has landed
+        root.classList.toggle("is-pile", p > 0.001);
+        const vh = window.innerHeight;
+        const e = ease(p);
+        faces.forEach((el) => {
+          if (el.dataset.id !== "b") return;
+          const off = vh + (el.offsetHeight * PILE_SCALE_MINI) / 2; // just below the screen, whatever the size
+          const y = off + (vh * PILE_VIEW_Y - off) * e;
+          el.style.transform = `translate(${window.innerWidth / 2}px, ${y}px) translate(-50%, -50%) scale(${PILE_SCALE_MINI})`;
+          el.style.opacity = "1";
+          el.style.zIndex = "9";
+        });
+        return;
+      }
       landRef.current = Math.max(p - 1, 0);
       if (landRef.current === 0) pileRef.current = "b"; // back at the stacks: the next trip down starts with the red one
       const e1 = ease(Math.min(p, 1));
@@ -371,7 +388,26 @@ export default function Information() {
     };
 
     const onScroll = () => {
-      if (small.matches || still.matches) {
+      if (small.matches) {
+        if (split) reset();
+        mini = true;
+        const vh = window.innerHeight;
+        const reach = vh * MINI_REACH;
+        const maxS = document.documentElement.scrollHeight - vh;
+        target = Math.min(Math.max((window.scrollY - (maxS - reach)) / reach, 0), 1);
+        if (still.matches) {
+          p = target; // reduced motion: no slide, it just appears
+          render();
+        } else if (!raf) raf = requestAnimationFrame(frame);
+        return;
+      }
+      if (mini) {
+        mini = false; // back to a wide screen
+        p = 0;
+        target = 0;
+        root.classList.remove("is-pile");
+      }
+      if (still.matches) {
         if (split) reset();
         landRef.current = 1; // no scroll animation: the models just appear
         return;
@@ -409,15 +445,15 @@ export default function Information() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
-      root.classList.remove("is-split");
+      root.classList.remove("is-split", "is-pile");
     };
   }, []);
 
   return (
     <main className="information" ref={rootRef}>
-      <p className="information__intro">
-        Hello there, I’m Hamdiya or simply Diya / Dee. A product and UI/UX designer who also builds what she designs.
-      </p>
+      <h1 className="information__intro">
+        Hello there, I’m Hamdiya or simply Diya / Dee. A product and UI/UX designer based in Ghana who also builds what she designs.
+      </h1>
 
       <div className="information__faces">
         <div className="information__track">
@@ -513,16 +549,14 @@ export default function Information() {
           </ul>
         </section>
       </div>
-      <img className="information__lore" src="/information/lore-gradient.png" alt="My lore" draggable={false} decoding="async" loading="lazy" />
+      <CutoutShelf headRef={hubRef} landRef={landRef} />
+      <img className="information__lore" src="/information/lore-gradient.png" alt="Welcome to the DeeSpace" draggable={false} decoding="async" loading="lazy" />
       <div className="information__hub" ref={hubRef} aria-hidden="true" />
-      <Suspense fallback={null}>
-        <ThreadIndex headRef={hubRef} landRef={landRef} />
-      </Suspense>
-      <p className="information__outside information__outside--left">
-        Outside of design, I spend my free time listening to and finding new music, watching shows (animations and shows
-        especially), reading webtoons or playing tetris.
+      <p className="information__aside">
+        Outside of design, I spend my free time listening to and finding new music, watching movies, reading webtoons and
+        mangas or playing games (I absolutely love playing tetris, any race game, murdoku, surdoku and more). I love working out at home too (not
+        everyday though. Anything coffee or tea, count me in!).
       </p>
-      <p className="information__outside information__outside--right">I love working out at home too (not everyday though).</p>
     </main>
   );
 }

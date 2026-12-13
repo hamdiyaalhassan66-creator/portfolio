@@ -50,11 +50,11 @@ const write = async (path, content) => {
 
 // the simple pages: edit these titles and descriptions to match your real page content
 const pages = [
-  { path: "/info", title: `About ${NAME} | UI/UX & Product Designer`, description: "About Hamdiya Alhassan, a UI/UX and product designer and Framer developer based in Accra, Ghana, working with clients across Africa and internationally.", h1: `About ${NAME}`, ld: { "@context": "https://schema.org", "@type": "ProfilePage", url: `${SITE}/info`, mainEntity: { "@id": `${SITE}/#person` } } },
+  { path: "/info", title: `About ${NAME} | UI/UX & Product Designer`, description: "About Hamdiya Alhassan, a UI/UX and product designer and Framer developer based in Accra, Ghana, working with clients across Africa and internationally.", h1: `About ${NAME}`, extra: "<p>Experience: Product Designer at Refine Studio (2024-2025); Web Designer and Framer Developer at Oxegene (2023-present); freelance Product/Web Designer and Framer Developer (2022-present); UI/UX Designer at Pixeldesk Agency (2022-2023).</p><p>Skills: web design, product design, Framer development, e-commerce design, SEO, prototyping, interaction design and design systems.</p><p>Education: Statistics with Computer Science, University of Ghana.</p><p>Available for freelance, contract and full-time work, and collaborations.</p>", ld: { "@context": "https://schema.org", "@type": "ProfilePage", url: `${SITE}/info`, mainEntity: { "@id": `${SITE}/#person` } } },
   { path: "/side-quests", title: `Side Quests | ${NAME}`, description: "Personal and experimental design projects by Hamdiya Alhassan, outside client work.", h1: "Side Quests" },
   { path: "/archive", title: `Archive | ${NAME}`, description: "An archive of past design work and explorations by Hamdiya Alhassan.", h1: "Archive" },
-  { path: "/lore", title: `The Lore | ${NAME}`, description: "The Lore: the influences and references behind the design work of Hamdiya Alhassan.", h1: "The Lore" },
-  { path: "/contact", title: `Contact ${NAME} | Hire a UI/UX Designer`, description: "Get in touch with Hamdiya Alhassan for freelance UI/UX design, product design and Framer website projects.", h1: "Contact" },
+  { path: "/info/lore", title: `My Lore | ${NAME}`, description: "The music, films, books and photographs behind Hamdiya Alhassan.", h1: "My Lore" },
+  { path: "/contact", title: `Contact ${NAME} | Hire a UI/UX Designer`, description: "Get in touch with Hamdiya Alhassan for freelance UI/UX design, product design and Framer website projects.", h1: "Contact", extra: '<p><a href="mailto:hamdiyaalhassan66@gmail.com">hamdiyaalhassan66@gmail.com</a></p>' },
 ];
 // the first tile on Side Quests and Archive is a video, so preload its poster instead of waiting for React to find it
 const sq = JSON.parse(await readFile(new URL("../src/pages/sidequests.generated.json", import.meta.url), "utf8"));
@@ -68,7 +68,7 @@ const preloads = {
   "/archive": posterPreload(sq.archive, "archive"),
 };
 for (const p of pages) {
-  await write(p.path, build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p><a href="/">Back to work</a>` }));
+  await write(p.path, build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` }));
 }
 
 // one page per project, straight from Sanity

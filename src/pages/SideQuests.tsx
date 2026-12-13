@@ -5,6 +5,8 @@ import InfoButton from "./InfoButton";
 import { useSpringIn } from "./useSpringIn";
 import { AltView, captureTiles, playFlip } from "./SideQuestsViews";
 import Lightbox from "./Lightbox";
+import InfoOverlay from "./InfoOverlay";
+import { useSeo } from "../components/useSeo";
 import { client } from "../lib/sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import data from "./sidequests.generated.json"; // made at build time by scripts/fetch-projects.mjs
@@ -14,11 +16,12 @@ const builder = createImageUrlBuilder(client);
 const img = (src: any) => builder.image(src).width(480).auto("format").quality(60).url();
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
-type Category = "Tools" | "Mobile Apps" | "Creative" | "Game";
-export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string>; ar?: Record<string, number> }; // videos: poster url -> video url. posters: video url -> poster file in /posters
+type Category = "Tools" | "Mobile Apps" | "Creative" | "Game" | "Website";
+export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string>; ar?: Record<string, number> }; // videos: poster url -> video url. posters: video url -> poster file in /posters // videos: poster url -> video url. posters: video url -> poster file in /posters
 
-const TABS = ["All", "Tools", "Mobile Apps", "Creative", "Game"] as const;
-type Tab = (typeof TABS)[number];
+const SQ_TABS = ["All", "Tools", "Mobile Apps", "Creative", "Game", "Website"] as const;
+const ARCHIVE_TABS = ["All", "Creative", "Website"] as const;
+type Tab = (typeof SQ_TABS)[number];
 
 const VIEWS = ["Grid", "Snap"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
@@ -29,8 +32,6 @@ const ZOOM_DEFAULT: Record<Bp, number> = { phone: 1, tablet: 0, desktop: 0 }; //
 const MORPH = 900; // ms, how long tiles glide when the style changes (keep in sync with the CSS)
 const NAV_H = 50; // px, height of the site nav including the hanging tab; tweak if it differs
 const TOP = NAV_H + 40; // the thumbnails start 40px below the nav
-
-const BACKUP = [64, 1005, 1011, 1027, 91, 177, 338]; // Picsum IDs, used only if an image fails to load
 
 const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`);
 const srcSet = (src: string) => [240, 360, 480, 720, 1080].map((w) => `${sized(src, w)} ${w}w`).join(", ");
@@ -48,7 +49,7 @@ const ARCHIVE_INTRO = "A running archive of photos and visuals that didn't fit a
 // the image's own shape, as uploaded (no snapping)
 const snap = (w: number, h: number) => w / h;
 
-type Item = { src: string; alt: string; p: number; k?: number; x: number; y: number; ar: number; n?: number; s?: number };
+type Item = { src: string; alt: string; p: number; k?: number; x: number; y: number; ar: number; n?: number; s?: number; ry?: number };
 
 // Grid: images flow left to right across projects, so every row is full. y = row index
 function buildGrid(list: Project[], cols: number, ratios: Map<string, number>) {
@@ -60,7 +61,19 @@ function buildGrid(list: Project[], cols: number, ratios: Map<string, number>) {
       n++;
     });
   });
-  return { items, count: list.length, total: Math.ceil(n / cols), cols, gaps: 0 };
+  // each row is as tall as its tallest image (in units of image width, capped at 2:3)
+  const rowK: number[] = [];
+  items.forEach((it) => {
+    rowK[it.y] = Math.max(rowK[it.y] ?? 0, Math.min(1 / it.ar, 1.5));
+  });
+  const above: number[] = [];
+  let hk = 0;
+  rowK.forEach((v, r) => {
+    above[r] = hk;
+    hk += v;
+  });
+  items.forEach((it) => (it.ry = above[it.y]));
+  return { items, count: list.length, total: Math.ceil(n / cols), cols, gaps: 0, hk };
 }
 
 // one entry point for every style. New styles get a branch here
@@ -73,7 +86,9 @@ function tileY(it: Item, view: View, W: number, _H: number, cols: number) {
   if (view === "Grid") {
     const cw = (W - 16) / cols; // 16 = the Grid's left and right margin (2 x --gx in the CSS)
     const gap = Math.min(8, Math.max(4, cw * 0.05)); // same as --gap in the CSS
-    return TOP + (it.y + 0.5) * ((cw - gap) * 1.5 + 43 + gap); // same as --rh in the CSS
+    const gw = cw - gap;
+    const h = 43 + Math.min(gw / it.ar, gw * 1.5); // the tile's own height, same as the CSS
+    return TOP + (it.ry ?? 0) * gw + it.y * (43 + gap) + h / 2;
   }
   return TOP + it.y * (W / cols);
 }
@@ -86,7 +101,7 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
       const videos: Record<string, string> = {};
       const posters: Record<string, string> = {};
       const ar: Record<string, number> = {}; // image url -> width / height, read from the Sanity asset id
-      let nv = 0; // counts this entry's videos, 1-based, same as posterFor()
+      let nv = 0; // counts this entry's videos, 1-based
       const images = r.media
         .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
         .map((m: any) => {
@@ -114,7 +129,13 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
     });
 
 export default function SideQuests({ archive = false }: { archive?: boolean }) {
+  const TABS: readonly Tab[] = archive ? ARCHIVE_TABS : SQ_TABS; // each page shows its own categories
   useScrollWarp();
+  useSeo(
+    archive ? "Archive | Hamdiya Alhassan" : "Side Quests | Hamdiya Alhassan",
+    archive ? "An archive of past design work and explorations by Hamdiya Alhassan." : "Personal and experimental design projects by Hamdiya Alhassan, outside client work.",
+    archive ? "/archive" : "/side-quests"
+  );
   const projects = useMemo(() => toProjects((archive ? data.archive : data.sideQuests) as any[], archive), [archive]);
   const [tab, setTab] = useState<Tab>("All");
   const [active, setActive] = useState(0); // the project whose name is shown
@@ -189,8 +210,8 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   }, [morph]);
 
   const list = useMemo(
-    () => (archive || tab === "All" ? projects : projects.filter((p) => p.category === tab)),
-    [tab, archive, projects]
+    () => (tab === "All" ? projects : projects.filter((p) => p.category.trim().toLowerCase() === tab.toLowerCase())),
+    [tab, projects]
   );
   const cols = ZOOMS[bp][zoom];
   const layout = useMemo(() => build(list, view, bp, ratios.current, cols), [list, view, bp, cols, ver]);
@@ -262,13 +283,47 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       if (s > 1.2) step(1);
       else if (s < 0.8) step(-1);
     };
+    // phones and tablets: two fingers moving apart or together
+    let d0 = 0;
+    const dist = (e: TouchEvent) =>
+      Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      d0 = e.touches.length === 2 ? dist(e) : 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return; // one finger scrolls as normal
+      e.preventDefault(); // stops the browser zooming the whole page
+      if (!d0) {
+        d0 = dist(e);
+        return;
+      }
+      const r = dist(e) / d0;
+      if (r > 1.25) {
+        step(1); // fingers spread = zoom in
+        d0 = dist(e);
+      } else if (r < 0.8) {
+        step(-1);
+        d0 = dist(e);
+      }
+    };
+    const onTouchEnd = () => {
+      d0 = 0;
+    };
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("gesturestart", onGesture);
     window.addEventListener("gesturechange", onChange);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("touchcancel", onTouchEnd);
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("gesturestart", onGesture);
       window.removeEventListener("gesturechange", onChange);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [view]);
 
@@ -447,7 +502,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
         ref={fieldRef}
         onPointerOver={hoverProject}
         onPointerLeave={hoverProject}
-        style={{ "--h": layout.total, "--cols": layout.cols, "--hn": layout.gaps } as CSSProperties}
+        style={{ "--h": layout.total, "--hk": layout.hk, "--cols": layout.cols, "--hn": layout.gaps } as CSSProperties}
       >
         {layout.items.map((it, i) => {
           const id = `${list[it.p].id}:${it.k}`; // the same image keeps the same tile when the category changes
@@ -455,10 +510,18 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
           return (
           <figure
             className="sq__tile"
+            role="button"
+            tabIndex={0}
+            aria-label={`Open ${it.alt}, image ${(it.k ?? 0) + 1}`}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              e.currentTarget.click();
+            }}
             data-id={id}
             data-p={it.p}
             key={id}
-            style={{ "--x": it.x, "--y": it.y, "--ar": it.ar, "--n": it.n ?? 0, "--s": it.s ?? 1 } as CSSProperties}
+            style={{ "--x": it.x, "--y": it.y, "--ry": it.ry ?? 0, "--ar": it.ar, "--n": it.n ?? 0, "--s": it.s ?? 1 } as CSSProperties}
           >
             <figcaption className="sq__cap" aria-hidden="true">
               <span className="sq__cap-name">{it.k === 0 ? list[it.p].name : ""}</span>
@@ -486,7 +549,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
             <img
               src={it.src}
               srcSet={srcSet(it.src)}
-              sizes={sizesFor(it.s, layout.cols)}
+              sizes={sizesFor(1, layout.cols)}
               alt={it.alt}
               draggable={false}
               decoding="async"
@@ -501,14 +564,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
                 if (had !== r) bump();
                 img.parentElement?.style.setProperty("--ar", String(r)); // the tile reshapes itself, no re-render
               }}
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (img.dataset.backup) return;
-                img.dataset.backup = "1";
-                img.removeAttribute("srcset");
-                img.removeAttribute("sizes");
-                img.src = `https://picsum.photos/id/${BACKUP[i % BACKUP.length]}/480/600`;
-              }}
+              onError={(e) => (e.currentTarget.style.visibility = "hidden")} // a failed image leaves an empty tile, not a stock photo
             />
             )}
             {list[it.p].videos?.[it.src] && <span className="sq__play" aria-hidden="true" />}
@@ -522,22 +578,13 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
 
   const project = list[active] ?? list[0];
 
-  // videos play only while near the screen, so a long Grid never runs them all at once
+  // Esc closes the Info overlay
   useEffect(() => {
-    const f = fieldRef.current;
-    if (!f || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          const v = e.target as HTMLVideoElement;
-          if (e.isIntersecting) v.play().catch(() => {});
-          else v.pause();
-        }),
-      { rootMargin: "200px" }
-    );
-    f.querySelectorAll("video").forEach((v) => io.observe(v));
-    return () => io.disconnect();
-  }, [layout, view]);
+    if (!info) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setInfo(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [info]);
 
   // each list has a header with a collapse button, the same chip as Info
   const tabsList = (
@@ -590,6 +637,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       style={{ "--top": `${TOP}px` } as CSSProperties}
       onClick={openShow}
     >
+      <h1 className="sr-only">{archive ? "Archive" : "Side Quests"}</h1>
       {view === "Grid" ? (
         <>
           <p className="sq__intro">{archive ? ARCHIVE_INTRO : INTRO}</p>
@@ -616,15 +664,8 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
 
       {lb && list[lb.p] && <Lightbox list={list} start={{ p: lb.p, i: lb.i }} origin={lb.rect} onClose={() => setLb(null)} />}
 
-      {project && view === "Snap" && (
+      {project && (
         <div className="sq__id">
-          {info && (
-            <ul className="sq__panel" id="sq-info-panel" key={"info-" + project.id}>
-              {project.tags.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          )}
           <div className="sq__line">
             <p className="sq__name" key={project.id}>
               <span className="sq__title">{project.name}</span>
@@ -634,6 +675,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
           </div>
         </div>
       )}
+      {info && project && <InfoOverlay project={project} onClose={() => setInfo(false)} />}
     </main>
   );
 }

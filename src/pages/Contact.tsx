@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./Information.css"; // the faces strip and text blocks are shared with the Information page (adjust the path if needed)
 import "./Contact.css";
 import { track } from "../lib/track";
+import { useSeo } from "../components/useSeo";
 
 const EMAIL = "hamdiyaalhassan66@gmail.com";
 const PHONE = "+233 54 330 9548";
@@ -64,12 +65,13 @@ function Phone({ value }: { value: string }) {
 }
 
 export default function Contact() {
+  useSeo("Contact Hamdiya Alhassan | Hire a UI/UX Designer", "Get in touch with Hamdiya Alhassan for freelance UI/UX design, product design and Framer website projects.", "/contact");
 
   return (
     <main className="contact information">
-      <p className="information__intro">
+      <h1 className="information__intro">
         Let’s make something together. Reach out for projects, collaborations or just to say hi.
-      </p>
+      </h1>
 
       <div className="information__faces" aria-hidden="true">
         <div className="information__track">

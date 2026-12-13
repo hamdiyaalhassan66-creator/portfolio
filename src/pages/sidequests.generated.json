@@ -1,6 +1,8 @@
 {
   "archive": [
     {
+      "category": "Website",
+      "description": "Explorations and concepts for my previous portfolio UIs",
       "id": "7fbc9ed2-b7eb-40d4-b094-4dec59342db9",
       "media": [
         {
@@ -164,6 +166,8 @@
       ]
     },
     {
+      "category": "Website",
+      "description": "A digital music distribution platform, African-owned and designed to reach the world",
       "id": "a4bb3fcd-ade4-4f5c-9551-b49f20709646",
       "media": [
         {
@@ -239,6 +243,8 @@
       ]
     },
     {
+      "category": "Website",
+      "description": "Prekesse is an experiential dining establishment, which celebrates the beauty of Ghanaian food and culture",
       "id": "c109c9e5-0f5a-41f6-91ae-aa0d00f6c1f3",
       "media": [
         {
@@ -322,6 +328,8 @@
       ]
     },
     {
+      "category": "Creative",
+      "description": "A music agent that generates playlists based on a description it's given",
       "id": "eaf442cd-1f81-46e1-8224-6f5a19329386",
       "media": [
         {
@@ -380,7 +388,7 @@
   ],
   "sideQuests": [
     {
-      "category": "Creative",
+      "category": "Tools",
       "description": "A community directory where people share what they're actually watching, listening to, and reading. Others can see what others like and find something new.",
       "id": "thee-monolith",
       "media": [
@@ -666,7 +674,7 @@
       ]
     },
     {
-      "category": "Creative",
+      "category": "Tools",
       "description": "A Framer component of a prompt box for a music generation app where you make a prompt and it generates a curated list of music based on that prompt. It curates music based on feelings or a description you give it. It was created as an entry during the Framer Agent Hackatho",
       "id": "wavelength",
       "media": [

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Link } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
-import WorkDetail from "./pages/WorkDetail";
-import SideQuests from "./pages/SideQuests";
-import Archive from "./pages/Archive";
+
+const WorkDetail = lazy(() => import("./pages/WorkDetail"));
+const SideQuests = lazy(() => import("./pages/SideQuests"));
+const Archive = lazy(() => import("./pages/Archive"));
 
 const Work = lazy(() => import("./pages/Work"));
 const Information = lazy(() => import("./pages/Information"));
@@ -41,8 +42,9 @@ export default function App() {
           <Route path="/side-quests" element={<SideQuests />} />
           <Route path="/info" element={<Information />} />
           <Route path="/archive" element={<Archive />} />
-          <Route path="/lore" element={<Lore />} />
+          <Route path="/info/lore" element={<Lore />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<main style={{ padding: "96px 8px", minHeight: "100svh" }}><meta name="robots" content="noindex" /><h1>Page not found</h1><Link to="/">Back to work</Link></main>} />
         </Routes>
       </Suspense>
     </>

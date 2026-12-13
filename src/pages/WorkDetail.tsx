@@ -164,7 +164,7 @@ export default function WorkDetail() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setInfoOpen(false);
-        infoBtn.current?.focus();
+        requestAnimationFrame(() => infoBtn.current?.focus());
       }
     };
     window.addEventListener("keydown", onKey);
@@ -197,12 +197,12 @@ export default function WorkDetail() {
 
   const closeInfo = () => {
     setInfoOpen(false);
-    infoBtn.current?.focus();
+    requestAnimationFrame(() => infoBtn.current?.focus());
   };
 
   return (
     <>
-    <main className={"detail" + (infoOpen ? " detail--locked" : "")}>
+    <main className={"detail" + (infoOpen ? " detail--locked" : "")} inert={infoOpen}>
       <header className="detail__head">
         <div className="detail__main">
           <Link to="/" className="ibtn detail__back">
