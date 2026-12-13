@@ -8,8 +8,8 @@ import type { LoreItem } from "../data/lore";
 import { backTexture, dominantColor, flattenBackUv } from "./sleeveBack";
 import "./DiscWheel.css";
 
-const MODEL = "/models/sleeve.glb";
-const VINYL_MODEL = "/models/vinyl.glb";
+const MODEL = "/models/sleeve.opt.glb";
+const VINYL_MODEL = "/models/vinyl.opt.glb";
 useGLTF.preload(MODEL, false);
 useGLTF.preload(VINYL_MODEL, false);
 
