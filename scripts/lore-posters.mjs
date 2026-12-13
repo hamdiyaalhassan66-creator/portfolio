@@ -6,9 +6,11 @@ const root = "public/lore";
 for (const file of await readdir(root, { recursive: true })) {
   if (!file.endsWith(".png")) continue;
   const src = join(root, file);
-  await sharp(src)
-    .resize({ width: 560, withoutEnlargement: true })
-    .webp({ quality: 75 })
-    .toFile(src.replace(/\.png$/, "-sm.webp"));
+  for (const [width, suffix] of [[560, "sm"], [1024, "md"]]) {
+    await sharp(src)
+      .resize({ width, withoutEnlargement: true })
+      .webp({ quality: 80 })
+      .toFile(src.replace(/\.png$/, `-${suffix}.webp`));
+  }
 }
 console.log("Lore posters written");

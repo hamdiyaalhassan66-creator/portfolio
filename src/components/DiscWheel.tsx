@@ -128,7 +128,7 @@ function labelTexture(src: HTMLImageElement, item?: LoreItem) {
 
 function VinylRecord({ item }: { item: LoreItem }) {
   const { scene } = useGLTF(VINYL_MODEL, false);
-  const cover = useTexture(item.image);
+  const cover = useTexture(item.image.replace(/\.png$/, "-md.webp"));
 
   const obj = useMemo(() => {
     const root = scene.clone(true);

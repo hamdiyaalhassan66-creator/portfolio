@@ -85,6 +85,13 @@ export default function Information() {
     stacksRef.current?.querySelectorAll("img").forEach((im) => void im.decode?.().catch(() => {}));
   }, []);
 
+  // desktop: fetch the Lore 3D code and models while this page is idle
+  useEffect(() => {
+    if (window.innerWidth < 768 || (navigator as any).connection?.saveData) return;
+    const t = window.setTimeout(() => void import("../components/DiscWheel"), 2500);
+    return () => window.clearTimeout(t);
+  }, []);
+
   // hovering a portrait in the strip pixelates it (mouse only, nothing runs until you hover)
   useEffect(() => {
     const root = rootRef.current;

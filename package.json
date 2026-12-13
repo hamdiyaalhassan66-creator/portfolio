@@ -11,7 +11,7 @@
     "images": "node scripts/optimize-images.mjs",
     "projects": "node scripts/fetch-projects.mjs",
     "predev": "npm run projects",
-    "prebuild": "npm run images && npm run projects"
+    "prebuild": "npm run images && npm run projects && node scripts/lore-posters.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
