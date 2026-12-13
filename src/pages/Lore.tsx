@@ -5,7 +5,6 @@ import { getLoreItems, type LoreCategory } from "../data/lore";
 import "./Lore.css";
 import { useSeo } from "../components/useSeo";
 const DiscWheel = lazy(() => import("../components/DiscWheel"));
-const LoreDrawer = lazy(() => import("../components/LoreDrawer"));
 
 const tabs: { id: LoreCategory; label: string }[] = [
   { id: "music", label: "Music" },
@@ -25,18 +24,24 @@ export default function Lore() {
   const start = (location.state as { category?: LoreCategory } | null)?.category ?? "music";
   const [category, setCategory] = useState<LoreCategory>(start);
   const [activeIndex, setActiveIndex] = useState(() => middle(getLoreItems(start).length));
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [recsOpen, setRecsOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const closeRecs = useCallback(() => setRecsOpen(false), []);
-  const [warmId, setWarmId] = useState<string | null>(null); // item whose drawer is pre-mounted hidden
-  const closeDrawer = useCallback(() => {
-    setDrawerOpen(false);
-    setWarmId(null);
-  }, []);
 
   const items = getLoreItems(category);
   const active = items[activeIndex];
+  const [use3d, setUse3d] = useState(() => window.innerWidth >= 768);
+  const poster = !use3d && active && (
+    <button
+      type="button"
+      className={"lore__poster" + (active.kind === "Single" ? " is-round" : "")}
+      aria-label="Load the 3D collection"
+      onPointerDown={() => setUse3d(true)}
+      onClick={() => setUse3d(true)}
+    >
+      <img src={active.image} alt={`${active.title} cover`} fetchPriority="high" />
+    </button>
+  );
 
   function selectCategory(next: LoreCategory) {
     setCategory(next);
@@ -130,9 +135,13 @@ export default function Lore() {
       </p>
 
       <section className="lore__stage">
+      {use3d ? (
         <Suspense fallback={null}>
           <DiscWheel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
+      ) : (
+        poster
+      )}
       </section>
 
       {active ? (
@@ -175,21 +184,6 @@ export default function Lore() {
               </div>
             </div>
 
-            <div className="reveal">
-              <button
-                className="lore__info rise"
-                style={d(3)}
-                aria-expanded={drawerOpen}
-                onPointerEnter={() => setWarmId(active.id)}
-                onFocus={() => setWarmId(active.id)}
-                onClick={() => setDrawerOpen(true)}
-              >
-                Info
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M5.33 3.33L10.67 8l-5.34 4.67" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                </svg>
-              </button>
-            </div>
           </div>
         ) : (
         <p className="lore__empty">Nothing here yet</p>
@@ -204,11 +198,6 @@ export default function Lore() {
 
       {recsOpen && <RecsDrawer onClose={closeRecs} />}
 
-      {active && (drawerOpen || warmId === active.id) && (
-        <Suspense fallback={null}>
-          <LoreDrawer key={active.id} item={active} open={drawerOpen} onClose={closeDrawer} />
-        </Suspense>
-      )}
     </main>
   );
 }
