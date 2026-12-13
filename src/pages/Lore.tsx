@@ -39,7 +39,15 @@ export default function Lore() {
       onPointerDown={() => setUse3d(true)}
       onClick={() => setUse3d(true)}
     >
-      <img src={active.image} alt={`${active.title} cover`} fetchPriority="high" />
+      <img
+        src={active.image.replace(/\.png$/, "-sm.webp")}
+        alt={`${active.title} cover`}
+        fetchPriority="high"
+        onError={(e) => {
+          e.currentTarget.onerror = null;
+          e.currentTarget.src = active.image; // no small copy yet
+        }}
+      />
     </button>
   );
 
