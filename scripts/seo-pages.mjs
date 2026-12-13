@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
 const SITE = process.env.SITE_URL ?? "https://dee-space07.vercel.app";
 const NAME = "Hamdiya Alhassan";
@@ -68,6 +68,17 @@ const preloads = {
   "/side-quests": posterPreload(sq.sideQuests, "side-quests"),
   "/archive": posterPreload(sq.archive, "archive"),
 };
+// request the Lore code and styles straight away, not after the main app has run
+const assets = await readdir(new URL("../dist/assets/", import.meta.url));
+preloads["/info/lore"] += assets
+  .filter((f) => /^Lore-.*\.(js|css)$/.test(f))
+  .map((f) =>
+    f.endsWith(".js")
+      ? `<link rel="modulepreload" crossorigin href="/assets/${f}">`
+      : `<link rel="preload" as="style" crossorigin href="/assets/${f}">`
+  )
+  .join("");
+
 for (const p of pages) {
   await write(p.path, build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` }));
 }
