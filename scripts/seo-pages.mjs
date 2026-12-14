@@ -20,7 +20,10 @@ const build = ({ path, title, description, image, body, ld, preload }) => {
   out = setTag(out, /(<meta property="og:title" content=")[^"]*(")/, title);
   out = setTag(out, /(<meta property="og:description" content=")[^"]*(")/, description);
   out = setTag(out, /(<meta property="og:url" content=")[^"]*(")/, url);
-  if (image) out = setTag(out, /(<meta property="og:image" content=")[^"]*(")/, image);
+  if (image) {
+    out = setTag(out, /(<meta property="og:image" content=")[^"]*(")/, image);
+    out = setTag(out, /(<meta property="og:image:alt" content=")[^"]*(")/, title);
+  }
   out = out.replace(/<main[^>]*data-seo-fallback>[\s\S]*?<\/main>/, () => `<main style="position:absolute;left:-9999px" data-seo-fallback>${body}</main>`);
   if (ld) {
     const json = JSON.stringify(ld).replace(/</g, "\\u003c");
@@ -89,7 +92,7 @@ for (const p of projects) {
   const url = SITE + path;
   const desc = clip(p.blurb || p.description) || `${p.name}, a design project by ${NAME}.`;
   const cover = p.thumbnail ?? p.images?.[0];
-  const image = cover ? `${cover}?w=1200&auto=format&q=85` : undefined;
+  const image = cover ? `${cover}?w=1200&h=630&fit=crop&auto=format&q=85` : undefined;
 
   // preload the first gallery image (keep widths, quality and sizes in sync with projects.ts and WorkDetail.tsx)
   const media = p.detailMedia?.length ? p.detailMedia : (p.images ?? []).map((url) => ({ type: "image", url }));
@@ -134,5 +137,16 @@ for (const p of projects) {
   };
   await write(path, build({ path, title: `${p.name} | ${NAME}`, description: desc, image, body, ld, preload }));
 }
+
+const urls = ["/", ...pages.map((p) => p.path), ...projects.map((p) => `/works/${p.id}`)];
+await writeFile(
+  new URL("../dist/sitemap.xml", import.meta.url),
+  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${esc(SITE + u)}</loc></url>`).join("")}</urlset>`
+);
+
+const notFound = build({ path: "/404", title: `Page not found | ${NAME}`, description: "This page doesn't exist.", body: '<h1>Page not found</h1><a href="/">Back to work</a>' })
+  .replace(/(<meta name="robots" content=")[^"]*(")/, "$1noindex$2")
+  .replace(/<link rel="canonical"[^>]*>/, "");
+await writeFile(new URL("../dist/404.html", import.meta.url), notFound);
 
 console.log(`SEO pages written: ${pages.length} pages + ${projects.length} projects`);

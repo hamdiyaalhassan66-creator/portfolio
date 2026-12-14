@@ -1,0 +1,48 @@
+.vhs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  overflow: visible;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+}
+.vhs:active { cursor: grabbing; }
+.vhs:focus-visible { outline: 2px solid #1F1313; outline-offset: -2px; }
+.vhs canvas { display: block; touch-action: pinch-zoom; }
+
+.vhs__backdrop {
+  position: fixed;
+  inset: 0;
+  background: center / cover;
+  filter: blur(40px) saturate(1.2);
+  transform: scale(1.15); /* hides the soft edges of the blur */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0s 0.6s;
+}
+.vhs__backdrop.is-on { opacity: 0.6; visibility: visible; transition: opacity 0.6s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .vhs__backdrop, .vhs__backdrop.is-on { transition: none; }
+}
+
+/* stack ↔ cover toggle */
+.vhs__modes { position: absolute; z-index: 2000; left: 8px; bottom: 8px; display: flex; gap: 2px; }
+.vhs__mode {
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  background: #E6E2DF;
+  color: #1F1313;
+  cursor: pointer;
+  white-space: nowrap;
+  font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
+  letter-spacing: -0.3px;
+}
+.vhs__mode[aria-pressed="true"] { background: #DFFF00; }
+.vhs__mode:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
+.vhs__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

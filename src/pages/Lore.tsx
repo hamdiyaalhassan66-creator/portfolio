@@ -1,10 +1,18 @@
-import { lazy, Suspense, useCallback, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import gsap from "gsap";
 import { Link, useLocation } from "react-router-dom";
 import RecsDrawer from "../components/RecsDrawer";
 import { getLoreItems, type LoreCategory } from "../data/lore";
 import "./Lore.css";
 import { useSeo } from "../components/useSeo";
+import { vhsItems } from "../data/vhs";
 const DiscWheel = lazy(() => import("../components/DiscWheel"));
+const VhsCarousel = lazy(() => import("../components/VhsCarousel"));
+
+type LoreItems = ReturnType<typeof getLoreItems>;
+// Films = VHS tapes (placeholder data until they're in lore.ts)
+const getItems = (c: LoreCategory): LoreItems =>
+  c === "films" ? (vhsItems as unknown as LoreItems) : getLoreItems(c);
 
 const tabs: { id: LoreCategory; label: string }[] = [
   { id: "music", label: "Music" },
@@ -23,20 +31,45 @@ export default function Lore() {
   const location = useLocation();
   const start = (location.state as { category?: LoreCategory } | null)?.category ?? "music";
   const [category, setCategory] = useState<LoreCategory>(start);
-  const [activeIndex, setActiveIndex] = useState(() => middle(getLoreItems(start).length));
+  const [activeIndex, setActiveIndex] = useState(() => middle(getItems(start).length));
   const [recsOpen, setRecsOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const closeRecs = useCallback(() => setRecsOpen(false), []);
+  const chevron = useRef<SVGSVGElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
 
-  const items = getLoreItems(category);
+  useLayoutEffect(() => {
+    if (!menu.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tween = gsap.fromTo(
+      menu.current.querySelectorAll("button"),
+      { opacity: 0, y: -8 },
+      { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: "power3.out" }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [catOpen]);
+
+  useEffect(() => {
+    if (!chevron.current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gsap.to(chevron.current, {
+      rotation: catOpen ? 180 : 0,
+      transformOrigin: "50% 50%",
+      duration: reduce ? 0 : 0.4,
+      ease: "power3.inOut",
+      overwrite: true,
+    });
+  }, [catOpen]);
+
+  const items = getItems(category);
   const active = items[activeIndex];
   const [use3d, setUse3d] = useState(() => window.innerWidth >= 768);
-  const poster = !use3d && active && (
+  const poster = !use3d && category !== "films" && active && (
     <button
       type="button"
       className={"lore__poster" + (active.kind === "Single" ? " is-round" : "")}
       aria-label="Load the 3D collection"
-      onPointerDown={() => setUse3d(true)}
       onClick={() => setUse3d(true)}
     >
       <img
@@ -54,48 +87,16 @@ export default function Lore() {
   function selectCategory(next: LoreCategory) {
     setCategory(next);
     setCatOpen(false);
-    setActiveIndex(middle(getLoreItems(next).length));
+    setActiveIndex(middle(getItems(next).length));
   }
 
   return (
-    <main className="lore is-dark">
-      <h1 className="sr-only">The Lore</h1>
-
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-        <filter
-          id="lore-glass"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.003 0.008"
-            numOctaves="1"
-            seed="3"
-            result="map"
-          />
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="frost" />
-
-          <feDisplacementMap in="frost" in2="map" scale="9" xChannelSelector="R" yChannelSelector="G" result="dR" />
-          <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-
-          <feDisplacementMap in="frost" in2="map" scale="11" xChannelSelector="R" yChannelSelector="G" result="dG" />
-          <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-
-          <feDisplacementMap in="frost" in2="map" scale="13" xChannelSelector="R" yChannelSelector="G" result="dB" />
-          <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-
-          <feBlend in="r" in2="g" mode="screen" result="rg" />
-          <feBlend in="rg" in2="b" mode="screen" />
-        </filter>
-      </svg>
+    <main className="lore">
+      <h1 className="sr-only">The Lore: Hamdiya Alhassan's music, films, books and photographs</h1>
 
       <div className="lore__subnav">
         <Link to="/info" className="lore__back">
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <svg width="5" height="12" viewBox="3.25 0 5 12" aria-hidden="true">
             <path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
           Back to info
@@ -113,13 +114,13 @@ export default function Lore() {
             onClick={() => setCatOpen((o) => !o)}
           >
             {tabs.find((t) => t.id === category)?.label}
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <svg ref={chevron} width="11" height="16" viewBox="2.5 0 11 16" aria-hidden="true">
+              <path d="M3.5 6L8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
             </svg>
           </button>
 
           {catOpen && (
-            <ul className="lore__cat-menu">
+            <ul className="lore__cat-menu" ref={menu}>
               {tabs.map(({ id, label }) => (
                 <li key={id}>
                   <button
@@ -137,13 +138,17 @@ export default function Lore() {
       </div>
 
       <p className="lore__text">
-        Welcome to the dee-space. These are the collection of the things I love to do outside of
-        design. I like exploring various genres [My personal favorites are anything r&amp;b, pop,
-        jazz, dance-pop, k-pop, soul, hiphop, indie and lofi]
+        Welcome to the dee-space. This is a collection of the things I love to do outside of
+        design. I like exploring various genres [my personal favorites are anything r&amp;b, pop,
+        jazz, dance-pop, k-pop, soul, hip-hop, indie and lofi]
       </p>
 
       <section className="lore__stage">
-      {use3d ? (
+      {category === "films" ? (
+        <Suspense fallback={null}>
+          <VhsCarousel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
+        </Suspense>
+      ) : use3d ? (
         <Suspense fallback={null}>
           <DiscWheel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
@@ -152,8 +157,12 @@ export default function Lore() {
       )}
       </section>
 
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {active ? [active.title, active.creator].filter(Boolean).join(", ") : ""}
+      </p>
+
       {active ? (
-          <div className="lore__now" key={active.id} aria-live="polite">
+          <div className="lore__now" key={active.id}>
             <div className="lore__head">
               <div className="reveal">
                 <h2 className="lore__title rise" style={d(0)}>

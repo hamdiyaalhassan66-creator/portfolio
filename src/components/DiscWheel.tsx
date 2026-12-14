@@ -9,7 +9,7 @@ import { backTexture, dominantColor, flattenBackUv } from "./sleeveBack";
 import "./DiscWheel.css";
 
 const MODEL = "/models/sleeve.opt.glb";
-const VINYL_MODEL = "/models/vinyl.glb";
+const VINYL_MODEL = "/models/vinyl-web.glb";
 useGLTF.preload(MODEL, false);
 useGLTF.preload(VINYL_MODEL, false);
 
@@ -124,6 +124,22 @@ function labelTexture(src: HTMLImageElement, item?: LoreItem) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   return tex;
+}
+
+function useDispose(obj: THREE.Object3D) {
+  useEffect(
+    () => () => {
+      obj.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const mat = mesh.material as THREE.MeshStandardMaterial;
+        if (mat.map instanceof THREE.CanvasTexture) mat.map.dispose();
+        mat.dispose();
+        if (mesh.geometry.type !== "BufferGeometry") mesh.geometry.dispose(); // only the rings and wall made here
+      });
+    },
+    [obj]
+  );
 }
 
 function VinylRecord({ item }: { item: LoreItem }) {
@@ -285,6 +301,7 @@ function VinylRecord({ item }: { item: LoreItem }) {
     return wrapper;
   }, [scene, cover]);
 
+  useDispose(obj);
   return <primitive object={obj} />;
 }
 
@@ -747,7 +764,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
     let vel = 0;
 
     const onWheel = (e: WheelEvent) => {
-      if (!countRef.current) return;
+      if (!countRef.current || e.ctrlKey) return;
       if ((e.target as Element).closest?.(".drawer, .drawer-overlay, .lore__subnav")) return; // drawer scrolls itself, overlay blocks the wheel
       e.preventDefault();
       tween.current?.kill();
@@ -867,6 +884,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
       if (!n || document.querySelector(".drawer.is-open")) return;
       if (e.key === "ArrowRight") goTo(mod(activeRef.current + 1, n));
       if (e.key === "ArrowLeft") goTo(mod(activeRef.current - 1, n));
+      if (e.key === "Enter" && e.target === root) flipDisc(activeRef.current);
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -891,7 +909,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
   }, []);
 
   return (
-    <div className="wheel" ref={rootRef} role="region" aria-label={`Collection, showing ${items[activeIndex]?.title ?? ""}. Use the left and right arrow keys.`}>
+    <div className="wheel" ref={rootRef} tabIndex={0} role="region" aria-label={`Collection, showing ${items[activeIndex]?.title ?? ""}. Use the left and right arrow keys, and Enter to flip.`}>
       <Canvas
         frameloop="demand"
         flat
@@ -912,9 +930,6 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
           active={activeIndex}
         />
       </Canvas>
-      <div className="wheel__glass wheel__glass--top" />
-      <div className="wheel__glass wheel__glass--left" />
-      <div className="wheel__glass wheel__glass--right" />
     </div>
   );
 }
