@@ -83,7 +83,9 @@ preloads["/info/lore"] += assets
   .join("");
 
 for (const p of pages) {
-  await write(p.path, build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` }));
+  let page = build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` });
+  if (p.path === "/info/lore") page = page.replace(/<link rel="preconnect" href="https:\/\/cdn\.sanity\.io"[^>]*>/, "");
+  await write(p.path, page);
 }
 
 // one page per project, straight from Sanity
