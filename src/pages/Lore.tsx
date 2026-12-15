@@ -6,7 +6,8 @@ import { getLoreItems, type LoreCategory } from "../data/lore";
 import "./Lore.css";
 import { useSeo } from "../components/useSeo";
 import { vhsItems } from "../data/vhs";
-const DiscWheel = lazy(() => import("../components/DiscWheel"));
+const MusicDeck = lazy(() => import("../components/MusicDeck"));
+const CinemaView = lazy(() => import("../components/CinemaView"));
 const VhsCarousel = lazy(() => import("../components/VhsCarousel"));
 
 type LoreItems = ReturnType<typeof getLoreItems>;
@@ -34,6 +35,7 @@ export default function Lore() {
   const [activeIndex, setActiveIndex] = useState(() => middle(getItems(start).length));
   const [recsOpen, setRecsOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
+  const [view, setView] = useState<string>("stack");
   const closeRecs = useCallback(() => setRecsOpen(false), []);
   const chevron = useRef<SVGSVGElement>(null);
   const menu = useRef<HTMLUListElement>(null);
@@ -68,7 +70,7 @@ export default function Lore() {
   const poster = !use3d && category !== "films" && active && (
     <button
       type="button"
-      className={"lore__poster" + (active.kind === "Single" ? " is-round" : "")}
+      className="lore__poster is-round"
       aria-label="Load the 3D collection"
       onClick={() => setUse3d(true)}
     >
@@ -95,17 +97,21 @@ export default function Lore() {
       <h1 className="sr-only">The Lore: Hamdiya Alhassan's music, films, books and photographs</h1>
 
       <div className="lore__subnav">
-        <Link to="/info" className="lore__back">
+        <Link to="/info" className="lore__back" aria-label="Back to info">
           <svg width="5" height="12" viewBox="3.25 0 5 12" aria-hidden="true">
             <path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-          Back to info
+          Back<span className="lore__back-long"> to info</span>
         </Link>
 
         <div
             className="lore__cat"
             onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setCatOpen(false)}
-            onKeyDown={(e) => e.key === "Escape" && setCatOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key !== "Escape" || !catOpen) return;
+              e.currentTarget.querySelector("button")?.focus();
+              setCatOpen(false);
+            }}
           >
           <button
             type="button"
@@ -146,11 +152,27 @@ export default function Lore() {
       <section className="lore__stage">
       {category === "films" ? (
         <Suspense fallback={null}>
-          <VhsCarousel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
+          {view === "cinema" ? (
+            <CinemaView
+              items={items}
+              activeIndex={activeIndex}
+              onChange={setActiveIndex}
+              view={view}
+              onViewChange={setView}
+            />
+          ) : (
+            <VhsCarousel
+              items={items}
+              activeIndex={activeIndex}
+              onChange={setActiveIndex}
+              view={view}
+              onViewChange={setView}
+            />
+          )}
         </Suspense>
       ) : use3d ? (
         <Suspense fallback={null}>
-          <DiscWheel items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
+          <MusicDeck items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
       ) : (
         poster

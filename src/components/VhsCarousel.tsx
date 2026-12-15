@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefO
 import { Canvas, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { makeCoverTexture, type VhsCarouselItem } from "./vhsCover";
 import gsap from "gsap";
 import "./VhsCarousel.css";
@@ -13,12 +12,15 @@ type Props = {
   items: VhsCarouselItem[];
   activeIndex: number;
   onChange: (index: number) => void;
+  view?: string; // which view Lore.tsx wants: "stack", "cover" or "cinema"
+  onViewChange?: (view: string) => void;
 };
 
-type View = "stack" | "cover" | "shelf";
-const VIEWS: View[] = ["stack", "cover", "shelf"];
+type View = "stack" | "cover";
+const VIEWS: View[] = ["stack", "cover"];
 const GAP = 0.165; // shelf spacing, in tape heights
-const ROW = 1.12; // distance between shelves
+const ROW = 1.15; // distance between shelves
+const perShelf = (width: number) => (width < 768 ? 7 : 14); // tapes on each shelf
 
 type Api = {
   hover: (slot: number) => void;
@@ -66,7 +68,7 @@ type SceneProps = Props & {
   setOpened: (v: boolean) => void;
 };
 
-function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: SceneProps) {
+function Scene({ items, activeIndex, onChange, view: startView, api, drag, setView, setOpened }: SceneProps) {
   const n = items.length;
   const { size, camera, invalidate, gl } = useThree();
   const slots = n; // no repeats
@@ -90,16 +92,67 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
   const [env, setEnv] = useState<THREE.Texture | null>(null);
   useLayoutEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const target = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const studio = new THREE.Scene();
+    studio.background = new THREE.Color("#1c1d20");
+    // bright panels around the shelf: [width, height, x, y, z, brightness]
+    const panels: [number, number, number, number, number, number][] = [
+      [1.2, 8, -5, 0, 2, 6], // tall strip, left
+      [1.2, 8, 5, 0, 2, 6], // tall strip, right
+      [8, 1.5, 0, 5, 1, 4], // top softbox
+      [6, 6, 0, 0, 6, 1.2], // soft front fill
+    ];
+    panels.forEach(([w, h, x, y, z, v]) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide })
+      );
+      m.position.set(x, y, z);
+      m.lookAt(0, 0, 0);
+      studio.add(m);
+    });
+    const target = pmrem.fromScene(studio, 0.02);
+    studio.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      mesh.geometry?.dispose();
+      (mesh.material as THREE.Material | undefined)?.dispose();
+    });
     pmrem.dispose();
     setEnv(target.texture);
     invalidate();
     return () => target.dispose();
   }, [gl, invalidate]);
+    const postMap = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = 32;
+    c.height = 32;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, 32, 32);
+    g.fillStyle = "#3a3d42";
+    g.beginPath();
+    g.arc(16, 10, 4.5, 0, TAU);
+    g.fill();
+    g.fillRect(14, 10, 4, 11);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }, []);
+  const shelfColor = useMemo(
+    () => new THREE.Color("#c4c9cf").lerp(new THREE.Color("#DFFF00"), 0.22),
+    []
+  );
   const group = useRef<THREE.Group>(null);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const hpx = useRef(480);
   const planks = useRef<(THREE.Mesh | null)[]>([]);
+  const clip = useMemo(
+    () => [new THREE.Plane(new THREE.Vector3(0, -1, 0), 100), new THREE.Plane(new THREE.Vector3(0, 1, 0), 100)],
+    []
+  );
+  useLayoutEffect(() => {
+    gl.localClippingEnabled = true;
+  }, [gl]);
   const sizeRef = useRef(size);
   sizeRef.current = size;
   const changeRef = useRef(onChange);
@@ -122,19 +175,14 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
     const dur = (v: number) => (reduce ? 0 : v);
 
     // pos: scroll position (in tapes) · spread: 0 stack → 1 covers · open: 0 → 1 selected tape faces you
-    const s = { pos: activeIndex, target: activeIndex, spread: 0, open: 0, lift: 0, drop: 0, sel: -1, rx: 0, ry: 0, pop: 0, shelf: 0 };
+    const s = { pos: activeIndex, target: activeIndex, spread: startView === "cover" ? 1 : 0, open: 0, lift: 0, drop: 0, sel: -1, rx: 0, ry: 0, pop: 0, shelf: 0 };
     const lifts = Array.from({ length: n }, () => ({ v: 0 }));
-    // pick the row count that keeps the tapes biggest
     const shelfGrid = () => {
       const { width, height } = sizeRef.current;
       const w = (width - 32) / hpx.current;
       const h = (height - 2 * BLEED - 40) / hpx.current;
-      return [1, 2, 3]
-        .map((rows) => {
-          const per = Math.ceil(n / rows);
-          return { rows, per, k: Math.min(1, w / (per * GAP), h / (rows * ROW)) };
-        })
-        .reduce((a, b) => (b.k > a.k ? b : a));
+      const per = perShelf(width);
+      return { per, rows: Math.ceil(n / per), k: Math.min(1, w / (per * GAP + 0.2), h / 2.4) };
     };
     const rest = gsap
       .delayedCall(0.3, () => {
@@ -152,15 +200,52 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
       const fadeStart = sizeRef.current.width / 2 / hpx.current / pitch + 0.5;
       const eo = smooth(s.open);
       const e = smooth(s.shelf);
-      const { rows, per, k } = shelfGrid();
+      const { per, rows, k } = shelfGrid();
       const lerp = THREE.MathUtils.lerp;
-      planks.current.forEach((p, row) => {
+      // which shelf is in view, following the tape you've scrolled to
+      const scroll = clamp((s.pos - (per - 1) / 2) / per, 0, rows - 1);
+      const T = 0.06 * k; // board thickness
+      const inner = (per * GAP + 0.08) * k;
+      const tall = rows * ROW * k + T;
+      const midY = (scroll + 1 - rows / 2) * ROW * k - 0.5 * k - T / 2;
+      const shown = e * (1 - eo);
+      if (group.current) {
+        group.current.rotation.set(0.1 * e, -0.7 * e, 0); // tilt down a touch, turn to three-quarter
+        // shift left to offset the turn and perspective, so the shelf looks centred
+        const sn = Math.sin(0.7 * e);
+        const cs = Math.cos(0.7 * e);
+        const depth = camera.position.z + 0.3 * k * cs;
+        const shift = sn * (0.3 * k + ((inner / 2) ** 2 * cs) / depth);
+        group.current.position.x = OFFSET[0] - shift * (1 - eo); // an opened tape stays centred
+      }
+      const S = rows + 1; // number of shelf boards
+      const PW = 0.03 * k; // post width
+      postMap.repeat.set(1, tall / (0.045 * k)); // one keyhole every ~0.045 tape heights
+      planks.current.forEach((p, j) => {
         if (!p) return;
-        p.visible = row < rows && e * (1 - eo) > 0.01;
-        p.position.set(0, ((rows - 1) / 2 - row) * ROW * k - 0.5 * k - 0.015, -0.28 * k);
-        p.scale.set(per * GAP * k + 0.12, 0.03, 0.62 * k);
-        (p.material as THREE.MeshStandardMaterial).opacity = e * (1 - eo);
+        p.visible = shown > 0.01;
+        if (j < 4) {
+          // corner posts: 0 front-left, 1 front-right, 2 back-left, 3 back-right
+          p.position.set(((j % 2 ? 1 : -1) * (inner + PW)) / 2, midY, j < 2 ? 0.03 * k - PW / 2 : -0.63 * k + PW / 2);
+          p.scale.set(PW, tall, PW);
+        } else {
+          const yTop = (scroll - ((j - 4) % S) + 1) * ROW * k - 0.5 * k; // where the tapes stand
+          if (j < 4 + S) {
+            // thin board
+            p.position.set(0, yTop - 0.006 * k, -0.3 * k);
+            p.scale.set(inner, 0.012 * k, 0.66 * k);
+          } else {
+            // front lip hanging below the board edge
+            p.position.set(0, yTop - 0.03 * k, 0.02 * k);
+            p.scale.set(inner, 0.06 * k, 0.02 * k);
+          }
+        }
+        (p.material as THREE.MeshStandardMaterial).opacity = shown;
       });
+      // crop to a window so the shelf doesn't run over the page text
+      const edge = 6;
+      clip[0].constant = edge + OFFSET[1];
+      clip[1].constant = edge - OFFSET[1];
 
       for (let i = 0; i < slots; i++) {
         const m = meshes.current[i];
@@ -181,10 +266,9 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
         let shade = (1 - 0.14 * (1 - s.spread)) * (1 - 0.3 * clamp((a - 1) / 3, 0, 1));
 
         const row = Math.floor(i / per);
-        const count = Math.min(per, n - row * per);
         const pull = Math.max(focus, lifts[i].v);
-        x = lerp(x, (i - row * per - (count - 1) / 2) * GAP * k, e);
-        y = lerp(y, ((rows - 1) / 2 - row) * ROW * k, e);
+        x = lerp(x, (i - row * per - (per - 1) / 2) * GAP * k, e);
+        y = lerp(y, (scroll - row) * ROW * k, e);
         rot = lerp(rot, Math.PI / 2, e);
         sc = lerp(sc, k, e);
         z = lerp(z, (-0.28 + 0.22 * pull) * k, e);
@@ -291,7 +375,7 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
       setView: (view) => {
         if (busy || s.sel >= 0) return;
         setView(view);
-        gsap.to(s, { spread: view === "cover" ? 1 : 0, shelf: view === "shelf" ? 1 : 0, duration: dur(1), ease: "power3.inOut", onUpdate: layout });
+        gsap.to(s, { spread: view === "cover" ? 1 : 0, duration: dur(1), ease: "power3.inOut", onUpdate: layout });
       },
       // tape lifts toward you, turns to face you, the rest drop back
       open: (slot) => {
@@ -368,10 +452,19 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
 
   return (
     <group ref={group}>
-      {[0, 1, 2].map((row) => (
-        <mesh key={`plank-${row}`} ref={(el) => { planks.current[row] = el; }} visible={false}>
+      {Array.from({ length: 4 + 2 * (Math.ceil(n / perShelf(size.width)) + 1) }, (_, j) => (
+        <mesh key={`shelf-${j}`} ref={(el) => { planks.current[j] = el; }} visible={false}>
           <boxGeometry />
-          <meshStandardMaterial color="#d8d1cb" envMap={env} transparent />
+          <meshStandardMaterial
+            color={shelfColor} // galvanized steel, tinted by the active tape's accent
+            map={j < 4 ? postMap : null} // keyhole slots on the posts only
+            metalness={0.5}
+            roughness={0.45}
+            envMap={env}
+            envMapIntensity={0.8}
+            transparent
+            clippingPlanes={clip}
+          />
         </mesh>
       ))}
       {Array.from({ length: slots }, (_, i) => (
@@ -392,6 +485,7 @@ function Scene({ items, activeIndex, onChange, api, drag, setView, setOpened }: 
         >
           <meshStandardMaterial
             map={covers[i % n]}
+            clippingPlanes={clip}
             normalMap={wear}
             envMap={env}
             envMapIntensity={0.5}
@@ -409,8 +503,9 @@ export default function VhsCarousel(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const api = useRef<Api>(NOOP_API);
   const drag = useRef<Drag>({ x: 0, y: 0, total: 0, active: false, moved: false });
-  const [view, setView] = useState<View>("stack");
+  const [view, setView] = useState<View>(props.view === "cover" ? "cover" : "stack");
   const [opened, setOpened] = useState(false);
+  useEffect(() => props.onViewChange?.(view), [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // wheel needs a non-passive listener so the page doesn't scroll
   useEffect(() => {
@@ -485,7 +580,7 @@ export default function VhsCarousel(props: Props) {
         if (d.total > 6) d.moved = true;
         if (!d.moved) return;
         if (api.current.isOpen()) api.current.rotateBy(dx, dy);
-        else api.current.scrollBy(-dx / api.current.pitchPx());
+        else api.current.scrollBy(-(Math.abs(dy) > Math.abs(dx) ? dy : dx) / api.current.pitchPx());
       }}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
@@ -500,7 +595,7 @@ export default function VhsCarousel(props: Props) {
       <Canvas
         style={{ position: "absolute", inset: `-${BLEED}px 0`, height: "auto" }}
         flat
-        dpr={[1, 2]}
+        dpr={[1, window.innerWidth < 768 ? 1.5 : 2]}
         frameloop="demand"
         camera={{ fov: 28, near: 0.1, far: 50, position: [0, 0, 6] }}
         gl={{ antialias: true, alpha: true }}
@@ -531,9 +626,20 @@ export default function VhsCarousel(props: Props) {
               api.current.setView(v);
             }}
           >
-            {v[0].toUpperCase() + v.slice(1)} view
+            {v[0].toUpperCase() + v.slice(1)}
           </button>
         ))}
+        <button
+          type="button"
+          className="vhs__mode"
+          aria-pressed="false"
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onViewChange?.("cinema");
+          }}
+        >
+          Cinema
+        </button>
       </div>
     </div>
   );

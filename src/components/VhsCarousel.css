@@ -17,8 +17,9 @@
 .vhs__backdrop {
   position: fixed;
   inset: 0;
-  background: center / cover;
-  filter: blur(40px) saturate(1.2);
+  background: #1F1313 center / cover;
+  background-blend-mode: luminosity;
+  filter: blur(40px);
   transform: scale(1.15); /* hides the soft edges of the blur */
   opacity: 0;
   visibility: hidden;
@@ -31,7 +32,7 @@
 }
 
 /* stack ↔ cover toggle */
-.vhs__modes { position: absolute; z-index: 2000; left: 8px; bottom: 8px; display: flex; gap: 2px; }
+.vhs__modes { position: absolute; z-index: 2000; left: 0; bottom: 0; display: flex; gap: 0; }
 .vhs__mode {
   height: 28px;
   padding: 0 7px;
@@ -43,6 +44,12 @@
   font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
   letter-spacing: -0.3px;
 }
-.vhs__mode[aria-pressed="true"] { background: #DFFF00; }
+.vhs__mode[aria-pressed="true"] { background: #BEFF00; }
 .vhs__mode:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
 .vhs__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* keep the tab bar on the same line as "Leave me a recommendation" */
+.gallery .vhs__modes {
+  left: 0;
+  bottom: 8px; /* nudge up or down until it matches the Stack and Cover views */
+}

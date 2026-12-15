@@ -1,17 +1,33 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, useGLTF, useTexture } from "@react-three/drei";
+import { Environment, Lightformer, useGLTF } from "@react-three/drei";
 import gsap from "gsap";
 import type { LoreItem } from "../data/lore";
-import { backTexture, dominantColor, flattenBackUv } from "./sleeveBack";
+import { dominantColor } from "./sleeveBack";
 import "./DiscWheel.css";
 
-const MODEL = "/models/sleeve.opt.glb";
 const VINYL_MODEL = "/models/vinyl-web.glb";
-useGLTF.preload(MODEL, false);
 useGLTF.preload(VINYL_MODEL, false);
+
+// the smaller cover copy, or the original if there isn't one
+export function useCover(src: string) {
+  const [img, setImg] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const el = new Image();
+    el.onload = () => setImg(el);
+    el.onerror = () => {
+      el.onerror = null;
+      el.src = src;
+    };
+    el.src = src.replace(/\.png$/, "-md.webp");
+    return () => {
+      el.onload = el.onerror = null;
+    };
+  }, [src]);
+  return img;
+}
 
 const VINYL_R = 0.15; // the record's outer radius in model units
 const HOLE_R = 0.125 * VINYL_R; // centre hole, same proportions as the CD
@@ -144,9 +160,10 @@ function useDispose(obj: THREE.Object3D) {
 
 function VinylRecord({ item }: { item: LoreItem }) {
   const { scene } = useGLTF(VINYL_MODEL, false);
-  const cover = useTexture(item.image.replace(/\.png$/, "-md.webp"));
+  const img = useCover(item.image);
 
   const obj = useMemo(() => {
+    if (!img) return new THREE.Group();
     const root = scene.clone(true);
 
     // the file is exported tilted by Information 47°, so clear that and the record faces the camera
@@ -181,8 +198,8 @@ function VinylRecord({ item }: { item: LoreItem }) {
     });
 
     // the cover goes over the black surface on both faces, reusing the record's own shine
-    const texFront = labelTexture(cover.image as HTMLImageElement, item); // front carries the text
-    const texBack = solidTexture(dominantColor(cover.image as HTMLImageElement)); // back is the cover's dominant colour
+    const texFront = labelTexture(img, item); // front carries the text
+    const texBack = solidTexture(dominantColor(img)); // back is the cover's dominant colour
     texFront.channel = 1; // the cover uses its own UV set, the record's textures keep theirs
     texBack.channel = 1;
     const addLabel = (front: boolean) => {
@@ -299,7 +316,7 @@ function VinylRecord({ item }: { item: LoreItem }) {
     wrapper.add(root);
     wrapper.scale.setScalar(2 / Math.max(size.x, size.y));
     return wrapper;
-  }, [scene, cover]);
+  }, [scene, img, item]);
 
   useDispose(obj);
   return <primitive object={obj} />;
@@ -374,79 +391,8 @@ const _qGrab = new THREE.Quaternion();
 
 /* ---------- 3D ---------- */
 
-// square-crops the cover from the centre so any aspect ratio fits the sleeve face
-function coverTexture(src: HTMLImageElement) {
-  const S = 1024;
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  const side = Math.min(src.width, src.height);
-  g.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, S, S);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.flipY = false; // glTF convention
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
-
 export function VinylDisc({ item }: { item: LoreItem }) {
-  return item.kind === "Single" ? <VinylRecord item={item} /> : <SleeveDisc item={item} />;
-}
-
-function SleeveDisc({ item }: { item: LoreItem }) {
-  const { scene } = useGLTF(MODEL, false);
-  const cover = useTexture(item.image);
-
-  const obj = useMemo(() => {
-    const root = scene.clone(true);
-    const img = cover.image as HTMLImageElement;
-    const front = coverTexture(img);
-    const back = backTexture(item, dominantColor(img), img);
-
-    root.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.raycast = () => {};
-
-      const original = mesh.material as THREE.MeshStandardMaterial;
-
-      // drop the shrink-wrap overlay entirely
-      if (original.name === "ShrinkWrap") {
-        mesh.visible = false;
-        return;
-      }
-
-      const isFront = original.name === "Material";
-      const isBack = original.name === "BackCover";
-      if (isBack) flattenBackUv(mesh); // flat 0-1 UVs so the back texture fills the whole face
-      const mat = new THREE.MeshPhysicalMaterial({
-        map: isFront ? front : isBack ? back : null,
-        color: isFront || isBack ? "#ffffff" : original.color,
-        side: original.side,
-        roughness: 0.4,
-        metalness: 0,
-        clearcoat: 1, // the glossy lacquer layer
-        clearcoatRoughness: 0.04,
-        envMapIntensity: 1,
-      });
-      mat.userData.fade = true; // the scene fades sleeves in and out at the ends of the row
-      mesh.material = mat;
-    });
-
-    // centre it and scale to span 2 world units
-    const box = new THREE.Box3().setFromObject(root);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    root.position.sub(center);
-
-    const wrapper = new THREE.Group();
-    wrapper.add(root);
-    wrapper.scale.setScalar(2 / Math.max(size.x, size.y));
-    return wrapper;
-  }, [scene, cover, item]);
-
-  return <primitive object={obj} />;
+  return <VinylRecord item={item} />;
 }
 
 type PickResult = { i: number; nx: number; ny: number } | null;

@@ -88,6 +88,11 @@ body:has(.is-dark) .header__logo-img--light { display: block; }
   height: 12px;
   color: transparent;
 }
+.header__nav.is-scrolling:has(:focus-visible) .header__link {
+  height: 30px;
+  color: #1F1313;
+}
+.header__nav.is-scrolling:has(:focus-visible) .header__link.is-active { height: 60px; }
 
 .header__link:focus-visible,
 .header__logo:focus-visible {

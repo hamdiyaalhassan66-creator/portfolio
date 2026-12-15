@@ -7,7 +7,7 @@ const poster = (p: Poster) => ({
   kind: "VHS", image: `/vhs/art/${p.id}.webp`, artHasTitle: true, fullPoster: true, released: p.year, ...p,
 });
 
-export const vhsItems = [
+const entries = [
   {
     id: "friends", title: "Friends", creator: "David Crane & Marta Kauffman", kind: "VHS", genre: "Sitcom", year: "1994", image: "/vhs/art/friends.webp",
     artHasTitle: true, accent: "#f2c230", tagline: "The one with all six", quote: "Same couch. Same coffee.",
@@ -85,3 +85,21 @@ export const vhsItems = [
     synopsis: "A rowdy band of mercenaries stumbles into saving the realm.",
     crops: [[0.58, 0.45, 2.4], [0.36, 0.45, 2.6], [0.47, 0.62, 2.6], [0.5, 0.3, 1.6]] }),
 ];
+
+const FILMS = ["handmaiden", "old-boy", "tune-in-to-love"];
+
+// animated titles, with a genre to replace "Animation" so the line doesn't say it twice
+const ANIMATED: Record<string, string> = {
+  arcane: "Fantasy",
+  "blue-eye-samurai": "Action",
+  "the-mighty-nein": "Fantasy",
+  archer: "Comedy",
+  "hazbin-hotel": "Musical comedy",
+  "legend-of-vox-machina": "Fantasy",
+};
+
+export const vhsItems = entries.map((e) => ({
+  ...e,
+  kind: FILMS.includes(e.id) ? "Film" : ANIMATED[e.id] ? "Animated series" : "Series",
+  genre: ANIMATED[e.id] ?? e.genre,
+}));

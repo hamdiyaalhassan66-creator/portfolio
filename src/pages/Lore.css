@@ -22,7 +22,7 @@
 .lore__text {
   position: relative;
   z-index: 4;
-  width: min(517px, calc(100% - 16px));
+  width: min(517px, calc((100% - 8px) * 0.5101 - 16px)); /* stops before the Info column */
   margin: 28px 0 0 8px;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
@@ -93,7 +93,7 @@
   cursor: pointer;
 }
 
-.lore__cat-menu button[aria-pressed="true"] { background: #DFFF00; }
+.lore__cat-menu button[aria-pressed="true"] { background: #BEFF00; }
 
 .lore__back:focus-visible,
 .lore__cat-btn:focus-visible,
@@ -111,7 +111,8 @@
 
 @media (max-width: 767px) {
   .lore { height: calc(100dvh - 48px); }
-  .lore__subnav { top: 4px; }
+  .lore__text { width: min(517px, calc(100% - 16px)); }
+  .lore__subnav { top: 0; }
 }
 
 .lore__now {
@@ -199,22 +200,22 @@ a.lore__creator {
   text-transform: uppercase;
   font: 500 var(--label-size)/var(--label-lh) var(--font-mono);
   letter-spacing: var(--label-ls);
-  color: var(--fg-30);
+  color: rgba(31, 31, 19, 0.65);
 }
 
 /* recommendation button */
 .lore__recs {
   position: fixed;
   z-index: 4;
-  right: 8px;
-  bottom: 8px;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2px;
   height: 28px;
   padding: 0 7px;
-  background: #DFFF00;
+  background: #BEFF00;
   border: 0;
   cursor: pointer;
   white-space: nowrap;
@@ -234,16 +235,25 @@ html:has(.lore) body {
   overflow: hidden;
 }
 
+body:has(.lore) .header__logo .header__logo-img--dark { display: block; }
+body:has(.lore) .header__logo .header__logo-img--light { display: none; }
+body:has(.lore) .header__logo { background: transparent; }
+
 @media (max-width: 1100px) {
   .lore__text { margin-top: 36px; }
-  .lore__now { left: 8px; bottom: 44px; }
+  .lore__now { left: 8px; bottom: 36px; }
 }
 
-/* the Info tab is too narrow for both buttons here */
-@media (max-width: 1279px) {
+/* shorter label so both buttons fit under the Info tab */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .lore__back-long { display: none; }
+}
+
+/* phones: no nav columns, so pin to the right */
+@media (max-width: 767px) {
   .lore__subnav {
-    left: auto;
-    right: 16px;
+    left: 0;
+    right: 0;
     width: auto;
     gap: 2px;
   }
@@ -274,3 +284,37 @@ html:has(.lore) body {
 @media (min-width: 768px) and (max-width: 1100px) {
   .lore__text { margin-top: 46px; }
 }
+
+/* shelf view: caption starts at the 2nd grid column, in line with the Work nav */
+@media (min-width: 768px) {
+  .lore__now.is-shelf { left: calc((100% - 8px) * 0.1823 + 8px); }
+}
+
+/* tablet: match the wider Info tab */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lore__subnav {
+    left: calc((100% - 8px) * 0.496 + 8px);
+    width: calc((100% - 8px) * 0.168);
+  }
+}
+
+.lore:has(.gallery:not(.is-focused)) .lore__now { display: none; }
+
+/* the wall label already shows this, so hide the bottom-centre block while a cover is open */
+.lore:has(.gallery.is-focused) :is(.lore__title, .lore__creator, .lore__meta) {
+  visibility: hidden;
+}
+
+.lore__filmmode { position: absolute; z-index: 2000; right: 0; bottom: 0; display: flex; }
+.lore__filmmode button {
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  background: #E6E2DF;
+  color: #1F1313;
+  cursor: pointer;
+  font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
+  letter-spacing: -0.3px;
+}
+.lore__filmmode button[aria-pressed="true"] { background: #BEFF00; }
+.lore__filmmode button:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }

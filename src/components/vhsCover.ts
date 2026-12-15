@@ -15,6 +15,7 @@ export type VhsCarouselItem = {
   title: string;
   creator?: string;
   genre?: string;
+  kind?: string;
   image: string; // front art only, not a finished cover
   atlas?: string; // no longer used
   titleLines?: string[]; // e.g. ["HURRY UP", "TOMORROW"]
@@ -159,37 +160,31 @@ function title(c: Ctx, d: Design, text: string, x: number, y: number, w: number,
   c.restore();
 }
 
-// solid colour at `from`, clear at `to`
-function fade(c: Ctx, from: number, to: number, color: string, w = 810) {
-  const g = c.createLinearGradient(0, from, 0, to);
-  g.addColorStop(0, color);
-  g.addColorStop(1, `${color}00`);
-  c.fillStyle = g;
-  c.fillRect(0, Math.min(from, to), w, Math.abs(to - from));
-}
-
 function front(c: Ctx, item: VhsCarouselItem, art: HTMLImageElement, d: Design) {
   const top = d.front === "top";
-  const y = top ? 170 : d.front === "band" ? 40 : 95;
-  const h = (810 * art.height) / art.width;
+  const line = item.tagline ?? (item.artHasTitle ? "" : item.title);
 
-  c.drawImage(art, 0, y, 810, h);
+  // fill the whole face without stretching; the sides get trimmed
+  const k = Math.max(810 / art.width, 1402 / art.height);
+  const sw = 810 / k;
+  const sh = 1402 / k;
+  const cx = item.id === "blue-eye-samurai" ? 0.9 : 0.5; // 0 keeps the left edge, 1 keeps the right
+  c.drawImage(art, (art.width - sw) * cx, (art.height - sh) / 2, sw, sh, 0, 0, 810, 1402);
   c.save();
   c.globalCompositeOperation = "soft-light";
   c.globalAlpha = 0.4;
   c.fillStyle = d.accent;
-  c.fillRect(0, y, 810, h);
+  c.fillRect(0, 0, 810, 1402);
   c.restore();
-  const [top0 = 220, bottom0 = 320] = item.fade ?? [];
-  fade(c, y, y + top0, d.paper);
-  fade(c, y + h, y + h - bottom0, d.paper);
 
+  c.save();
+  c.shadowColor = "rgba(0,0,0,0.85)";
+  c.shadowBlur = 8;
   label(c, item.cast?.join("   ").toUpperCase() ?? "", 405, top ? 165 : 45, 19, d.text, "center", DISPLAY, 680);
-  const line = item.tagline ?? (item.artHasTitle ? "" : item.title);
-  label(c, line, 405, top ? 115 : 1285, 50, d.accent, "center", d.script, 620);
+  label(c, line, 405, top ? 115 : 1280, 50, d.accent, "center", d.script, 620);
   if (item.rating) badge(c, item.rating, 45, 1315, 52, d.accent);
   if (item.studio) label(c, item.studio.toUpperCase(), 405, 1338, 22, d.text, "center", DISPLAY, 420);
-  label(c, "VHS", 765, 1358, 40, d.accent, "right");
+  c.restore();
 }
 
 function back(c: Ctx, item: VhsCarouselItem, stills: HTMLImageElement[], art: HTMLImageElement, d: Design, rand: () => number) {
@@ -232,14 +227,18 @@ function back(c: Ctx, item: VhsCarouselItem, stills: HTMLImageElement[], art: HT
 }
 
 function spine(c: Ctx, item: VhsCarouselItem, d: Design, art: HTMLImageElement) {
-  if (d.spine === "art") {
-    const w = (1402 * art.width) / art.height;
+  if (art) {
+    // shrink the art to a few pixels, then stretch it: keeps the colours, loses the detail
+    const tiny = document.createElement("canvas");
+    tiny.width = 4;
+    tiny.height = 24;
+    const t = tiny.getContext("2d")!;
+    t.imageSmoothingQuality = "high";
+    t.drawImage(art, 0, 0, 4, 24);
     c.save();
-    c.globalAlpha = 0.55;
-    c.drawImage(art, 105 - w / 2, 0, w, 1402);
+    c.globalAlpha = 0.45; // lower = darker spine
+    c.drawImage(tiny, 0, 0, 210, 1402);
     c.restore();
-    fade(c, 0, 320, d.paper, 210);
-    fade(c, 1402, 1050, d.paper, 210);
   }
   if (d.spine === "stripes") {
     c.fillStyle = d.accent;
@@ -290,6 +289,9 @@ function wear(c: Ctx, w: number, h: number, rand: () => number) {
   }
 }
 
+export const accentOf = (item?: VhsCarouselItem) =>
+  item ? { ...BASE, accent: item.accent ?? BASE.accent, ...DESIGNS[item.id], ...item.design }.accent : BASE.accent;
+
 export function makeCoverTexture(item: VhsCarouselItem, images: HTMLImageElement[], anisotropy: number, onReady: () => void) {
   const k = window.innerWidth < 768 ? 0.4 : 0.75; // lighter textures, lighter still on phones
   const canvas = document.createElement("canvas");
@@ -333,13 +335,15 @@ export function makeCoverTexture(item: VhsCarouselItem, images: HTMLImageElement
     texture.needsUpdate = true;
   };
 
-  draw();
-  Promise.all([DISPLAY, SERIF, d.font, d.script].map((f) => document.fonts.load(sized(f, 80)))).then(() =>
-    // one task per tape, instead of redrawing them all in one long task
-    setTimeout(() => {
-      draw();
-      onReady();
-    })
-  );
+  // draw once, after the fonts load (still draws if one fails)
+  Promise.all([DISPLAY, SERIF, d.font, d.script].map((f) => document.fonts.load(sized(f, 80))))
+    .catch(() => {})
+    .then(() =>
+      // one task per tape
+      setTimeout(() => {
+        draw();
+        onReady();
+      })
+    );
   return texture;
 }
