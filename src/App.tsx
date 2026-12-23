@@ -28,8 +28,18 @@ const prefetch = () => {
 export default function App() {
   useEffect(() => {
     const w = window as any;
-    const id = w.requestIdleCallback ? w.requestIdleCallback(prefetch, { timeout: 4000 }) : window.setTimeout(prefetch, 2500);
-    return () => (w.requestIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
+    let id: number | undefined;
+    const start = () => {
+      id = w.requestIdleCallback ? w.requestIdleCallback(prefetch, { timeout: 4000 }) : window.setTimeout(prefetch, 2500);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      if (id === undefined) return;
+      if (w.requestIdleCallback) w.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
   }, []);
   return (
     <>

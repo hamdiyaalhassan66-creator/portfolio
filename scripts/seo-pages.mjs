@@ -88,6 +88,17 @@ preloads["/info/lore"] += assets
   )
   .join("");
 
+// same for Side Quests and Archive, which share the SideQuests code and styles
+const sqAssets = assets
+  .filter((f) => /^SideQuests.*\.(js|css)$/.test(f))
+  .map((f) =>
+    f.endsWith(".js")
+      ? `<link rel="modulepreload" crossorigin href="/assets/${f}">`
+      : `<link rel="preload" as="style" crossorigin href="/assets/${f}">`
+  )
+  .join("");
+for (const path of ["/side-quests", "/archive"]) preloads[path] = (preloads[path] ?? "") + sqAssets;
+
 for (const p of pages) {
   let page = build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` });
   if (p.path === "/info/lore") page = page.replace(/<link rel="preconnect" href="https:\/\/cdn\.sanity\.io"[^>]*>/, "");
