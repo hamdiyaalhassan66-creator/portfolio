@@ -1,0 +1,37 @@
+.power { position: absolute; inset: 0; }
+
+.power__knob {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #5a5d62, #26272a 70%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  transform: rotate(-60deg);
+  transition: transform 0.25s ease;
+}
+.power__knob::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 28%;
+  border-radius: 2px;
+  background: #8b8d91;
+}
+.power__knob[aria-checked="true"] { transform: rotate(60deg); }
+.power__knob[aria-checked="true"]::after { background: #bfff00; }
+.power__knob:focus-visible { outline: 2px solid #bfff00; outline-offset: 3px; }
+
+.power__store,
+.power__note { position: absolute; top: calc(100% + 72px); right: 0; white-space: nowrap; }
+.power__store img { display: block; height: 32px; max-width: none; }
+.power__note { font-size: 13px; top: calc(100% + 114px); }
+.power__store,
+.power__note { right: auto; left: calc(100% - 115px); }
+
+@media (prefers-reduced-motion: reduce) { .power__knob { transition: none; } }

@@ -11,7 +11,8 @@
   outline: none;
 }
 .vhs:active { cursor: grabbing; }
-.vhs:focus-visible { outline: 2px solid #1F1313; outline-offset: -2px; }
+.vhs:focus-visible { outline: none; }
+.vhs:focus-visible .vhs__mode[aria-pressed="true"] { text-decoration: underline; } /* small cue for keyboard users */
 .vhs canvas { display: block; touch-action: pinch-zoom; }
 
 .vhs__backdrop {
@@ -51,5 +52,31 @@
 /* keep the tab bar on the same line as "Leave me a recommendation" */
 .gallery .vhs__modes {
   left: 0;
-  bottom: 8px; /* nudge up or down until it matches the Stack and Cover views */
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)); /* nudge the 8px to match the Stack and Cover views */
 }
+
+.vhs__info {
+  position: absolute;
+  z-index: 5;
+  left: 54%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(420px, 40%);
+  max-height: 75%;
+  overflow-y: auto;
+  color: #1F1313;
+  font: 400 15px/1.45 var(--font-sans, "Archivo", sans-serif);
+  cursor: auto;
+  user-select: text;
+  animation: vhs-info 0.4s ease 0.6s both;
+}
+.vhs__info h2 { margin: 0 0 4px; font: 500 var(--title-size)/var(--title-lh) var(--font-sans); letter-spacing: var(--title-ls); }
+.vhs__info > div { font: 500 var(--label-size)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); text-transform: none; color: rgba(31, 31, 19, 0.85); }
+.vhs__info p { margin: 10px 0 0; white-space: pre-line; font: 500 var(--body-size)/var(--body-lh) var(--font-sans); letter-spacing: var(--body-ls); }
+@keyframes vhs-info { from { opacity: 0; } }
+@media (max-width: 767px) {
+  .vhs__info { left: 8px; right: 8px; width: auto; top: auto; bottom: 36px; transform: none; max-height: 36%; }
+}
+@media (prefers-reduced-motion: reduce) { .vhs__info { animation: none; } }
+
+.lore__stage:has(.vhs) { overflow: visible; }

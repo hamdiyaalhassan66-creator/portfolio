@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import type { LoreItem } from "../data/lore";
-import { useCover } from "./DiscWheel";
+import { useCover } from "./useCover";
 import "./DiscWheel.css"; // the .wheel container styles
 import "./GalleryView.css";
 import "./VhsCarousel.css"; // the tab bar styles (.vhs__modes, .vhs__mode)
@@ -47,13 +47,15 @@ const SHADOW_SCALE = 1.2; // shadow plane size, as a multiple of the frame size
 // the two lighting moods the switch flips between
 // amb = how bright the floor is lit, mirror = how much of the floor is reflection
 const LIGHTS = [
-  { id: "day", fog: "#F9F7F6", wall: "#EDE9E5", wallIn: "#E4DFDA", floor: "#CFCCC8", art: "#FFFFFF", tint: "#FFFFFF", paper: "#FFFFFF", amb: 2.4, mirror: 0.6 },
+  { id: "soft", can: "#2E2A26", fog: "#100E0D", wall: "#5E5A55", wallIn: "#57534E", floor: "#666666", ceil: "#6E6A65", strip: "#FFF3DA", pool: 0.9, beam: 1, art: "#8E8B87", tint: "#FFFFFF", paper: "#FFFFFF", amb: 2.4, mirror: 0.6 },
+  { id: "bright", can: "#77726C", fog: "#A8A198", wall: "#DDD8D1", wallIn: "#D5D0C9", floor: "#CFCFCF", ceil: "#F3F1ED", strip: "#FFFFFF", pool: 0.6, beam: 0.45, art: "#FFFFFF", tint: "#FFFFFF", paper: "#FFFFFF", amb: 2.4, mirror: 0.6 },
 ];
 type Look = (typeof LIGHTS)[number];
 // ----------------------------
 
 const motionOn = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
+const SR_ONLY = { position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" } as const;
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
@@ -210,7 +212,7 @@ function makeHall(n: number, S: number) {
 }
 
 // title + artist, drawn once per cover, hangs under the frame
-function captionTexture(item: LoreItem) {
+function captionTexture(item: LoreItem, dark: boolean) {
   const w = 1024;
   const h = 256;
   const c = document.createElement("canvas");
@@ -230,8 +232,8 @@ function captionTexture(item: LoreItem) {
     g.textBaseline = "top";
     g.fillText(text, 4, y);
   };
-  line(item.title, 64, 500, "#1F1313", 24);
-  line([item.creator, item.year].filter(Boolean).join(" · "), 50, 500, "rgba(31,19,19,0.65)", 112);
+  line(item.title, 64, 500, dark ? "#F3F0EA" : "#1F1313", 24);
+  line([item.creator, item.year].filter(Boolean).join(" · "), 50, 500, dark ? "rgba(243,240,234,0.75)" : "rgba(31,19,19,0.65)", 112);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -278,19 +280,6 @@ function plaqueTexture(item: LoreItem) {
   const meta = [item.kind, item.genre, item.year].filter(Boolean).join(" · ");
   if (meta) add(wrap(meta, 4, 400, inner), 4, 400, "rgba(31,19,19,0.5)", 5.1);
 
-  const tracks = item.tracks ?? [];
-  if (tracks.length) {
-    y += 5;
-    const numW = 7;
-    tracks.forEach((t, i) => {
-      rows.push({ text: String(i + 1), x: CARD_PAD, y, px: 3.8, weight: 400, color: "rgba(31,19,19,0.4)" });
-      for (const ln of wrap(t.title, 4.3, 400, inner - numW)) {
-        rows.push({ text: ln, x: CARD_PAD + numW, y, px: 4.3, weight: 400, color: "#1F1313" });
-        y += 5.5;
-      }
-    });
-  }
-
   const S = CARD_SHADOW;
   const ch = y + CARD_PAD;
   const tw = CARD_W + S * 2;
@@ -327,49 +316,50 @@ function plaqueTexture(item: LoreItem) {
   return { tex, w: tw, h: th };
 }
 
-// epoxy floor: seamless, pale grey, faint mottling and fine flecks, no joints
-function epoxyTexture() {
+// woven carpet: pale tufts with mottled grey-blue flecks
+function carpetTexture() {
   const W = 512;
+  const D = 4; // tuft spacing
   const c = document.createElement("canvas");
   c.width = c.height = W;
   const g = c.getContext("2d")!;
-  const rnd = (k: number) => {
-    const x = Math.sin(k * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
-  };
-
-  g.fillStyle = "#E9E7E4";
+  g.fillStyle = "#663F38";
   g.fillRect(0, 0, W, W);
 
-  // very soft blotches, drawn at nine offsets so they wrap the tile edges
-  for (let i = 0; i < 26; i++) {
-    const x = rnd(i + 1) * W;
-    const y = rnd(i + 90) * W;
-    const r = 80 + rnd(i + 200) * 150;
-    const tone = rnd(i + 300) > 0.5 ? "214,211,207" : "250,249,247";
-    for (const dx of [-W, 0, W]) {
-      for (const dy of [-W, 0, W]) {
-        const grad = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-        grad.addColorStop(0, `rgba(${tone},0.16)`);
-        grad.addColorStop(1, `rgba(${tone},0)`);
-        g.fillStyle = grad;
-        g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
-      }
-    }
-  }
+  const rnd = (k: number) => {
+    const v = Math.sin(k * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  // soft noise that wraps at the tile edges
+  const noise = (x: number, y: number, fx: number, fy: number, seed: number) => {
+    const gx = (x / W) * fx;
+    const gy = (y / W) * fy;
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    const at = (a: number, b: number) => rnd(seed + (a % fx) + (b % fy) * fx);
+    const u = smooth(0, 1, gx - ix);
+    const top = THREE.MathUtils.lerp(at(ix, iy), at(ix + 1, iy), u);
+    const bottom = THREE.MathUtils.lerp(at(ix, iy + 1), at(ix + 1, iy + 1), u);
+    return THREE.MathUtils.lerp(top, bottom, smooth(0, 1, gy - iy));
+  };
 
-  // fine flecks
-  for (let i = 0; i < 700; i++) {
-    const x = rnd(i * 3 + 500) * W;
-    const y = rnd(i * 3 + 501) * W;
-    g.fillStyle = rnd(i * 3 + 502) > 0.5 ? "rgba(120,116,110,0.10)" : "rgba(255,255,255,0.35)";
-    g.fillRect(x, y, 1.2, 1.2);
+  const N = W / D;
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      const x = col * D + (row % 2) * 2;
+      const y = row * D;
+      const cluster = noise(x, y, 8, 8, 1) * 0.65 + noise(x, y, 4, 4, 900) * 0.35;
+      const weave = (col + row) % 2 ? -0.12 : 0.12;
+      const t = cluster + weave + (rnd(row * N + col + 3000) - 0.5) * 0.5;
+      g.fillStyle = t > 0.72 ? "#431E17" : t > 0.55 ? "#55302A" : t < 0.3 ? "#875F58" : "#663F38";
+      g.fillRect(x, y, 3, 3);
+    }
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   return tex;
 }
 
@@ -422,6 +412,70 @@ function getGilt() {
   giltTex = new THREE.CanvasTexture(c);
   giltTex.colorSpace = THREE.SRGBColorSpace;
   return giltTex;
+}
+
+// light thrown down a poster by its picture light (one shared texture)
+let beamTex: THREE.CanvasTexture | null = null;
+function getBeam() {
+  if (beamTex) return beamTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  g.translate(64, 0);
+  g.scale(0.55, 1);
+  const grad = g.createRadialGradient(0, 8, 0, 0, 8, 115);
+  grad.addColorStop(0, "rgba(255,222,170,0.9)");
+  grad.addColorStop(0.45, "rgba(255,222,170,0.35)");
+  grad.addColorStop(1, "rgba(255,222,170,0)");
+  g.fillStyle = grad;
+  g.fillRect(-120, 0, 240, 128);
+  // fade in from the top edge, so there's no hard line under the lamp
+  const fade = g.createLinearGradient(0, 0, 0, 44);
+  fade.addColorStop(0, "rgba(0,0,0,0)");
+  fade.addColorStop(1, "rgba(0,0,0,1)");
+  g.globalCompositeOperation = "destination-in";
+  g.fillStyle = fade;
+  g.fillRect(-120, 0, 240, 128);
+  beamTex = new THREE.CanvasTexture(c);
+  beamTex.colorSpace = THREE.SRGBColorSpace;
+  return beamTex;
+}
+
+// soft-edged band of light under a ceiling strip
+let streakTex: THREE.CanvasTexture | null = null;
+function getStreak() {
+  if (streakTex) return streakTex;
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  const grad = g.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, "rgba(255,226,185,0)");
+  grad.addColorStop(0.5, "rgba(255,226,185,0.4)");
+  grad.addColorStop(1, "rgba(255,226,185,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 128);
+  streakTex = new THREE.CanvasTexture(c);
+  streakTex.colorSpace = THREE.SRGBColorSpace;
+  return streakTex;
+}
+
+// light falling on the carpet under each downlight
+let poolTex: THREE.CanvasTexture | null = null;
+function getPool() {
+  if (poolTex) return poolTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, "rgba(255,214,160,0.55)");
+  grad.addColorStop(0.5, "rgba(255,214,160,0.25)");
+  grad.addColorStop(1, "rgba(255,214,160,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  poolTex = new THREE.CanvasTexture(c);
+  poolTex.colorSpace = THREE.SRGBColorSpace;
+  return poolTex;
 }
 
 // soft shadow cast on the wall behind each frame (one shared texture)
@@ -521,7 +575,7 @@ function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: Art
     t.needsUpdate = true;
     return t;
   }, [img]);
-  const label = useMemo(() => captionTexture(item), [item]);
+  const label = useMemo(() => captionTexture(item, look.id === "soft"), [item, look.id]);
   useEffect(() => () => cover?.dispose(), [cover]);
   useEffect(() => () => label.dispose(), [label]);
 
@@ -551,6 +605,9 @@ function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: Art
       caption: bentPlane(W, capH, bend),
       shadow: bentPlane(W * SHADOW_SCALE, W * SHADOW_SCALE, bend),
       sides: frameSides(W, bend, -3, 0.5),
+      lamp: bentPlane(S * 0.5, 7, bend, 0, W / 2 + 14),
+      arm: bentPlane(4, 14, bend, 0, W / 2 + 7),
+      beam: bentPlane(W * 1.25, W * 1.2, bend, 0, 12 - W * 0.1),
       ring: [
         bentPlane(W, LIP, bend, 0, o),
         bentPlane(W, LIP, bend, 0, -o),
@@ -561,7 +618,7 @@ function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: Art
   }, [S, W, capH, bend]);
   useEffect(
     () => () => {
-      [geo.cover, geo.mat, geo.caption, geo.shadow, geo.sides, ...geo.ring].forEach((g) => g.dispose());
+      [geo.cover, geo.mat, geo.caption, geo.shadow, geo.sides, geo.lamp, geo.arm, geo.beam, ...geo.ring].forEach((g) => g.dispose());
     },
     [geo]
   );
@@ -607,6 +664,16 @@ function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: Art
           <meshBasicMaterial map={plaque.tex} color={look.paper} transparent opacity={0} depthWrite={false} depthTest={false} />
         </mesh>
       )}
+      {/* picture light: arm, brass head and the light it throws */}
+      <mesh position={[0, 0, 2]} geometry={geo.arm}>
+        <meshBasicMaterial color="#8A6A2B" />
+      </mesh>
+      <mesh position={[0, 0, 5]} geometry={geo.lamp}>
+        <meshBasicMaterial map={getGilt()} />
+      </mesh>
+      <mesh position={[0, 0, 1]} renderOrder={2} geometry={geo.beam}>
+        <meshBasicMaterial map={getBeam()} transparent depthWrite={false} blending={THREE.AdditiveBlending} userData={{ baseOpacity: look.beam }} />
+      </mesh>
       {/* invisible plate the pointer is tested against */}
       <mesh ref={hitRef} position={[0, 0, 8]}>
         <planeGeometry args={[W, W]} />
@@ -636,7 +703,7 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
   const W = S + FRAME * 2;
   const hall = useMemo(() => makeHall(n, S), [n, S]);
   const L = LIGHTS[light];
-  const floorMap = useMemo(() => epoxyTexture(), []);
+  const floorMap = useMemo(() => carpetTexture(), []);
   const repaint = useThree((s) => s.invalidate);
   const wallMap = useMemo(() => wallTexture(repaint), [repaint]);
   useEffect(() => () => floorMap.dispose(), [floorMap]);
@@ -673,6 +740,7 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
       ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
       if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return -1;
       raycaster.setFromCamera(ndc, camera);
+      raycaster.far = Infinity; // the wall check in useFrame shortens this
       const objs: THREE.Object3D[] = [];
       hits.current.forEach((m, i) => {
         if (m && groups.current[i]?.visible) objs.push(m);
@@ -723,7 +791,6 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
       0,
       here.x * Math.sin(here.h) + here.y * Math.cos(here.h)
     );
-    const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
 
     room.current?.updateMatrixWorld(true);
     const wallObjs = walls.current.filter(Boolean) as THREE.Mesh[];
@@ -734,10 +801,7 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
       if (!g) continue;
       const p = hall.at(hall.slots[i], here);
       const isF = f.idx === i;
-      const depth = p.x * sinY - p.z * cosY; // distance ahead along the view
-      const lat = p.x * cosY + p.z * sinY; // distance to the right of the view
-      let a = smooth(S * 0.2, S * 1.6, depth) * (1 - smooth(1.05, 1.5, Math.abs(lat) / Math.max(depth * tanH, 1)));
-      if (isF) a = 1;
+      let a = 1; // covers stay solid as you walk past
       if (f.idx >= 0 && !isF) a *= 1 - smooth(0, 0.5, f.value); // everything else clears away early, so the cover is alone
       const capA = isF ? 1 - e : 1; // the focused caption fades out
       const labA = isF ? smooth(0.3, 0.8, f.value) : 0; // the wall label fades in
@@ -819,8 +883,8 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
     // haze: fades the far end of the corridor into the page colour, closes in during focus
     const fog = state.scene.fog as THREE.Fog | null;
     if (fog) {
-      fog.near = THREE.MathUtils.lerp(S * 9, S * 12, e);
-      fog.far = THREE.MathUtils.lerp(S * 20, S * 24, e);
+      fog.near = THREE.MathUtils.lerp(S * 7, S * 12, e);
+      fog.far = THREE.MathUtils.lerp(S * 26, S * 28, e);
     }
 
     if (busy) state.invalidate();
@@ -833,15 +897,49 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
     return {
       left: hall.ribbon(-1, lo, -1, hi, { pad: DEPTH, wall: true, tv: S * 4 }),
       right: hall.ribbon(1, lo, 1, hi, { pad: DEPTH, wall: true, tv: S * 4 }),
-      floor: hall.ribbon(-1, 0, 1, 0, { pad: DEPTH, flat: true, tu: S * 2.4, tv: S * 2.4 }),
+      floor: hall.ribbon(-1, 0, 1, 0, { pad: DEPTH, flat: true, tu: S * 1.6, tv: hall.total / Math.round(hall.total / (S * 1.6)) }),
+      ceil: hall.ribbon(-1, 0, 1, 0, { pad: DEPTH, flat: true }),
+      stripL: hall.ribbon(-0.3, 0, -0.27, 0, { flat: true }),
+      stripR: hall.ribbon(0.27, 0, 0.3, 0, { flat: true }),
+      glowL: hall.ribbon(-0.48, 0, -0.09, 1, { wall: true }),
+      glowR: hall.ribbon(0.09, 0, 0.48, 1, { wall: true }),
     };
   }, [hall, S]);
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
+  // ceiling light positions, evenly spaced round the loop
+  const rows = Math.round(hall.total / (S * 1.5));
+
+  // cylinder spots down the middle, with a light panel every third one
+  const canRef = useRef<THREE.InstancedMesh>(null);
+  const lensRef = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const o = new THREE.Object3D();
+    const put = (m: THREE.InstancedMesh | null, i: number, u: number, y: number, tilt: number, turn: boolean) => {
+      if (!m) return;
+      const p = hall.point(u);
+      o.position.set(p.x, y, -p.y);
+      o.rotation.set(tilt, turn ? -p.h : 0, 0, "YXZ");
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+      m.instanceMatrix.needsUpdate = true;
+    };
+    for (let i = 0; i < rows; i++) {
+      const u = (i / rows) * hall.total;
+      put(canRef.current, i, u, CEIL * S - 17, 0, false);
+      put(lensRef.current, i, u, CEIL * S - 35, Math.PI / 2, false);
+      put(poolRef.current, i, u, -FLOOR * S + 3, -Math.PI / 2, false);
+    }
+    invalidate();
+  }, [hall, S, rows, invalidate]);
+
+  // light on the carpet
+  const poolRef = useRef<THREE.InstancedMesh>(null);
+
   return (
     <>
       <color attach="background" args={[L.fog]} />
-      <fog attach="fog" args={[L.fog, S * 9, S * 20]} />
+      <fog attach="fog" args={[L.fog, S * 7, S * 26]} />
       <ambientLight intensity={L.amb} color={L.tint} />
 
       {/* left wall, right wall, marble floor */}
@@ -852,6 +950,31 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
         <mesh ref={(m) => { walls.current[1] = m; }} geometry={geos.right}>
           <meshBasicMaterial map={wallMap} color={L.wallIn} side={THREE.DoubleSide} />
         </mesh>
+        <mesh geometry={geos.ceil} rotation-x={-Math.PI / 2} position-y={CEIL * S}>
+          <meshBasicMaterial color={L.ceil} side={THREE.DoubleSide} />
+        </mesh>
+        {[geos.stripL, geos.stripR].map((g, i) => (
+          <mesh key={i} geometry={g} rotation-x={-Math.PI / 2} position-y={CEIL * S - 1}>
+            <meshBasicMaterial color={L.strip} side={THREE.DoubleSide} fog={false} />
+          </mesh>
+        ))}
+        {[geos.glowL, geos.glowR].map((g, i) => (
+          <mesh key={i} geometry={g} position-y={-FLOOR * S + 2}>
+            <meshBasicMaterial map={getStreak()} opacity={L.pool * 0.7} transparent depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
+          </mesh>
+        ))}
+        <instancedMesh ref={poolRef} args={[undefined, undefined, rows]} frustumCulled={false}>
+          <planeGeometry args={[340, 340]} />
+          <meshBasicMaterial map={getPool()} opacity={L.pool} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+        </instancedMesh>
+        <instancedMesh ref={canRef} args={[undefined, undefined, rows]} frustumCulled={false}>
+          <cylinderGeometry args={[14, 14, 34, 20]} />
+          <meshBasicMaterial color={L.can} />
+        </instancedMesh>
+        <instancedMesh ref={lensRef} args={[undefined, undefined, rows]} frustumCulled={false}>
+          <circleGeometry args={[11, 20]} />
+          <meshBasicMaterial color={L.strip} side={THREE.DoubleSide} fog={false} />
+        </instancedMesh>
         <mesh geometry={geos.floor} rotation-x={-Math.PI / 2} position-y={-FLOOR * S}>
           <meshBasicMaterial map={floorMap} color={L.floor} side={THREE.DoubleSide} />
         </mesh>
@@ -911,10 +1034,10 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
   const onChangeRef = useRef(onChange);
   const onOpenRef = useRef(onOpen);
   const [focused, setFocused] = useState(false);
-  const light = 0;
+  const [light, setLight] = useState(0);
   const [gyro, setGyro] = useState(false);
   const [canGyro] = useState(
-    () => "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches
+    () => "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches && motionOn()
   );
 
   useLayoutEffect(() => {
@@ -1094,7 +1217,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
     };
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") {
+      if (e.pointerType === "mouse" && motionOn()) {
         aim.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
         aim.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
         render();
@@ -1150,6 +1273,8 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
 
     const onKey = (e: KeyboardEvent) => {
       if (!countRef.current || document.querySelector(".drawer.is-open")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as Element).closest?.("input, textarea, select")) return;
       if (e.key === "Escape") unfocus();
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
@@ -1186,6 +1311,15 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
       role="region"
       aria-label={`Gallery view, showing ${items[activeIndex]?.title ?? ""}. Use the left and right arrow keys to walk, Enter to look closer, Escape to step back.`}
     >
+      <p aria-live="polite" style={SR_ONLY}>
+        {[items[activeIndex]?.title, items[activeIndex]?.creator, items[activeIndex]?.year].filter(Boolean).join(", ")}
+      </p>
+      <ul aria-label="All music in this gallery" style={SR_ONLY}>
+        {items.map((item) => (
+          <li key={item.id}>{[item.title, item.creator, item.year].filter(Boolean).join(", ")}</li>
+        ))}
+      </ul>
+
       <Canvas
         frameloop="demand"
         flat
@@ -1211,27 +1345,22 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
         />
       </Canvas>
 
+      <button
+        type="button"
+        className="gallery__switch"
+        role="switch"
+        aria-checked={light === 1}
+        aria-label="Bright lighting"
+        onClick={() => setLight((l) => 1 - l)}
+      >
+        <span aria-hidden="true" />
+      </button>
+
       {canGyro && (
         <button type="button" className="gallery__look" aria-pressed={gyro} onClick={toggleGyro}>
           Look around
         </button>
       )}
-
-      <p className="gallery__hint" aria-hidden="true">
-        {focused ? (
-          <>
-            Click the cover to open it
-            <br />
-            Esc or click away to step back
-          </>
-        ) : (
-          <>
-            Scroll or drag to walk round
-            <br />
-            Click a cover to look closer
-          </>
-        )}
-      </p>
     </div>
   );
 }

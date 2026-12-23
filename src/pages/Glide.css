@@ -1,0 +1,72 @@
+.spin {
+  position: relative;
+  z-index: 0;
+  isolation: isolate; /* the cards' z-indexes stay inside this layer */
+  height: var(--ph);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background: #FCF8F5;
+}
+.spin:active, .spin:active .spin__card { cursor: grabbing; }
+
+.spin .spin__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--h, 400px) * 0.75);
+  height: var(--h, 400px);
+  overflow: hidden;
+  background: #D9D9D9;
+  cursor: pointer;
+  will-change: transform, opacity;
+}
+.spin .spin__card picture { display: contents; }
+.spin .spin__card img {
+  display: block;
+  width: 100% !important; /* something in the site's styles collapsed these images before */
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+}
+
+.spin__bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 3000;
+  display: flex;
+}
+.spin .spin__btn {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  background: #E6E2DF;
+  color: #1F1313;
+  cursor: pointer;
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
+  text-transform: none;
+}
+.spin .spin__btn,
+.spin .spin__btn:hover,
+.spin .spin__btn:focus { text-decoration: none !important; }
+.spin__btn:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
+
+.spin .spin__card.is-front {
+  width: calc(var(--f, 600px) * 0.75);
+  height: var(--f, 600px);
+}
+.spin__card .work__label {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s 0.25s;
+}
+.spin__card.is-focus .work__label {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}

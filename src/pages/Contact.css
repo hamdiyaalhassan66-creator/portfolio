@@ -1,7 +1,8 @@
 /* same page as Information (faces strip, intro, label/value blocks), without the scroll-split */
 .contact.information {
   min-height: 100vh;
-  min-height: max(100dvh, calc(var(--u) * 1000)); /* at least one screen; the blocks are positioned like Information, so this sets the page length */
+  min-height: 100dvh; /* one screen, grows only if the content needs it */
+  padding-bottom: 24px; /* replaces Information's full-screen padding for the lore image */
 }
 @media (prefers-reduced-motion: reduce) {
   .contact .information__track { animation: none; }

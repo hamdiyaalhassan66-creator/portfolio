@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { MutableRefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -7,27 +7,10 @@ import gsap from "gsap";
 import type { LoreItem } from "../data/lore";
 import { dominantColor } from "./sleeveBack";
 import "./DiscWheel.css";
+import { useCover } from "./useCover";
 
 const VINYL_MODEL = "/models/vinyl-web.glb";
 useGLTF.preload(VINYL_MODEL, false);
-
-// the smaller cover copy, or the original if there isn't one
-export function useCover(src: string) {
-  const [img, setImg] = useState<HTMLImageElement | null>(null);
-  useEffect(() => {
-    const el = new Image();
-    el.onload = () => setImg(el);
-    el.onerror = () => {
-      el.onerror = null;
-      el.src = src;
-    };
-    el.src = src.replace(/\.png$/, "-md.webp");
-    return () => {
-      el.onload = el.onerror = null;
-    };
-  }, [src]);
-  return img;
-}
 
 const VINYL_R = 0.15; // the record's outer radius in model units
 const HOLE_R = 0.125 * VINYL_R; // centre hole, same proportions as the CD
@@ -61,80 +44,13 @@ function solidTexture([r, g, b]: [number, number, number]) {
   return tex;
 }
 
-function labelTexture(src: HTMLImageElement, item?: LoreItem) {
+function labelTexture(src: HTMLImageElement) {
   const S = 1024;
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d")!;
   const side = Math.min(src.width, src.height);
   g.drawImage(src, (src.width - side) / 2, (src.height - side) / 2, side, side, 0, 0, S, S);
-
-  if (item) {
-    const mid = S / 2;
-    const FONT = "system-ui, Helvetica, Arial, sans-serif";
-
-    // even tint over the whole cover, clipped to the disc
-    g.save();
-    g.beginPath();
-    g.arc(mid, mid, mid, 0, TAU);
-    g.clip();
-    g.fillStyle = "rgba(10, 12, 18, 0.25)"; // raise the last number for a darker disc
-    g.fillRect(0, 0, S, S);
-    g.restore();
-
-    g.fillStyle = "#ffffff";
-    g.textBaseline = "alphabetic";
-
-    // thin printed ring just inside the border
-    g.strokeStyle = "rgba(255,255,255,0.25)";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(mid, mid, mid * 0.9, 0, TAU);
-    g.stroke();
-
-    // text that follows the disc's curve, shrinks until it fits maxDeg
-    const arcText = (text: string, r: number, bottom: boolean, px: number, weight: number, track: number, maxDeg: number) => {
-      const chars = [...text.toUpperCase()];
-      const measure = () => {
-        g.font = `${weight} ${px}px ${FONT}`;
-        const ws = chars.map((ch) => g.measureText(ch).width);
-        return { ws, total: ws.reduce((a, b) => a + b + track, 0) - track };
-      };
-      let m = measure();
-      while ((m.total / r) * (180 / Math.PI) > maxDeg && px > 12) {
-        px -= 2;
-        m = measure();
-      }
-      g.textAlign = "center";
-      const centre = bottom ? Math.PI / 2 : -Math.PI / 2;
-      let cum = 0;
-      chars.forEach((ch, i) => {
-        const w = m.ws[i];
-        const off = cum + w / 2 - m.total / 2;
-        cum += w + track;
-        const a = bottom ? centre - off / r : centre + off / r;
-        const x = mid + r * Math.cos(a);
-        const y = mid + r * Math.sin(a);
-        const rot = bottom ? a - Math.PI / 2 : a + Math.PI / 2;
-        // engraved: light catches the lower edge, shadow sits in the upper edge
-        const pass = (dx: number, dy: number, color: string) => {
-          g.save();
-          g.translate(x + dx, y + dy);
-          g.rotate(rot);
-          g.fillStyle = color;
-          g.fillText(ch, 0, 0);
-          g.restore();
-        };
-        pass(1.5, 1.5, "rgba(255,255,255,0.45)"); // highlight
-        pass(-1, -1, "rgba(0,0,0,0.55)"); // inner shadow
-        pass(0, 0, "rgba(0,0,0,0.28)"); // recessed fill
-      });
-    };
-
-    const ringR = mid * 0.8; // one shared radius, so the top and bottom text mirror each other
-    arcText(item.title, ringR, false, 30, 700, 5, 150); // top: title
-    arcText([item.creator, item.year].filter(Boolean).join("  ·  "), ringR, true, 28, 500, 5, 150); // bottom: artist · year
-  }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -198,7 +114,7 @@ function VinylRecord({ item }: { item: LoreItem }) {
     });
 
     // the cover goes over the black surface on both faces, reusing the record's own shine
-    const texFront = labelTexture(img, item); // front carries the text
+    const texFront = labelTexture(img);
     const texBack = solidTexture(dominantColor(img)); // back is the cover's dominant colour
     texFront.channel = 1; // the cover uses its own UV set, the record's textures keep theirs
     texBack.channel = 1;
@@ -828,6 +744,7 @@ export default function DiscWheel({ items, activeIndex, onChange }: DiscWheelPro
     const onKey = (e: KeyboardEvent) => {
       const n = countRef.current;
       if (!n || document.querySelector(".drawer.is-open")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowRight") goTo(mod(activeRef.current + 1, n));
       if (e.key === "ArrowLeft") goTo(mod(activeRef.current - 1, n));
       if (e.key === "Enter" && e.target === root) flipDisc(activeRef.current);

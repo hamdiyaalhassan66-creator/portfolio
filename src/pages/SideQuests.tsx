@@ -1,11 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, PointerEvent } from "react";
 import "./SideQuests.css";
-import InfoButton from "./InfoButton";
 import { useSpringIn } from "./useSpringIn";
 import { AltView, captureTiles, playFlip } from "./SideQuestsViews";
 import Lightbox from "./Lightbox";
-import InfoOverlay from "./InfoOverlay";
 import { useSeo } from "../components/useSeo";
 import { client } from "../lib/sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
@@ -41,10 +39,6 @@ const posterFor = (archive: boolean, pr: Project, k = 0) => {
   const n = pr.images.slice(0, k).filter((s) => pr.videos?.[s]).length + 1;
   return `/posters/${archive ? "archive" : "side-quests"}-${pr.id}-${n}.webp`;
 };
-
-// TODO: replace with your own copy
-const INTRO = "Side projects and experiments I make outside client work: small tools, apps, prints and games.";
-const ARCHIVE_INTRO = "A running archive of photos and visuals that didn't fit anywhere else.";
 
 // the image's own shape, as uploaded (no snapping)
 const snap = (w: number, h: number) => w / h;
@@ -128,6 +122,13 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
       };
     });
 
+const noop = () => {};
+const chevron = (
+  <svg width="11" height="16" viewBox="2.5 0 11 16" aria-hidden="true">
+    <path d="M3.5 6L8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
+
 export default function SideQuests({ archive = false }: { archive?: boolean }) {
   const TABS: readonly Tab[] = archive ? ARCHIVE_TABS : SQ_TABS; // each page shows its own categories
   useScrollWarp();
@@ -138,7 +139,6 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   );
   const projects = useMemo(() => toProjects((archive ? data.archive : data.sideQuests) as any[], archive), [archive]);
   const [tab, setTab] = useState<Tab>("All");
-  const [active, setActive] = useState(0); // the project whose name is shown
   const VIEW_KEY = "sq-view" + (archive ? "-archive" : ""); // each page remembers its own view
   const [view, setView] = useState<View>(() => {
     try {
@@ -150,7 +150,6 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   });
   const [zoom, setZoom] = useState(() => ZOOM_DEFAULT[getBp()]); // index into ZOOMS, higher = bigger tiles
   const [morph, setMorph] = useState(false); // true while the tiles glide to their new spots
-  const [info, setInfo] = useState(false);
   const [catOpen, setCatOpen] = useState(false); // category list, collapsed by default
   const [viewOpen, setViewOpen] = useState(false); // style list, collapsed by default
   const [lb, setLb] = useState<{ p: number; i: number; rect: DOMRect | null } | null>(null); // the open slideshow: project, image, where the thumbnail was
@@ -406,10 +405,9 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   // a new tab starts again from the top (before the first paint, so nothing jumps on screen)
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-    setActive(0);
   }, [tab]);
 
-  // the project name follows the block that has reached the middle of the screen. No per-frame work on the tiles
+  // restores the anchored image after a change, and keeps the exact cell width on resize
   useEffect(() => {
     const field = fieldRef.current;
     if (!field || layout.items.length === 0) return;
@@ -421,69 +419,11 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       anchor.current = null;
       window.scrollTo({ top: Math.max(0, y), behavior: "instant" as ScrollBehavior });
     }
-
-    const els = Array.from(field.querySelectorAll<HTMLElement>(".sq__tile"));
-    const grp = layout.items.map((it) => it.p);
-    const n = layout.count;
-    const gcy: number[] = new Array(n).fill(0); // each project's centre, in the field's space
-    let top = 0;
-    let H = 0;
-    let raf = 0;
-    let shown = 0;
-
-    // layout reads happen here (on resize), never while scrolling
-    const measure = () => {
-      field.style.setProperty("--cw", `${field.clientWidth / layout.cols}px`); // exact cell width, scrollbar included
-      H = window.innerHeight;
-      top = field.getBoundingClientRect().top + window.scrollY;
-      const sum = new Array(n).fill(0);
-      const cnt = new Array(n).fill(0);
-      els.forEach((el, i) => {
-        sum[grp[i]] += el.offsetTop;
-        cnt[grp[i]]++;
-      });
-      for (let p = 0; p < n; p++) gcy[p] = cnt[p] ? sum[p] / cnt[p] : 0;
-    };
-    const update = () => {
-      const mid = window.scrollY + H / 2;
-      let now = 0; // before any block has reached the middle, the first one is named
-      let bestY = -Infinity;
-      for (let p = 0; p < n; p++) {
-        const gy = top + gcy[p];
-        if (gy <= mid && gy > bestY) {
-          now = p;
-          bestY = gy;
-        }
-      }
-      if (now !== shown) {
-        shown = now;
-        setActive(now);
-      }
-    };
-    const onScroll = () => {
-      if (!raf)
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          update();
-        });
-    };
-    const onResize = () => {
-      measure();
-      update();
-    };
-
+    const measure = () => field.style.setProperty("--cw", `${field.clientWidth / layout.cols}px`);
     measure();
-    update();
-    const late = setTimeout(onResize, MORPH + 80); // positions are only final once the glide ends
-    const ro = new ResizeObserver(onResize);
+    const ro = new ResizeObserver(measure);
     ro.observe(field);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      clearTimeout(late);
-      ro.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
+    return () => ro.disconnect();
   }, [layout, view]);
 
     // hovering a tile lights up its whole project and dims the rest
@@ -576,20 +516,13 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     [layout, list, view, morph]
   );
 
-  const project = list[active] ?? list[0];
-
-  // Esc closes the Info overlay
-  useEffect(() => {
-    if (!info) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setInfo(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [info]);
-
   // each list has a header with a collapse button, the same chip as Info
   const tabsList = (
     <div className="sq__tabs">
-      <InfoButton className="sq__toggle" label="Category" open={catOpen} controls="sq-cat-list" onClick={() => setCatOpen((v) => !v)} />
+      <button type="button" className="sq__dd" aria-label={`Category: ${tab}`} aria-expanded={catOpen} aria-controls="sq-cat-list" onClick={() => setCatOpen((v) => !v)}>
+        {tab}
+        {chevron}
+      </button>
       {catOpen && (
         <ul className="sq__list" id="sq-cat-list" ref={catRef} aria-label="Filter projects">
           {TABS.map((t) => (
@@ -598,7 +531,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
                 type="button"
                 className={"sq__tab" + (t === tab ? " is-on" : "")}
                 aria-pressed={t === tab}
-                onClick={() => pickTab(t)}
+                onClick={() => { pickTab(t); setCatOpen(false); }}
               >
                 {t}
               </button>
@@ -610,7 +543,10 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
   );
   const viewsList = (
     <div className="sq__tags">
-      <InfoButton className="sq__toggle" label="View" open={viewOpen} controls="sq-view-list" onClick={() => setViewOpen((v) => !v)} />
+      <button type="button" className="sq__dd" aria-label={`View: ${view}`} aria-expanded={viewOpen} aria-controls="sq-view-list" onClick={() => setViewOpen((v) => !v)}>
+        {view}
+        {chevron}
+      </button>
       {viewOpen && (
         <ul className="sq__list" id="sq-view-list" ref={viewRef} aria-label="Showcase style">
           {VIEWS.map((v) => (
@@ -619,7 +555,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
                 type="button"
                 className={"sq__tab" + (v === view ? " is-on" : "")}
                 aria-pressed={v === view}
-                onClick={() => pick(v)}
+                onClick={() => { pick(v); setViewOpen(false); }}
               >
                 {v}
               </button>
@@ -639,12 +575,9 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     >
       <h1 className="sr-only">{archive ? "Archive" : "Side Quests"}</h1>
       {view === "Grid" ? (
-        <>
-          <p className="sq__intro">{archive ? ARCHIVE_INTRO : INTRO}</p>
-          {field}
-        </>
+        field
       ) : (
-        <AltView key={tab} view={view} list={list} ratios={ratios.current} onActive={setActive} />
+        <AltView key={tab} view={view} list={list} ratios={ratios.current} onActive={noop} />
       )}
 
       <div className="sq__ui">
@@ -663,19 +596,6 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       </div>
 
       {lb && list[lb.p] && <Lightbox list={list} start={{ p: lb.p, i: lb.i }} origin={lb.rect} onClose={() => setLb(null)} />}
-
-      {project && (
-        <div className="sq__id">
-          <div className="sq__line">
-            <p className="sq__name" key={project.id}>
-              <span className="sq__title">{project.name}</span>
-              <span className="sq__muted">{project.category}</span>
-            </p>
-            <InfoButton open={info} controls="sq-info-panel" onClick={() => setInfo((v) => !v)} />
-          </div>
-        </div>
-      )}
-      {info && project && <InfoOverlay project={project} onClose={() => setInfo(false)} />}
     </main>
   );
 }

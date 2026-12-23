@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
+import PlayerPower from "./PlayerPower";
 import * as THREE from "three";
 import type { LoreItem } from "../data/lore";
 import { VinylDisc } from "./DiscWheel";
 import "./DiscWheel.css";
 import "./VhsCarousel.css"; // same view buttons as Films
+import { readParam, writeParam } from "./urlState";
 
 const GalleryView = lazy(() => import("./GalleryView"));
 
@@ -14,26 +16,21 @@ type Props = { items: LoreItem[]; activeIndex: number; onChange: (i: number) => 
 const DECK_W = 800;
 const DECK_H = 800;
 const PLATTER_Y = 400; // centre of the disc on the player
+const KNOB = 690; // knob centre on the player, both across and down
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type View = "player" | "path" | "gallery";
 
-// the line the discs follow: x and y as fractions of the screen
-const PATH_X = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
-const PATH_Y = [0.88, 0.74, 0.56, 0.4, 0.3, 0.25, 0.26, 0.25, 0.21, 0.16, 0.05];
-const PATH_DROP = 0.14; // moves the whole line down
+// ---- wheel view ----
+const WHEEL_STEP = 0.245; // angle between discs, in radians (about 14°)
+const WHEEL_LIFT = 0.04; // height of the top disc above the middle, as a fraction of the screen
 
-// for each step from the centre disc: where it sits across the screen, and how big it is
-const OFFSETS = [-3, -2, -1, 0, 1, 2, 3];
-const U = [-0.14, 0.06, 0.25, 0.5, 0.82, 1.16, 1.5];
-const SIZES = [0.12, 0.17, 0.22, 0.29, 0.34, 0.38, 0.4];
-
-function curve(x: number, xs: number[], ys: number[]) {
-  let i = 1;
-  while (i < xs.length - 1 && x > xs[i]) i++;
-  return ys[i - 1] + ((x - xs[i - 1]) / (xs[i] - xs[i - 1])) * (ys[i] - ys[i - 1]);
+function wheel(w: number, h: number) {
+  const size = w < 768 ? w * 0.7 : Math.min(w * 0.27, h * 0.52); // disc size
+  const gap = size * 1.2; // centre-to-centre spacing
+  return { size, gap, radius: gap / Math.sin(WHEEL_STEP) };
 }
 
 // all sizes in px for a given stage
@@ -86,7 +83,7 @@ function paintDeck(g: CanvasRenderingContext2D) {
       const fromCentre = Math.hypot(x - 400, y - PLATTER_Y);
       const cornerX = Math.max(Math.abs(x - 400) - 270, 0);
       const cornerY = Math.max(Math.abs(y - PLATTER_Y) - 270, 0);
-      if (fromCentre > 322 && Math.hypot(cornerX, cornerY) < 80) circle(x, y, 3.4, "#101112");
+      if (fromCentre > 322 && Math.hypot(cornerX, cornerY) < 80 && Math.hypot(x - KNOB, y - KNOB) > 56) circle(x, y, 3.4, "#101112");
     }
   }
 
@@ -97,6 +94,8 @@ function paintDeck(g: CanvasRenderingContext2D) {
   circle(400, PLATTER_Y, 308, rim);
   circle(400, PLATTER_Y, 296, "#1c1d1f");
   circle(400, PLATTER_Y, 268, "#2a2b2d");
+
+  circle(KNOB, KNOB, 42, "#161718");
 
   // lid catch on the left
   box(108, PLATTER_Y - 70, 44, 140, 12, "#0e0f10");
@@ -110,16 +109,25 @@ function paintDeck(g: CanvasRenderingContext2D) {
   }
 }
 
-type SceneProps = Props & { view: View; pos: MutableRefObject<number>; target: MutableRefObject<number> };
+type SceneProps = Props & {
+  view: View;
+  pos: MutableRefObject<number>;
+  target: MutableRefObject<number>;
+  playing: boolean;
+  onDrawn: () => void;
+};
 
-function Scene({ items, activeIndex, view, pos, target }: SceneProps) {
+function Scene({ items, activeIndex, view, pos, target, playing, onDrawn }: SceneProps) {
+  const told = useRef(false);
   const { size, camera, invalidate } = useThree();
   const deck = useRef<THREE.Mesh>(null);
   const cord = useRef<THREE.Mesh>(null);
   const mix = useRef(0); // 0 = player, 1 = path
   const shown = useRef(activeIndex); // frozen while the gallery is open
   if (view !== "gallery") shown.current = activeIndex;
-  useEffect(() => invalidate(), [view, invalidate]);
+  useEffect(() => invalidate(), [view, playing, activeIndex, invalidate]);
+  const spin = useRef(0);
+  const spinIdx = useRef(activeIndex);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const deckMap = useMemo(() => canvasTexture(DECK_W, DECK_H, paintDeck), []);
   useEffect(() => () => deckMap.dispose(), [deckMap]);
@@ -129,6 +137,7 @@ function Scene({ items, activeIndex, view, pos, target }: SceneProps) {
     const cam = camera as THREE.PerspectiveCamera;
     cam.position.set(0, 0, size.height / 2 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
     cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
     invalidate();
   }, [camera, size.width, size.height, invalidate]);
 
@@ -162,24 +171,38 @@ function Scene({ items, activeIndex, view, pos, target }: SceneProps) {
     cord.current?.position.set(0, -300 * s - H / 2, -31);
     cord.current?.scale.set(16 * s, H, 1);
 
-    const phone = W < 768;
-    const unit = phone ? W * 2 : Math.min(W, H * 1.9);
+    const ring = wheel(W, H);
+
+    const camReady = Math.abs(state.camera.position.z - H / 2 / Math.tan(THREE.MathUtils.degToRad(15))) < 1;
+    if (!told.current) {
+      if (camReady) {
+        told.current = true;
+        requestAnimationFrame(onDrawn); // runs after this frame has been drawn
+      } else state.invalidate();
+    }
+
+    if (spinIdx.current !== activeIndex) {
+      spinIdx.current = activeIndex;
+      spin.current = 0;
+    }
+    if (playing && view === "player" && !reduced()) {
+      spin.current += Math.min(dt, 0.05) * 2.2;
+      state.invalidate();
+    }
 
     groups.current.forEach((g, i) => {
       if (!g) return;
       const o = i - pos.current;
+      const angle = o * WHEEL_STEP;
 
-      // point on the path
-      const u = 0.5 + (curve(o, OFFSETS, U) - 0.5) * (phone ? 1.6 : 1);
-      const z = clamp(o, -3, 3) * 300;
-      const k = (state.camera.position.z - z) / state.camera.position.z; // keeps size steady at any depth
-      const px = (u - 0.5) * W * k;
-      const py = (0.5 - curve(u, PATH_X, PATH_Y) - PATH_DROP) * H * k;
-      const size = curve(o, OFFSETS, SIZES) * unit * k;
+      const z = -Math.abs(o) * 10;
+      const k = (state.camera.position.z - z) / state.camera.position.z;
+      const x = ring.radius * Math.sin(angle) * k;
+      const y = (H * WHEEL_LIFT - ring.radius * (1 - Math.cos(angle))) * k;
 
-      g.position.set(lerp(o * step, px, m), lerp(0, py, m), lerp(0, z, m));
-      g.scale.setScalar(lerp(disc, size, m) / 2);
-      g.rotation.set(0.3 * m, (-0.45 - 0.08 * o) * m, 0.25 * m);
+      g.position.set(lerp(o * step, x, m), lerp(0, y, m), lerp(0, z, m));
+      g.scale.setScalar(lerp(disc, ring.size * k, m) / 2);
+      g.rotation.set(0, 0, -angle * m - (i === activeIndex ? spin.current * (1 - m) : 0));
     });
   });
 
@@ -223,7 +246,28 @@ export default function MusicDeck(props: Props) {
   const pos = useRef(activeIndex);
   const target = useRef(activeIndex);
   const invalidate = useRef<() => void>(() => {});
-  const [view, setView] = useState<View>("player");
+  const [view, setView] = useState<View>(() => {
+    const v = readParam("deck");
+    return v === "path" || v === "gallery" ? v : "player";
+  });
+  useEffect(() => writeParam("deck", view === "player" ? null : view), [view]);
+  const [playing, setPlaying] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const [stage, setStage] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStage({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const { s } = measure(stage.w, stage.h);
+  const camZ = stage.h / 2 / Math.tan(THREE.MathUtils.degToRad(15));
+  const knobAt = (KNOB - 400) * s * (camZ / (camZ + 30)); // the player sits slightly behind the screen plane
+  const knobSize = Math.max(44, 68 * s);
+  useEffect(() => {
+    if (view !== "player") setPlaying(false); // leaving the player also stops the audio
+  }, [view]);
   const latest = useRef({ n: items.length, onChange, view });
   latest.current = { n: items.length, onChange, view };
 
@@ -252,7 +296,7 @@ export default function MusicDeck(props: Props) {
     };
     const step = () =>
       latest.current.view === "path"
-        ? el.clientWidth * (el.clientWidth < 768 ? 0.4 : 0.28)
+        ? wheel(el.clientWidth, el.clientHeight).gap
         : measure(el.clientWidth, el.clientHeight).step;
     const blocked = () => !!document.querySelector(".drawer.is-open");
 
@@ -281,10 +325,10 @@ export default function MusicDeck(props: Props) {
       // a click on a neighbour brings it to the deck
       if (!drag.moved && e.type === "pointerup") {
         const x = (e.clientX - rect.left) / rect.width;
-        const spread = rect.width < 768 ? 1.6 : 1;
+        const { radius } = wheel(rect.width, rect.height);
         const o =
           latest.current.view === "path"
-            ? curve(0.5 + (x - 0.5) / spread, U, OFFSETS)
+            ? Math.asin(clamp(((x - 0.5) * rect.width) / radius, -1, 1)) / WHEEL_STEP
             : ((x - 0.5) * rect.width) / step();
         move(Math.round(target.current + o));
       } else move(Math.round(target.current));
@@ -292,6 +336,7 @@ export default function MusicDeck(props: Props) {
     };
     const onKey = (e: KeyboardEvent) => {
       if (blocked() || latest.current.view === "gallery") return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowRight") move(Math.round(target.current) + 1);
       if (e.key === "ArrowLeft") move(Math.round(target.current) - 1);
     };
@@ -331,8 +376,23 @@ export default function MusicDeck(props: Props) {
           camera={{ fov: 30, near: 10, far: 20000 }}
           onCreated={(s) => { invalidate.current = s.invalidate; }}
         >
-          <Scene {...props} view={view} pos={pos} target={target} />
+          <Scene {...props} view={view} pos={pos} target={target} playing={playing} onDrawn={() => setDrawn(true)} />
         </Canvas>
+        {drawn && view === "player" && stage.h > 0 && (
+          <div
+            style={{
+              position: "absolute",
+              zIndex: 5,
+              left: `calc(50% + ${knobAt - knobSize / 2}px)`,
+              top: `calc(50% + ${knobAt - knobSize / 2}px)`,
+              width: knobSize,
+              height: knobSize,
+              ["--s" as string]: s,
+            }}
+          >
+            <PlayerPower item={items[activeIndex]} onPowerChange={setPlaying} />
+          </div>
+        )}
       </div>
 
       {view === "gallery" && (
@@ -341,10 +401,10 @@ export default function MusicDeck(props: Props) {
         </Suspense>
       )}
 
-      <div className="vhs__modes">
-        {(["player", "path", "gallery"] as View[]).map((v) => (
-          <button key={v} type="button" className="vhs__mode" aria-pressed={view === v} onClick={() => setView(v)}>
-            {v[0].toUpperCase() + v.slice(1)}
+      <div className="vhs__modes" role="group" aria-label="View">
+        {(["player", "path", "gallery"] as View[]).map((v, i) => (
+          <button key={v} type="button" className="vhs__mode" title={`Shortcut: ${"QWE"[i]}`} aria-keyshortcuts={"qwe"[i]} aria-pressed={view === v} onClick={() => setView(v)}>
+            {v === "path" ? "Wheel" : v[0].toUpperCase() + v.slice(1)}
           </button>
         ))}
       </div>

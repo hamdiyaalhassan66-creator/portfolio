@@ -105,6 +105,15 @@ export default function Contact() {
             </a>
           ))}
         </Row>
+
+        <section className="information__block">
+          <h2 className="information__label">CV</h2>
+          <div className="information__copy information__cv">
+            <a className="ibtn" href="/Hamdiya-Alhassan-CV.pdf" download="Hamdiya-Alhassan-CV.pdf" onClick={() => track("cv_download")}>
+              <span>Download my CV</span>
+            </a>
+          </div>
+        </section>
       </div>
     </main>
   );

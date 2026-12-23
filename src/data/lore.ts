@@ -1,12 +1,4 @@
-import { TRACKS } from "./tracks";
-
 export type LoreCategory = "music" | "films" | "books" | "photos";
-
-export type Track = {
-  title: string;
-  side?: string; // "A", "B"... or "1", "2" for multi-disc releases
-  duration?: string; // "3:09"
-};
 
 export type LoreItem = {
   id: string;
@@ -18,7 +10,7 @@ export type LoreItem = {
   songs?: number;
   creatorUrl?: string; // makes the artist name a link
   image: string;
-  tracks?: Track[];
+  tracks?: { side?: string; title: string; duration?: string }[];
 };
 
 const lore: Record<LoreCategory, LoreItem[]> = {
@@ -64,16 +56,12 @@ const lore: Record<LoreCategory, LoreItem[]> = {
     { id: "jack-in-the-box", title: "Jack In The Box", creator: "j-hope", kind: "Album", genre: "Hip-hop", year: 2022, songs: 10, image: "/lore/music/jack-in-the-box.png" },
     { id: "lemonade", title: "Lemonade", creator: "Beyoncé", kind: "Album", genre: "R&B", year: 2016, songs: 12, image: "/lore/music/lemonade.png" },
     { id: "shot-callers", title: "Shot Callers", creator: "LNGSHOT", kind: "Album", genre: "Hip-hop", image: "/lore/music/shot-callers.png" },
+    { id: "flightmode-vol-4", title: "Flightmode, Vol. 4", creator: "IAMDDB", kind: "Mixtape", genre: "Hip-hop", year: 2018, songs: 8, image: "/lore/music/flightmode-vol-4.png" },
   ],
   films: [],
   books: [],
   photos: [],
 };
-
-// attach tracklists once, so the item objects keep the same identity between renders
-for (const list of Object.values(lore)) {
-  for (const item of list) item.tracks ??= TRACKS[item.id];
-}
 
 // spreads the singles evenly between the other items instead of leaving them in one block
 function mix(list: LoreItem[]): LoreItem[] {

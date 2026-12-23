@@ -16,10 +16,8 @@
 @supports (height: 100svh) {
   .works { --ph: calc(100svh - var(--bar-h)); }
 }
-/* Drift fills the screen and has its own motion, so the page itself never scrolls */
-.works[data-view="Drift"] { height: var(--ph); }
-
-.works[data-view="Cascade"] { height: var(--ph); }
+/* Glide fills the screen and has its own motion, so the page itself never scrolls */
+.works[data-view="Glide"] { height: var(--ph); }
 
 /* the panels sit in a stage that stays pinned under the nav while the strip slides */
 .works__stage {
@@ -217,13 +215,11 @@ body:has(.works) .header {
 .work__arrow { width: 18px; height: 18px; flex: none; }
 @media (pointer: coarse) {
   .work__chip::after,
-  .work__links .ibtn::after,
-  .works__views .works__toggle::after { content: ""; position: absolute; inset: -4px -6px; }
-  .work__links .ibtn,
-  .works__views .works__toggle { position: relative; }
+  .work__links .ibtn::after { content: ""; position: absolute; inset: -4px -6px; }
+  .work__links .ibtn { position: relative; }
   .work__chip,
   .work__links .ibtn,
-  .works__views .works__toggle,
+  .works__dd,
   .works__view { touch-action: manipulation; } /* no double-tap-zoom delay */
 }
 
@@ -269,72 +265,40 @@ body:has(.works) .header {
   list-style: none;
 }
 .works__views li { display: flex; }
+.works__dd,
 .works__view {
   display: flex;
-  align-items: flex-end;
-  height: var(--body-lh);
-  padding: 0; /* each item's box fits the text exactly */
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px;
   border: 0;
-  background: #FFFFFF;
-  color: rgba(31, 19, 19, 0.3);
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
+  background: #E6E2DF;
+  color: #1F1313;
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
   text-transform: none;
   white-space: nowrap;
   cursor: pointer;
-  pointer-events: auto;
+  pointer-events: auto; /* .works__ui itself ignores clicks */
 }
 .works__list {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  margin: 0;
+  gap: 2px;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
 .works__list li { transform-origin: right center; }
-.works__views .works__toggle {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: #E6E2DF;
-  color: #1F1313;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-  text-transform: none;
-  pointer-events: auto; /* .works__ui itself ignores clicks */
-}
-.works__views .works__toggle svg {
-  width: 16px;
-  height: 16px;
-  margin-bottom: 1px;
-}
-@media (hover: hover) {
-  .works__views .works__toggle:hover { background: #fff; }
-}
-.works__views .works__toggle:focus-visible { outline-offset: -2px; }
-.works__view.is-on {
-  background: #DDD8D4;
-  color: #1F1313;
-}
-@media (hover: hover) {
-  .works__view:hover { color: #1F1313; }
-}
-.works__view:focus-visible {
-  outline: 2px solid var(--blue, #BEFF00);
-  outline-offset: -2px;
-}
-@media (pointer: coarse) {
-  .works__view { position: relative; }
-  .works__view::after {
-    content: "";
-    position: absolute;
-    inset: -4px 0; /* 18px rows + 4px each side = 26px tap height */
-  }
+.works__dd svg { transition: rotate 0.4s ease; }
+.works__dd[aria-expanded="true"] svg { rotate: 180deg; }
+.works__view.is-on { background: #BEFF00; }
+.works__dd:focus-visible,
+.works__view:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .works__dd svg { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -350,8 +314,7 @@ body:has(.works) .header {
 /* phones: panels stack. Keep 700px in sync with the check in Home.tsx */
 @media (max-width: 700px) {
   .works { height: auto; }
-  .works[data-view="Drift"],
-  .works[data-view="Cascade"] { height: var(--ph); }
+  .works[data-view="Glide"] { height: var(--ph); }
   .works__stage {
     position: static;
     height: auto;

@@ -545,6 +545,15 @@ export default function Information() {
         </section>
 
         <section className="information__block">
+          <h2 className="information__label">CV</h2>
+          <div className="information__copy information__cv">
+            <a className="ibtn" href="/Hamdiya-Alhassan-CV.pdf" download="Hamdiya-Alhassan-CV.pdf">
+              <span>Download my CV</span>
+            </a>
+          </div>
+        </section>
+
+        <section className="information__block">
           <h2 className="information__label information__label--avail">
             <span className="information__dot" aria-hidden="true" />
             Available for

@@ -184,7 +184,7 @@ export default function RecsDrawer({ onClose }: { onClose: () => void }) {
       <div ref={overlayRef} className="drawer-overlay" onClick={requestClose} aria-hidden="true" />
       <aside ref={drawerRef} className="drawer is-open" aria-label="Leave a recommendation">
         <div ref={barRef} className="drawer__bar">
-          <span className="drawer__bar-title">Leave me your recommendations</span>
+          <span className="drawer__bar-title">Leave your recommendations</span>
           <button ref={closeRef} className="drawer__close" onClick={requestClose} aria-label="Close">
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 12h12" stroke="currentColor" strokeWidth="2" fill="none" />

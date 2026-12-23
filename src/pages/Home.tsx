@@ -1,16 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PROJECTS, srcSet } from "./projects";
-import InfoButton from "./InfoButton";
+import "./InfoButton.css"; // still needed for the .ibtn "View Project" buttons
 import { useSpringIn } from "./useSpringIn";
 import PixelCover from "./PixelCover";
 import "./Home.css";
 import { useSeo } from "../components/useSeo";
 
-const Drift = lazy(() => import("./Drift"));
-const Cascade = lazy(() => import("./Cascade"));
+const Glide = lazy(() => import("./Glide"));
 
-const VIEWS = ["Strip", "Cascade", "Drift"] as const; // add new showcase styles here
+const VIEWS = ["Strip", "Glide"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
 
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
@@ -25,7 +24,19 @@ const Arrow = () => (
 
 export default function Home() {
   useSeo("Hamdiya Alhassan | Web & Product Designer, Framer Developer", "Hamdiya Alhassan is a UI/UX, web and product designer and Framer developer based in Accra, Ghana. Available for freelance, remote and full-time opportunities across Africa and internationally.", "/");
-  const [view, setView] = useState<View>("Strip");
+  const [view, setView] = useState<View>(() => {
+    try {
+      const saved = sessionStorage.getItem("home-view") as View;
+      return VIEWS.includes(saved) ? saved : "Strip";
+    } catch {
+      return "Strip";
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("home-view", view);
+    } catch {}
+  }, [view]);
   const [viewsOpen, setViewsOpen] = useState(false); // style list, collapsed by default
   const viewsRef = useRef<HTMLUListElement>(null);
   useSpringIn(viewsOpen, viewsRef);
@@ -44,7 +55,7 @@ export default function Home() {
 
   // the page scrolls down as usual and the strip slides sideways with it (the page is as tall as the strip is long)
   useEffect(() => {
-    if (view !== "Strip") return; // Drift has its own motion
+    if (view !== "Strip") return; // Glide has its own motion
     const main = track.current;
     const box = stage.current;
     const el = strip.current;
@@ -186,7 +197,12 @@ export default function Home() {
   // header with a collapse button, the same chip as Info
   const viewsList = (
     <div className="works__views">
-      <InfoButton className="works__toggle" label="View" open={viewsOpen} controls="works-views-list" onClick={() => setViewsOpen((v) => !v)} />
+      <button type="button" className="works__dd" aria-label={`View: ${view}`} aria-expanded={viewsOpen} aria-controls="works-views-list" onClick={() => setViewsOpen((v) => !v)}>
+        {view}
+        <svg width="11" height="16" viewBox="2.5 0 11 16" aria-hidden="true">
+          <path d="M3.5 6L8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
       {viewsOpen && (
         <ul className="works__list" id="works-views-list" ref={viewsRef} aria-label="Showcase style">
           {VIEWS.map((v) => (
@@ -195,7 +211,7 @@ export default function Home() {
                 type="button"
                 className={"works__view" + (v === view ? " is-on" : "")}
                 aria-pressed={v === view}
-                onClick={() => pick(v)}
+                onClick={() => { pick(v); setViewsOpen(false); }}
               >
                 {v}
               </button>
@@ -225,14 +241,14 @@ export default function Home() {
                   onPointerEnter={(e) => e.pointerType === "mouse" && setActive(p.id)}
                   onPointerLeave={() => setActive(null)}
                 >
-                  <div className="work__media" aria-hidden="true">
+                  <div className="work__media">
                     {imgs.map((src) => (
                       <picture key={src}>
                         <source type="image/avif" srcSet={srcSet(src, "avif")} sizes={SIZES_P} />
                         <source type="image/webp" srcSet={srcSet(src, "webp")} sizes={SIZES_P} />
                         <img
                           src={src}
-                          alt=""
+                          alt={`${p.name} project preview`}
                           crossOrigin="anonymous"
                           className="work__shot is-on"
                           onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
@@ -244,7 +260,7 @@ export default function Home() {
                       </picture>
                     ))}
                     {hovered && p.video && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && (
-                      <video className="work__video" src={p.video} autoPlay muted loop playsInline preload="auto" />
+                      <video className="work__video" src={p.video} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
                     )}
                     </div>
 
@@ -276,13 +292,9 @@ export default function Home() {
             })}
           </div>
         </div>
-      ) : view === "Cascade" ? (
-        <Suspense fallback={null}>
-          <Cascade />
-        </Suspense>
       ) : (
         <Suspense fallback={null}>
-          <Drift />
+          <Glide />
         </Suspense>
       )}
       <div className="works__ui" ref={ui}>{viewsList}</div>

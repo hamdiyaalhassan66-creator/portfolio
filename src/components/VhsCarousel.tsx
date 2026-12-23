@@ -40,7 +40,8 @@ type Drag = { x: number; y: number; total: number; active: boolean; moved: boole
 const noop = () => {};
 const NOOP_API: Api = { toggleCentre: noop, open: noop, close: noop, setView: noop, hover: noop, relayout: noop, scrollBy: noop, snap: noop, pitchPx: () => 100, isOpen: () => false, rotateBy: noop };
 
-const STACK_ANGLE = 72; // how far each tape turns its spine toward you
+const WHEEL_STEP = 0.245; // same curve as the music wheel
+const WHEEL_LIFT = 0.04;
 const TAPE_SIZE = 0.78; // overall size: 1 = full, lower = smaller
 const OFFSET: [number, number] = [0, 0.07]; // move the tapes: [x, y] in tape heights (+x right, +y up)
 const TAU = Math.PI * 2;
@@ -52,6 +53,15 @@ const BLEED = 100; // px the canvas extends above and below the container
 // tape height in px for a given canvas size
 const tapeHeight = (s: { width: number; height: number }) =>
   clamp(Math.min(s.height - 170 - 2 * BLEED, s.width * 1.2), 200, 820) * TAPE_SIZE;
+
+// wheel sizes in px (the canvas is taller than the stage by the bleed)
+function wheelOf(s: { width: number; height: number }) {
+  const h = s.height - 2 * BLEED;
+  const phone = s.width < 768;
+  const size = phone ? s.width * 0.7 : Math.min(s.width * 0.27, h * 0.52);
+  const gap = size * (phone ? 1.05 : 1.2);
+  return { tape: size * 1.25, gap, radius: gap / Math.sin(WHEEL_STEP), lift: h * WHEEL_LIFT };
+}
 
 const MODEL = "/models/vhs-box.glb";
 const WEAR = "/models/vhs-wear.webp";
@@ -138,6 +148,7 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   }, []);
+  useEffect(() => () => postMap.dispose(), [postMap]);
   const shelfColor = useMemo(
     () => new THREE.Color("#c4c9cf").lerp(new THREE.Color("#DFFF00"), 0.22),
     []
@@ -190,14 +201,17 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
       })
       .pause();
     let busy = false;
+    let side = 0; // 1 = make room for the info panel
     let last = activeIndex;
     let tl: gsap.core.Timeline | null = null;
     let ticking = false;
 
     const layout = () => {
-      const pitch = 0.2 + 0.5 * s.spread;
-      const baseScale = 1 - 0.04 * s.spread;
+      const pitch = 0.7;
+      const baseScale = 0.96;
       const fadeStart = sizeRef.current.width / 2 / hpx.current / pitch + 0.5;
+      const wheel = wheelOf(sizeRef.current);
+      const R = wheel.radius / hpx.current;
       const eo = smooth(s.open);
       const e = smooth(s.shelf);
       const { per, rows, k } = shelfGrid();
@@ -254,16 +268,21 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
         const a = Math.abs(o);
         const isSel = i === s.sel;
 
-        let x = o * pitch;
+        const w = 1 - s.spread; // 1 = wheel, 0 = cover
+        const angle = o * WHEEL_STEP;
+        const depth = -a * 0.02;
+        const persp = (camera.position.z - depth) / camera.position.z;
         const focus = smooth(1 - Math.min(a, 1)); // 1 at centre, 0 one tape away
-        const pop = focus * s.pop;
-        x += clamp(o, -1, 1) * 0.15 * s.pop; // neighbours make room
-        let y = 0.1 * pop;
-        let rot = THREE.MathUtils.degToRad(STACK_ANGLE * (1 - s.spread)) * (1 - 0.65 * pop);
-        let sc = baseScale * (1 + 0.14 * pop);
-        let z = 0.12 * (1 - Math.min(a, 1)) * (1 - s.spread) + 0.45 * pop;
-        let vis = clamp(1 - (a - fadeStart) / 1.8, 0, 1);
-        let shade = (1 - 0.14 * (1 - s.spread)) * (1 - 0.3 * clamp((a - 1) / 3, 0, 1));
+        const pop = focus * s.pop * s.spread; // only the cover view pops while scrolling
+        const coverX = o * pitch + clamp(o, -1, 1) * 0.15 * s.pop * s.spread;
+        let x = lerp(coverX, R * Math.sin(angle) * persp, w);
+        let y = lerp(0.1 * pop, (wheel.lift / hpx.current - R * (1 - Math.cos(angle))) * persp - OFFSET[1], w);
+        let rot = 0;
+        let tilt = -angle * w;
+        let sc = lerp(baseScale * (1 + 0.14 * pop), (wheel.tape / hpx.current) * persp, w);
+        let z = lerp(0.45 * pop, depth, w);
+        let vis = lerp(clamp(1 - (a - fadeStart) / 1.8, 0, 1), clamp(4 - a, 0, 1), w);
+        let shade = lerp(1 - 0.3 * clamp((a - 1) / 3, 0, 1), 1, w);
 
         const row = Math.floor(i / per);
         const pull = Math.max(focus, lifts[i].v);
@@ -277,10 +296,12 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
 
         if (s.sel >= 0) {
           if (isSel) {
-            x *= 1 - eo;
-            y = y * (1 - eo) - s.drop * 1.1 + 0.08 * eo;
+            const phone = sizeRef.current.width < 768;
+            x = x * (1 - eo) - (phone ? 0 : (sizeRef.current.width * 0.18) / hpx.current) * side * eo;
+            y = y * (1 - eo) - s.drop * 1.1 + (phone ? 0.08 + 0.25 * side : 0) * eo;
             rot *= 1 - eo;
-            sc = sc + (1.25 - sc) * eo;
+            tilt *= 1 - eo;
+            sc = sc + ((phone && side ? 0.85 : 1.1) - sc) * eo;
             z = z * (1 - eo) + 0.6 * s.lift * (1 - s.open);
             vis = vis + (1 - vis) * eo;
             shade = shade + (1 - shade) * eo;
@@ -292,7 +313,7 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
         }
 
         m.position.set(x, y, z);
-        m.rotation.set(isSel ? s.rx : 0, rot + (isSel ? s.ry : 0), 0);
+        m.rotation.set(isSel ? s.rx : 0, rot + (isSel ? s.ry : 0), tilt);
         m.scale.setScalar(sc);
         m.renderOrder = isSel ? 10 : 0;
         m.visible = vis > 0.002;
@@ -340,7 +361,8 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
         if (s.sel >= 0) api.current.close();
         else api.current.open(Math.round(s.pos));
       },
-      pitchPx: () => (s.shelf > 0.5 ? GAP * shelfGrid().k : 0.2 + 0.5 * s.spread) * hpx.current,
+      pitchPx: () =>
+        s.shelf > 0.5 ? GAP * shelfGrid().k * hpx.current : THREE.MathUtils.lerp(wheelOf(sizeRef.current).gap, 0.7 * hpx.current, s.spread),
       relayout: () => layout(),
       hover: (slot) => {
         lifts.forEach((l, j) => {
@@ -381,6 +403,7 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
       open: (slot) => {
         if (busy || s.sel >= 0) return;
         busy = true;
+        side = 1;
         s.sel = slot;
         last = slot;
         changeRef.current(last);
@@ -433,8 +456,8 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
           layout();
         },
       });
-      tl.to(s, { drop: 0, duration: 0.9, ease: "power3.out", onUpdate: layout }, 0.1)
-        .to(s, { open: 0, duration: 1.1, ease: "power3.inOut", onUpdate: layout }, ">0.25")
+      tl.to(s, { drop: 0, duration: 0.5, ease: "power3.out", onUpdate: layout })
+        .to(s, { open: 0, duration: 0.7, ease: "power3.inOut", onUpdate: layout }, ">0.05")
         .call(() => { introDone.current = true; });
     }
 
@@ -514,6 +537,7 @@ export default function VhsCarousel(props: Props) {
     let snapTimer = 0;
     let pinchLock = 0;
     const onWheel = (e: WheelEvent) => {
+      if ((e.target as Element).closest(".vhs__info")) return;
       e.preventDefault();
       if (e.ctrlKey) {
         // trackpad pinch: in = cover view, out = stack
@@ -536,6 +560,8 @@ export default function VhsCarousel(props: Props) {
     };
   }, []);
 
+  const film = props.items[props.activeIndex];
+
   const endDrag = () => {
     const d = drag.current;
     d.active = false;
@@ -551,6 +577,7 @@ export default function VhsCarousel(props: Props) {
       aria-roledescription="carousel"
       aria-label="VHS tapes. Scroll or drag to browse, select a tape or press Enter to open it, Escape to go back."
       onKeyDown={(e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         const a = api.current;
         if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) {
           e.preventDefault();
@@ -606,6 +633,16 @@ export default function VhsCarousel(props: Props) {
         <Scene {...props} api={api} drag={drag} setView={setView} setOpened={setOpened} />
       </Canvas>
 
+      {opened && film && (
+        <aside className="vhs__info" aria-label={`About ${film.title}`} onPointerDown={(e) => e.stopPropagation()}>
+          <h2>{film.title}</h2>
+          <div>{[film.creator, film.released, film.genre, film.runtime, film.rating].filter(Boolean).join(" · ")}</div>
+          {film.tagline && <p><em>{film.tagline}</em></p>}
+          {film.synopsis && <p>{film.synopsis}</p>}
+          {!!film.cast?.length && <p>Starring {film.cast.join(", ")}</p>}
+        </aside>
+      )}
+
       <ul className="vhs__sr">
         {props.items.map((i) => (
           <li key={i.id}>
@@ -614,7 +651,7 @@ export default function VhsCarousel(props: Props) {
         ))}
       </ul>
 
-      <div className="vhs__modes" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="vhs__modes" role="group" aria-label="View" onPointerDown={(e) => e.stopPropagation()}>
         {VIEWS.map((v) => (
           <button
             key={v}
@@ -626,7 +663,7 @@ export default function VhsCarousel(props: Props) {
               api.current.setView(v);
             }}
           >
-            {v[0].toUpperCase() + v.slice(1)}
+            {v === "stack" ? "Wheel" : v[0].toUpperCase() + v.slice(1)}
           </button>
         ))}
         <button

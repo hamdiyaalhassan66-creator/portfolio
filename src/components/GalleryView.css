@@ -31,11 +31,58 @@
 }
 
 .gallery.cinema {
-  --fade: #140406;
-  background: #140406;
+  --fade: #22070D;
+  background: #22070D;
 }
 
-.gallery .vhs__modes {
-  left: 0;
-  bottom: 0;
+.gallery__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
+
+.gallery.cinema .gallery__look:focus-visible,
+.gallery.cinema .vhs__mode:focus-visible { outline-color: #F3F0EA; }
+
+.gallery.cinema:focus-visible {
+  outline: 2px solid #F3F0EA;
+  outline-offset: -2px;
+}
+
+.gallery__switch {
+  position: absolute;
+  z-index: 3;
+  right: 16px;
+  bottom: 80px;
+  width: 64px;
+  height: 64px;
+  padding: 12px;
+  border: 0;
+  background: #F1F0EE;
+  box-shadow: 3px 5px 10px rgba(31, 19, 19, 0.28), inset 0 -4px 0 #DEDCD9;
+  cursor: pointer;
+}
+
+/* the rocker: the lit half tips toward you */
+.gallery__switch span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #D8D6D3, #F7F6F4);
+  box-shadow: 0 0 0 1px #8F8C89, inset 0 -5px 0 #CFCDCA;
+}
+
+.gallery__switch[aria-checked="true"] span {
+  background: linear-gradient(to bottom, #FFFFFF, #DEDCD9);
+  box-shadow: 0 0 0 1px #8F8C89, inset 0 5px 0 #CFCDCA;
+}
+
+.gallery__switch:focus-visible {
+  outline: 2px solid #1F1313;
+  outline-offset: 2px;
+}
+
+.gallery.cinema .vhs__modes { bottom: 0; }

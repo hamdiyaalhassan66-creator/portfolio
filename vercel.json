@@ -3,14 +3,22 @@
   "redirects": [
     { "source": "/lore", "destination": "/info/lore", "permanent": true }
   ],
-  "rewrites": [{ "source": "/work", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/work", "destination": "/index.html" },
+    { "source": "/works/:id", "destination": "/index.html" },
+    { "source": "/side-quests", "destination": "/index.html" },
+    { "source": "/archive", "destination": "/index.html" },
+    { "source": "/info", "destination": "/index.html" },
+    { "source": "/info/lore", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(models|information|vhs|lore|posters)/(.*)",
+      "source": "/(models|information|vhs|lore|posters|textures)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     },
     {
@@ -19,6 +27,7 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
       ]
     }

@@ -4,7 +4,7 @@
   flex-direction: column;
   margin-inline: -8px;
   height: calc(100dvh - 40px);
-  overflow: hidden;
+  overflow: visible;
   background: #F9F7F6;
   color: #1F1313;
 }
@@ -27,6 +27,25 @@
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
   color: #1F1313;
+}
+
+/* shortcut hints on the tabs, not on touch screens */
+@media not all and (pointer: coarse) {
+  .lore__cat-menu button::after,
+  .lore .vhs__modes button::after {
+    margin-left: 6px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+    text-transform: none;
+  }
+  .lore__cat-menu li:nth-child(1) button::after { content: "1"; }
+  .lore__cat-menu li:nth-child(2) button::after { content: "2"; }
+  .lore__cat-menu li:nth-child(3) button::after { content: "3"; }
+  .lore__cat-menu li:nth-child(4) button::after { content: "4"; }
+  .lore .vhs__modes button:nth-child(1)::after { content: "Q"; }
+  .lore .vhs__modes button:nth-child(2)::after { content: "W"; }
+  .lore .vhs__modes button:nth-child(3)::after { content: "E"; }
 }
 
 /* sits under the Info nav item */
@@ -160,8 +179,8 @@
 }
 
 .lore__title {
-  font: 500 clamp(13px, calc(100vw * 15 / 1728), 16px)/var(--sub-lh) var(--font-sans);
-  letter-spacing: var(--sub-ls);
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
   color: #1F1313;
 }
 
@@ -173,8 +192,9 @@
 
 .lore__creator {
   display: block;
-  font: 500 clamp(13px, calc(100vw * 15 / 1728), 16px)/var(--sub-lh) var(--font-sans);
-  letter-spacing: var(--sub-ls);
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
+  text-transform: none;
   color: rgba(31, 31, 19, 0.65);
 }
 
@@ -187,8 +207,9 @@ a.lore__creator {
   display: flex;
   align-items: center;
   gap: 4px;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
+  text-transform: none;
   color: rgba(31, 31, 19, 0.65);
 }
 
@@ -318,3 +339,15 @@ body:has(.lore) .header__logo { background: transparent; }
 }
 .lore__filmmode button[aria-pressed="true"] { background: #BEFF00; }
 .lore__filmmode button:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
+
+body:has(.vhs__info) .lore__now { visibility: hidden; }
+
+/* gallery and cinema views: intro text and logo go light */
+.lore:has(.gallery) .lore__text { color: #F3F0EA; }
+body:has(.gallery) .header__logo .header__logo-img--dark { display: none; }
+body:has(.gallery) .header__logo .header__logo-img--light { display: block; }
+
+/* gallery switch on: the room is bright, so go back to dark */
+.lore:has(.gallery__switch[aria-checked="true"]) .lore__text { color: #1F1313; }
+body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img--dark { display: block; }
+body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img--light { display: none; }

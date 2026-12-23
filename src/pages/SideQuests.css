@@ -211,41 +211,35 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
 .sq__list {
   display: flex;
   flex-direction: column;
-  align-items: inherit; /* left list stays left, right list stays right */
-  margin: 0;
+  align-items: inherit;
+  gap: 2px;
+  margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
-
-.sq__tabs .sq__list li { transform-origin: left center; }
-.sq__tags .sq__list li { transform-origin: right center; }
-
+.sq__dd,
 .sq__tab {
   display: flex;
-  align-items: flex-end;
-  height: var(--body-lh);
-  padding: 0; /* each item's box fits the text exactly */
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px;
   border: 0;
-  background: #FFFFFF;
-  color: rgba(31, 19, 19, 0.3);
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans); /* same as the Info button on the work cards */
-  letter-spacing: var(--body-ls);
+  background: #E6E2DF;
+  color: #1F1313;
+  font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
+  letter-spacing: -0.3px;
   text-transform: none;
   white-space: nowrap;
   cursor: pointer;
-  pointer-events: auto;
 }
-
-.sq__tab.is-on {
-  background: #DDD8D4;
-  color: #1F1313;
-}
-@media (hover: hover) {
-  .sq__tab:hover { color: #1F1313; }
-}
-.sq__tab:focus-visible {
-  outline: 2px solid var(--blue, #BEFF00);
-  outline-offset: -2px;
+.sq__dd svg { transition: rotate 0.4s ease; }
+.sq__dd[aria-expanded="true"] svg { rotate: 180deg; }
+.sq__tab.is-on { background: #BEFF00; }
+.sq__dd:focus-visible,
+.sq__tab:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sq__dd svg { transition: none; }
 }
 
 /* bottom left: name + category on a grey strip, the Info chip right under it (Figma: Frame 1618870326) */
@@ -307,41 +301,7 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   width: 16px;
   height: 16px;
 }
-/* look only, matches the 20px white strips */
-.sq .sq__info,
-.sq .sq__toggle {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 21px;
-  padding: 0 8px 0 0;
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-  color: #1F1313;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-  text-transform: none;
-}
-.sq .sq__info svg,
-.sq .sq__toggle svg {
-  width: 18px;
-  height: 18px;
-  margin-bottom: 1px;
-}
-.sq .sq__info:hover { background: #fff; } /* beats .ibtn:hover regardless of import order */
-.sq .sq__toggle:hover { background: #E6E2DF; }
-.sq .sq__info:focus-visible,
-.sq .sq__toggle:focus-visible { outline-offset: -2px; } /* the chip sits on the screen edge, so the outline stays inside */
-.sq .sq__toggle {
-  height: var(--body-lh);
-  background: #E6E2DF;
-  padding: 0; /* no side padding, so the icon sits on the tab's edge */
-}
-.sq .sq__toggle svg {
-  width: 16px;
-  height: 16px;
-}
+
 /* zoom buttons, bottom right, flat chips like the Category and View toggles */
 .sq__zoom {
   position: fixed;

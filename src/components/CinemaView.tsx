@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import type { VhsCarouselItem as LoreItem } from "./vhsCover";
-import { useCover } from "./DiscWheel";
+import { useCover } from "./useCover";
 import "./DiscWheel.css"; // the .wheel container styles
 import "./GalleryView.css";
 import "./VhsCarousel.css";
@@ -35,7 +35,7 @@ const CARD_SHADOW = 4; // room around the card for its soft shadow
 const CARD_K = 10; // canvas pixels per world unit (higher = sharper text)
 const FRAME_SIDE_C = "#8D8A86";
 const MAT_C = "#0A0808";
-const FOCUS_FILL = 0.64; // how much of the screen height a focused cover fills
+const FOCUS_FILL = 0.7; // how much of the screen height a focused cover fills
 const WHEEL_SENS = 350; // wheel px per cover
 const DRAG_FRAC = 0.09; // drag distance per cover, as a fraction of the stage width
 const FLICK = 0.35; // seconds of momentum after a drag
@@ -47,7 +47,7 @@ const GYRO_PITCH = 0.35; // phone tilt that counts as "full" (about 20°)
 // the two lighting moods the switch flips between
 // amb = how bright the floor is lit, mirror = how much of the floor is reflection
 const LIGHTS = [
-  { id: "cinema", fog: "#140406", wall: "#2A0509", wallIn: "#240407", floor: "#CFCBCD", ceil: "#D9D4D0", art: "#FFFFFF", tint: "#FFFFFF", paper: "#FFFFFF", amb: 2.4, mirror: 0 },
+  { id: "cinema", fog: "#22070D", wall: "#4A0F1C", wallIn: "#430D19", floor: "#CFC6C6", ceil: "#2A0D14", art: "#FFFFFF", tint: "#FFFFFF", paper: "#FFFFFF", amb: 2.4, mirror: 0 },
 ];
 type Look = (typeof LIGHTS)[number];
 // ----------------------------
@@ -67,7 +67,7 @@ const _look = new THREE.Vector3();
 
 const wrap = (a: number) => mod(a + Math.PI, Math.PI * 2) - Math.PI;
 
-type Slot = { s: number; side: number; bend: number; card: number }; // card: 1 = label on the right, -1 = on the left
+type Slot = { s: number; side: number; card: number }; // card: 1 = label on the right, -1 = on the left
 
 // a looping corridor: right curve, left curve, straight, twice round
 function makeHall(n: number, S: number) {
@@ -179,12 +179,10 @@ function makeHall(n: number, S: number) {
     const count = side === 1 ? Math.floor(n / 2) : Math.ceil(n / 2);
     const start = lenAt(cum, (i % 2) * (total / n));
     const s = sAt(cum, start + (Math.floor(i / 2) / count) * cum[STEPS]);
-    const c = turn(s);
-    const wall = c / (1 - side * half * c); // the same turn, measured at this wall
     // the label hangs on whichever side the wall is flatter, and defaults to the right
     const onRight = Math.abs(turn(s - side * reach));
     const onLeft = Math.abs(turn(s + side * reach));
-    return { s, side, bend: -side * wall, card: onLeft < onRight - 1e-4 ? -1 : 1 };
+    return { s, side, card: onLeft < onRight - 1e-4 ? -1 : 1 };
   });
 
   const out = { x: 0, z: 0, ry: 0 };
@@ -193,6 +191,47 @@ function makeHall(n: number, S: number) {
     slots,
     point,
     ribbon,
+    // wraps any flat piece onto the wall; z is its depth (the wall itself is at -3)
+    hang(slot: Slot, g: THREE.BufferGeometry, cx = 0, cy = 0, z = 0) {
+      const p = g.attributes.position;
+      const a = point(slot.s);
+      const from = slot.side * (half + DEPTH - 3);
+      const on = (u: number, off: number) => {
+        const b = point(u);
+        return { x: b.x + off * Math.cos(b.h), y: b.y - off * Math.sin(b.h) };
+      };
+      // walks a real distance along the wall from the poster's centre
+      const along = (len: number) => {
+        const edge = slot.side * (half + DEPTH);
+        const dir = Math.sign(len) * 4;
+        let u = slot.s;
+        let prev = on(u, edge);
+        let left = Math.abs(len);
+        while (left > 0) {
+          const next = on(u + dir, edge);
+          const step = Math.hypot(next.x - prev.x, next.y - prev.y);
+          if (step >= left) return u + dir * (left / step);
+          left -= step;
+          u += dir;
+          prev = next;
+        }
+        return u;
+      };
+      const o = on(slot.s, from);
+      for (let i = 0; i < p.count; i++) {
+        const u = along(-slot.side * (p.getX(i) + cx));
+        const b = on(u, slot.side * (half + DEPTH - 3 - (p.getZ(i) + z)));
+        const dx = b.x - o.x;
+        const dy = b.y - o.y;
+        p.setXYZ(
+          i,
+          -slot.side * (dx * Math.sin(a.h) + dy * Math.cos(a.h)),
+          p.getY(i) + cy,
+          -slot.side * (dx * Math.cos(a.h) - dy * Math.sin(a.h))
+        );
+      }
+      return g;
+    },
     // where a slot sits as seen from the camera
     at(slot: Slot, cam: { x: number; y: number; h: number }) {
       const p = point(slot.s);
@@ -344,25 +383,86 @@ const rnd = (k: number) => {
   return x - Math.floor(x);
 };
 
-// dark polished concrete, with a faint grain
-function concreteTexture() {
+// art deco cinema carpet: interlocking gold diamonds on oxblood
+function carpetTexture() {
   const W = 512;
   const c = document.createElement("canvas");
   c.width = c.height = W;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#6B6468";
+  g.fillStyle = "#4A0C18";
   g.fillRect(0, 0, W, W);
-  for (let k = 0; k < 7000; k++) {
-    const x = rnd(k * 3 + 1000) * (W - 3);
-    const y = rnd(k * 3 + 2000) * (W - 3);
-    g.fillStyle = rnd(k * 3 + 3000) > 0.5 ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.05)";
-    g.fillRect(x, y, 3, 3);
+
+  const diamond = (x: number, y: number, r: number, color: string, line = 0) => {
+    g.beginPath();
+    g.moveTo(x, y - r);
+    g.lineTo(x + r, y);
+    g.lineTo(x, y + r);
+    g.lineTo(x - r, y);
+    g.closePath();
+    if (line) {
+      g.strokeStyle = color;
+      g.lineWidth = line;
+      g.stroke();
+    } else {
+      g.fillStyle = color;
+      g.fill();
+    }
+  };
+
+  const h = W / 2;
+  // centre medallion
+  diamond(h, h, 250, "#2E0710");
+  diamond(h, h, 250, "#A8803F", 10);
+  diamond(h, h, 212, "#A8803F", 3);
+  diamond(h, h, 150, "#7A1F30");
+  diamond(h, h, 100, "#A8803F", 8);
+  diamond(h, h, 50, "#D8C4A0");
+  diamond(h, h, 24, "#2E0710");
+
+  // corner motifs (each tile holds a quarter, so they join up)
+  for (const [x, y] of [[0, 0], [W, 0], [0, W], [W, W]]) {
+    diamond(x, y, 190, "#A8803F", 3);
+    diamond(x, y, 130, "#7A1F30", 22);
+    diamond(x, y, 56, "#A8803F");
   }
+
+  // small squares where the diamonds meet
+  g.fillStyle = "#D8C4A0";
+  for (const [x, y] of [[h, 0], [W, h], [h, W], [0, h]]) g.fillRect(x - 14, y - 14, 28, 28);
+
+  // woven pile
+  for (let k = 0; k < 22000; k++) {
+    g.fillStyle = rnd(k * 3 + 3000) > 0.5 ? "rgba(0,0,0,0.22)" : "rgba(255,220,200,0.09)";
+    g.fillRect(rnd(k * 3 + 1000) * (W - 2), rnd(k * 3 + 2000) * (W - 2), 2, 2);
+  }
+
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
   return tex;
+}
+
+// soft falloff for the lights: a round pool, or a band for the ceiling strips
+function glowMap(round: boolean) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  const grad = round ? g.createRadialGradient(128, 128, 0, 128, 128, 128) : g.createLinearGradient(0, 0, 256, 0);
+  const stops: [number, string][] = round
+    ? [[0, "#FFFFFF"], [0.35, "#8C8C8C"], [0.7, "#262626"], [1, "#000000"]]
+    : [[0, "#000000"], [0.38, "#404040"], [0.5, "#FFFFFF"], [0.62, "#404040"], [1, "#000000"]];
+  stops.forEach(([at, color]) => grad.addColorStop(at, color));
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+// runs a ribbon's texture from one edge to the other
+function across(geo: THREE.BufferGeometry) {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, i % 2);
+  return geo;
 }
 
 // pale plaster with a soft light falloff, a cornice under the ceiling and black skirting
@@ -398,6 +498,47 @@ function wallTexture(_onReady: () => void) {
     }
   }
 
+  // art deco fan wallpaper, drawn on its own layer so it can be faded into the plaster
+  const paper = document.createElement("canvas");
+  paper.width = W;
+  paper.height = H;
+  const q = paper.getContext("2d")!;
+  const R = 64; // fan size: keep W divisible by R * 2 so the pattern loops without a seam
+  q.strokeStyle = "#8A6A42";
+  q.lineWidth = 2;
+  for (let row = 0; row * (R / 2) < H + R; row++) {
+    const y = row * (R / 2);
+    for (let x = (row % 2) * R - R * 2; x <= W + R * 2; x += R * 2) {
+      // clear what's behind, so each row overlaps the one above
+      q.globalCompositeOperation = "destination-out";
+      q.beginPath();
+      q.arc(x, y, R, 0, Math.PI * 2);
+      q.fill();
+      q.globalCompositeOperation = "source-over";
+      for (const k of [0.97, 0.68, 0.39]) {
+        q.beginPath();
+        q.arc(x, y, R * k, Math.PI, Math.PI * 2);
+        q.stroke();
+      }
+    }
+  }
+
+  // fade it out toward the ceiling and floor
+  const fade = q.createLinearGradient(0, 0, 0, H);
+  fade.addColorStop(0, "rgba(0,0,0,0.25)");
+  fade.addColorStop(0.35, "rgba(0,0,0,1)");
+  fade.addColorStop(0.7, "rgba(0,0,0,1)");
+  fade.addColorStop(1, "rgba(0,0,0,0.35)");
+  q.globalCompositeOperation = "destination-in";
+  q.fillStyle = fade;
+  q.fillRect(0, 0, W, H);
+
+  g.save();
+  g.globalCompositeOperation = "multiply";
+  g.globalAlpha = 0.1; // wallpaper strength
+  g.drawImage(paper, 0, 0);
+  g.restore();
+
   // fine plaster grain
   for (let k = 0; k < 14000; k++) {
     g.fillStyle = rnd(k * 3 + 500) > 0.5 ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.05)";
@@ -423,7 +564,7 @@ function wallTexture(_onReady: () => void) {
   bleed.addColorStop(1, "rgba(0,0,0,0.12)");
   g.fillStyle = bleed;
   g.fillRect(0, H - skirt - H * 0.05, W, H * 0.05);
-  g.fillStyle = "#101010";
+  g.fillStyle = "#8A7560";
   g.fillRect(0, H - skirt, W, skirt);
   g.fillStyle = "rgba(255,255,255,0.22)";
   g.fillRect(0, H - skirt, W, 3);
@@ -455,50 +596,28 @@ function getGilt() {
   return giltTex;
 }
 
-// soft grey box on black, used as the mask for both the red glow and the drop shadow.
-// It's fully opaque (no alpha), which avoids the banding that low-alpha canvas gradients get.
-let softTex: THREE.CanvasTexture | null = null;
-function getSoft() {
-  if (softTex) return softTex;
+// tight halo that hugs the frame
+let glowTex: THREE.CanvasTexture | null = null;
+function getGlow() {
+  if (glowTex) return glowTex;
   const W = 256;
-  const MX = 57; // empty margin left and right
-  const MY = 43; // empty margin top and bottom
   const c = document.createElement("canvas");
   c.width = c.height = W;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#000000";
-  g.fillRect(0, 0, W, W);
-  g.shadowColor = "#FFFFFF";
-  g.shadowBlur = 32;
-  g.shadowOffsetX = W; // shape is drawn off-canvas, only its blur lands on it
-  g.fillStyle = "#FFFFFF";
-  g.fillRect(-W + MX, MY, W - MX * 2, W - MY * 2);
-  // a touch of noise breaks up any remaining banding
-  const d = g.getImageData(0, 0, W, W);
-  for (let i = 0; i < d.data.length; i += 4) {
-    const n = (rnd(i) - 0.5) * 3;
-    d.data[i] += n;
-    d.data[i + 1] += n;
-    d.data[i + 2] += n;
+  const d = g.createImageData(W, W);
+  for (let y = 0; y < W; y++) {
+    for (let x = 0; x < W; x++) {
+      const dx = Math.max(Math.abs((x / (W - 1)) * 2 - 1) - 0.716, 0) / 0.284;
+      const dy = Math.max(Math.abs((y / (W - 1)) * 2 - 1) - 0.812, 0) / 0.188;
+      const a = (1 - Math.min(Math.hypot(dx, dy), 1)) ** 2;
+      const i = (y * W + x) * 4;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = a * 255 + (rnd(i) - 0.5);
+      d.data[i + 3] = 255;
+    }
   }
   g.putImageData(d, 0, 0);
-  softTex = new THREE.CanvasTexture(c);
-  return softTex;
-}
-
-// a plane whose left and right edges are pushed forward or back, so it wraps a curved wall
-// (cx, cy: where the piece sits on the cover, so the strips of a frame bend along the same wall)
-function bentPlane(w: number, h: number, k: number, cx = 0, cy = 0) {
-  const g = new THREE.PlaneGeometry(w, h, 32, 1);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) + cx;
-    const t = Math.min((k * x) ** 2, 0.9);
-    p.setXYZ(i, x, p.getY(i) + cy, k ? (k * x * x) / (1 + Math.sqrt(1 - t)) : 0);
-  }
-  p.needsUpdate = true;
-  g.computeVertexNormals();
-  return g;
+  glowTex = new THREE.CanvasTexture(c);
+  return glowTex;
 }
 
 // the four outer faces of a frame, from the wall out to the front of the frame
@@ -536,7 +655,8 @@ function frameSides(w: number, ht: number, k: number, back: number, front: numbe
 type ArtworkProps = {
   item: LoreItem;
   S: number;
-  bend: number;
+  hall: ReturnType<typeof makeHall>;
+  slot: Slot;
   look: Look;
   wantLabel: boolean;
   card: number; // which side the label hangs on: 1 = right, -1 = left
@@ -544,7 +664,7 @@ type ArtworkProps = {
   hitRef: (m: THREE.Mesh | null) => void;
 };
 
-function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: ArtworkProps) {
+function Artwork({ item, S, hall, slot, look, wantLabel, card, groupRef, hitRef }: ArtworkProps) {
   const img = useCover(item.image);
   const cover = useMemo(() => {
     if (!img) return null;
@@ -588,31 +708,35 @@ function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: Art
   const geo = useMemo(() => {
     const ox = (FW - LIP) / 2;
     const oy = (FH - LIP) / 2;
+    const flat = (w: number, h: number, cx: number, cy: number, z: number) =>
+      hall.hang(slot, new THREE.PlaneGeometry(w, h, 32, 1), cx, cy, z);
     return {
-      cover: bentPlane(POSTER_W, S, bend, 0, capH / 2),
-      mat: bentPlane(FW - LIP * 2, FH - LIP * 2, bend),
-      caption: bentPlane(POSTER_W, capH, bend, 0, -S / 2),
-      shadow: bentPlane(FW * 1.8, FH * 1.5, bend, 8, -14),
-      wash: bentPlane(FW * 1.8, FH * 1.5, bend),
-      sides: frameSides(FW, FH, bend, -3, -0.4),
+      cover: flat(POSTER_W, S, 0, capH / 2, -0.8),
+      mat: flat(FW - LIP * 2, FH - LIP * 2, 0, 0, -2),
+      caption: flat(POSTER_W, capH, 0, -S / 2, -0.8),
+      wash: flat(FW + 72, FH + 72, 0, 0, -2.2),
+      sides: hall.hang(slot, frameSides(FW, FH, 0, -3, -0.4)),
       ring: [
-        bentPlane(FW, LIP, bend, 0, oy),
-        bentPlane(FW, LIP, bend, 0, -oy),
-        bentPlane(LIP, FH - LIP * 2, bend, -ox, 0),
-        bentPlane(LIP, FH - LIP * 2, bend, ox, 0),
+        flat(FW, LIP, 0, oy, -0.4),
+        flat(FW, LIP, 0, -oy, -0.4),
+        flat(LIP, FH - LIP * 2, -ox, 0, -0.4),
+        flat(LIP, FH - LIP * 2, ox, 0, -0.4),
       ],
     };
-  }, [S, FW, FH, capH, bend]);
+  }, [S, FW, FH, capH, hall, slot]);
   useEffect(
     () => () => {
-      [geo.cover, geo.mat, geo.caption, geo.shadow, geo.wash, geo.sides, ...geo.ring].forEach((g) => g.dispose());
+      [geo.cover, geo.mat, geo.caption, geo.wash, geo.sides, ...geo.ring].forEach((g) => g.dispose());
     },
     [geo]
   );
   
   const labelGeo = useMemo(
-    () => (plaque ? bentPlane(plaque.w, plaque.h, bend, card * (FW / 2 + LABEL_GAP + CARD_W / 2), 0) : null),
-    [plaque, FW, bend, card]
+    () =>
+      plaque
+        ? hall.hang(slot, new THREE.PlaneGeometry(plaque.w, plaque.h, 32, 1), card * (FW / 2 + LABEL_GAP + CARD_W / 2), 0, -2.5)
+        : null,
+    [plaque, FW, hall, slot, card]
   );
   useEffect(() => () => labelGeo?.dispose(), [labelGeo]);
 
@@ -626,31 +750,28 @@ function Artwork({ item, S, bend, look, wantLabel, card, groupRef, hitRef }: Art
       }}
       visible={false}
     >
-      <mesh position={[0, 0, -2.8]} geometry={geo.shadow}>
-        <meshBasicMaterial alphaMap={getSoft()} color="#000000" transparent depthWrite={false} userData={{ baseOpacity: 0.4 }} />
-      </mesh>
-      <mesh position={[0, 0, -2.6]} geometry={geo.wash}>
-        <meshBasicMaterial map={getSoft()} color="#FF3020" transparent blending={THREE.AdditiveBlending} depthWrite={false} userData={{ baseOpacity: 0.8 }} />
+      <mesh geometry={geo.wash}>
+        <meshBasicMaterial alphaMap={getGlow()} color="#D9162C" transparent depthWrite={false} dithering userData={{ baseOpacity: 0.85 }} />
       </mesh>
       <mesh geometry={geo.sides}>
         <meshBasicMaterial color={shade(FRAME_SIDE_C)} side={THREE.DoubleSide} />
       </mesh>
       {geo.ring.map((g, i) => (
-        <mesh key={i} position={[0, 0, -0.4]} geometry={g}>
+        <mesh key={i} geometry={g}>
           <meshBasicMaterial map={getGilt()} color={shade("#FFFFFF")} />
         </mesh>
       ))}
-      <mesh position={[0, 0, -2]} geometry={geo.mat}>
+      <mesh geometry={geo.mat}>
         <meshBasicMaterial color={shade(MAT_C)} />
       </mesh>
-      <mesh position={[0, 0, -0.8]} geometry={geo.cover}>
+      <mesh geometry={geo.cover}>
         <meshBasicMaterial key={cover ? "img" : "empty"} map={cover} color={cover ? look.art : "#2A2526"} />
       </mesh>
-      <mesh position={[0, 0, -0.8]} renderOrder={1} userData={{ caption: true }} geometry={geo.caption}>
+      <mesh renderOrder={1} userData={{ caption: true }} geometry={geo.caption}>
         <meshBasicMaterial map={label} transparent depthWrite={false} />
       </mesh>
       {plaque && labelGeo && (
-        <mesh position={[0, 0, -2.5]} renderOrder={5} userData={{ label: true }} geometry={labelGeo}>
+        <mesh renderOrder={5} userData={{ label: true }} geometry={labelGeo}>
           <meshBasicMaterial map={plaque.tex} color={look.paper} transparent opacity={0} depthWrite={false} depthTest={false} />
         </mesh>
       )}
@@ -684,7 +805,11 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
   const FH = S + FRAME * 2;
   const hall = useMemo(() => makeHall(n, S), [n, S]);
   const L = LIGHTS[light];
-const floorMap = useMemo(() => concreteTexture(), []);
+  const floorMap = useMemo(() => carpetTexture(), []);
+  const poolMap = useMemo(() => glowMap(true), []);
+  const coveMap = useMemo(() => glowMap(false), []);
+  useEffect(() => () => poolMap.dispose(), [poolMap]);
+  useEffect(() => () => coveMap.dispose(), [coveMap]);
   const repaint = useThree((s) => s.invalidate);
   const wallMap = useMemo(() => wallTexture(repaint), [repaint]);
   useEffect(() => () => floorMap.dispose(), [floorMap]);
@@ -771,18 +896,13 @@ const floorMap = useMemo(() => concreteTexture(), []);
       0,
       here.x * Math.sin(here.h) + here.y * Math.cos(here.h)
     );
-    const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect;
 
     for (let i = 0; i < n; i++) {
       const g = groups.current[i];
       if (!g) continue;
       const p = hall.at(hall.slots[i], here);
       const isF = f.idx === i;
-      const depth = p.x * sinY - p.z * cosY; // distance ahead along the view
-      const lat = p.x * cosY + p.z * sinY; // distance to the right of the view
-      let a = smooth(S * 0.05, S * 0.9, depth) * (1 - smooth(1.05, 1.5, Math.abs(lat) / Math.max(depth * tanH, 1)));
-      if (isF) a = 1;
-      if (f.idx >= 0 && !isF) a *= 1 - smooth(0, 0.5, f.value); // everything else clears away early, so the cover is alone
+      const a = 1; // posters stay solid; the walls hide the ones round the bend
       const capA = 1; // the banner is part of the frame, so it stays
       const labA = isF ? smooth(0.3, 0.8, f.value) : 0; // the wall label fades in
       g.visible = a > 0.01;
@@ -863,31 +983,33 @@ const floorMap = useMemo(() => concreteTexture(), []);
     return {
       left: hall.ribbon(-1, lo, -1, hi, { pad: DEPTH, wall: true, tv: S * 4 }),
       right: hall.ribbon(1, lo, 1, hi, { pad: DEPTH, wall: true, tv: S * 4 }),
-      floor: hall.ribbon(-1, 0, 1, 0, { pad: DEPTH, flat: true, tu: S * 1, tv: S * 1 }),
+      // tv fits a whole number of tiles into the loop, so the carpet has no seam
+      floor: hall.ribbon(-1, 0, 1, 0, { pad: DEPTH, flat: true, tu: S, tv: hall.total / Math.round(hall.total / S) }),
       ceil: hall.ribbon(-1, 0, 1, 0, { pad: DEPTH, flat: true }),
-      strip: hall.ribbon(0.6, 0, 0.68, 0, { flat: true }),
+      coveL: across(hall.ribbon(-1, 0, -0.82, 0, { pad: DEPTH, flat: true })),
+      coveR: across(hall.ribbon(0.82, 0, 1, 0, { pad: DEPTH, flat: true })),
     };
   }, [hall, S]);
 
-  // one track light above each poster, just off its wall
+  // a downlight above each poster, and its pool of light on the carpet directly below
   const lampRef = useRef<THREE.InstancedMesh>(null);
+  const poolRef = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
-    const m = lampRef.current;
-    if (!m) return;
     const o = new THREE.Object3D();
     const off = (HALL_WIDTH * S) / 2 - 50;
     hall.slots.forEach((slot, i) => {
       const p = hall.point(slot.s);
-      o.position.set(
-        p.x + slot.side * off * Math.cos(p.h),
-        CEIL * S - 3,
-        -(p.y - slot.side * off * Math.sin(p.h))
-      );
-      o.rotation.set(Math.PI / 2, 0, 0); // faces down
+      const x = p.x + slot.side * off * Math.cos(p.h);
+      const z = -(p.y - slot.side * off * Math.sin(p.h));
+      o.rotation.set(-Math.PI / 2, 0, -p.h);
+      o.position.set(x, CEIL * S - 2, z);
       o.updateMatrix();
-      m.setMatrixAt(i, o.matrix);
+      lampRef.current?.setMatrixAt(i, o.matrix);
+      o.position.y = -FLOOR * S + 2;
+      o.updateMatrix();
+      poolRef.current?.setMatrixAt(i, o.matrix);
     });
-    m.instanceMatrix.needsUpdate = true;
+    [lampRef.current, poolRef.current].forEach((m) => m && (m.instanceMatrix.needsUpdate = true));
     invalidate();
   }, [hall, S, invalidate]);
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
@@ -912,9 +1034,19 @@ const floorMap = useMemo(() => concreteTexture(), []);
         <mesh geometry={geos.ceil} rotation-x={-Math.PI / 2} position-y={CEIL * S}>
           <meshBasicMaterial color={L.ceil} side={THREE.DoubleSide} />
         </mesh>
-        <mesh geometry={geos.strip} rotation-x={-Math.PI / 2} position-y={CEIL * S - 1}>
-          <meshBasicMaterial color="#0A0A0A" side={THREE.DoubleSide} />
-        </mesh>
+        {[geos.coveL, geos.coveR].map((g, i) => (
+          <mesh key={i} geometry={g} rotation-x={-Math.PI / 2} position-y={CEIL * S - 1}>
+            <meshBasicMaterial color="#FFC98A" alphaMap={coveMap} transparent depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} dithering />
+          </mesh>
+        ))}
+        <instancedMesh ref={lampRef} args={[undefined, undefined, n]} frustumCulled={false}>
+          <planeGeometry args={[30, 30]} />
+          <meshBasicMaterial color="#FFF1D6" side={THREE.DoubleSide} />
+        </instancedMesh>
+        <instancedMesh ref={poolRef} args={[undefined, undefined, n]} frustumCulled={false}>
+          <planeGeometry args={[S * 1.3, S * 1.3]} />
+          <meshBasicMaterial color="#FFB870" alphaMap={poolMap} opacity={0.38} transparent depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} dithering />
+        </instancedMesh>
       </group>
 
       {items.map((item, i) => {
@@ -925,7 +1057,8 @@ const floorMap = useMemo(() => concreteTexture(), []);
             key={item.id}
             item={item}
             S={S}
-            bend={hall.slots[i].bend}
+            hall={hall}
+            slot={hall.slots[i]}
             look={L}
             wantLabel={focused && focus.current.idx === i}
             card={hall.slots[i].card}
@@ -974,7 +1107,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
   const light = 0;
   const [gyro, setGyro] = useState(false);
   const [canGyro] = useState(
-    () => "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches
+    () => "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches && motionOn()
   );
 
   useLayoutEffect(() => {
@@ -1154,7 +1287,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
     };
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") {
+      if (e.pointerType === "mouse" && motionOn()) {
         aim.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
         aim.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
         render();
@@ -1210,6 +1343,8 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
 
     const onKey = (e: KeyboardEvent) => {
       if (!countRef.current || document.querySelector(".drawer.is-open")) return;
+      if ((e.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") unfocus();
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
@@ -1246,6 +1381,17 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
       role="region"
       aria-label={`Cinema walkway, showing ${items[activeIndex]?.title ?? ""}. Use the left and right arrow keys to walk, Enter to look closer, Escape to step back.`}
     >
+      <p className="gallery__sr" aria-live="polite">{items[activeIndex]?.title}</p>
+      <ul className="gallery__sr">
+        {items.map((item) => (
+          <li key={item.id}>
+            <h2>{item.title}</h2>
+            <p>{[item.creator, item.released].filter(Boolean).join(", ")}</p>
+            {item.synopsis && <p>{item.synopsis}</p>}
+            {item.cast?.length ? <p>{item.cast.join(", ")}</p> : null}
+          </li>
+        ))}
+      </ul>
       <Canvas
         frameloop="demand"
         flat
@@ -1271,9 +1417,9 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
         />
       </Canvas>
 
-      <div className="vhs__modes" onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" className="vhs__mode" aria-pressed="false" onClick={() => onViewChange?.("stack")}>
-          Stack
+      <div className="vhs__modes" role="group" aria-label="View" onPointerDown={(e) => e.stopPropagation()}>
+        <button type="button" className="vhs__mode" aria-pressed="false" onClick={() => onViewChange?.("wheel")}>
+          Wheel
         </button>
         <button type="button" className="vhs__mode" aria-pressed="false" onClick={() => onViewChange?.("cover")}>
           Cover
@@ -1301,22 +1447,6 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
           Look around
         </button>
       )}
-
-      <p className="gallery__hint" aria-hidden="true">
-        {focused ? (
-          <>
-            Click the poster to open it
-            <br />
-            Esc or click away to step back
-          </>
-        ) : (
-          <>
-            Scroll or drag to walk round
-            <br />
-            Click a poster to look closer
-          </>
-        )}
-      </p>
     </div>
   );
 }

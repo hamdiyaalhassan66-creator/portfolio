@@ -5,7 +5,7 @@
 
   position: relative;
   margin-top: -40px; /* the Figma frame starts at the very top, the sticky nav sits on top of it */
-  padding-top: calc(var(--u) * 695); /* where the sections start (Figma) */
+  padding-top: calc(var(--u) * 623); /* where the intro starts (Figma) */
   padding-bottom: calc(100svh + 150px); /* 150px gap under "Available for", then the last full screen belongs to the lore image and shelf */
   background: #FCF8F5;
   color: var(--ink);
@@ -35,14 +35,11 @@
   }
 }
 
-.information__intro {
-  margin: 0;
-  position: absolute;
+.information .information__intro {
+  position: relative; /* in the flow, so the sections follow however many lines it wraps to */
   z-index: 1; /* above the lore image (0) */
-  left: 50%;
-  top: calc(var(--u) * 623);
   width: calc(var(--u) * 666);
-  transform: translateX(-50%);
+  margin: 0 auto calc(var(--u) * 24);
   text-align: left;
   font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
   letter-spacing: var(--title-ls);
@@ -207,6 +204,8 @@
 .information__job { display: flex; flex-direction: column; gap: 8px; }
 .information__role { display: flex; flex-direction: column; gap: 2px; }
 .information__years { color: #5A55D6; }
+.information__cv { align-items: flex-start; } /* button only as wide as its text */
+.information__cv .ibtn { padding: 0 7px; color: var(--ink); }
 .information__list { display: flex; flex-direction: column; gap: 2px; }
 
 /* tablets and phones: normal flow, faces and type sized for the screen */
@@ -218,13 +217,11 @@
     padding-block: 24px 0;
     padding-bottom: calc(100svh + env(safe-area-inset-bottom, 0px));
   }
-  .information__intro {
+  .information .information__intro {
     position: static;
-    transform: none;
     width: min(560px, calc(100% - 32px));
-    margin-inline: auto;
+    margin: 0 auto;
   }
-  .information .information__intro { margin-inline: auto; } /* `.information p { margin: 0 }` was beating the centring above */
   .information__faces { position: relative; left: auto; right: auto; top: auto; margin-block: 32px; margin-inline: -8px; }
   .information__sections {
     position: static;

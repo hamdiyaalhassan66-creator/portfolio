@@ -1,0 +1,10 @@
+.books {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.books:focus,
+.books:focus-visible {
+  outline: none;
+}

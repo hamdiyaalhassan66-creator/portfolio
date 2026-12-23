@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
 
@@ -11,6 +11,7 @@ const Work = lazy(() => import("./pages/Work"));
 const Information = lazy(() => import("./pages/Information"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Lore = lazy(() => import("./pages/Lore"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // once the browser is idle, fetch the nav pages in the background so tab clicks feel instant
 const prefetch = () => {
@@ -44,7 +45,7 @@ export default function App() {
           <Route path="/archive" element={<Archive />} />
           <Route path="/info/lore" element={<Lore />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<main style={{ padding: "96px 8px", minHeight: "100svh" }}><meta name="robots" content="noindex" /><h1>Page not found</h1><Link to="/">Back to work</Link></main>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </>

@@ -44,36 +44,6 @@ const SERIF = '"Libre Caslon Text", Georgia, serif';
 const INK = "#0d0c0e";
 const CREAM = "#ece3cc";
 
-function label(c: Ctx, text: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = "left", font = DISPLAY, max?: number) {
-  c.font = `${size}px ${font}`;
-  c.textAlign = align;
-  c.textBaseline = "alphabetic";
-  c.fillStyle = color;
-  c.fillText(text, x, y, max);
-}
-
-function para(c: Ctx, text: string, x: number, y: number, w: number, size: number, maxY: number, color: string, font = SERIF) {
-  c.font = `${size}px ${font}`;
-  c.textAlign = "left";
-  c.fillStyle = color;
-  const lh = size * 1.28;
-  for (const block of text.split("\n")) {
-    let line = "";
-    for (const word of block.split(" ")) {
-      const next = line ? `${line} ${word}` : word;
-      if (line && c.measureText(next).width > w) {
-        if (y > maxY) return;
-        c.fillText(line, x, y);
-        y += lh;
-        line = word;
-      } else line = next;
-    }
-    if (y > maxY) return;
-    c.fillText(line, x, y);
-    y += lh;
-  }
-}
-
 function photo(c: Ctx, img: HTMLImageElement, x: number, y: number, w: number, h: number, border: string, [cx, cy, zoom]: [number, number, number] = [0.5, 0.5, 1]) {
   const k = Math.max(w / img.width, h / img.height) * zoom;
   const sw = w / k, sh = h / k;
@@ -83,13 +53,6 @@ function photo(c: Ctx, img: HTMLImageElement, x: number, y: number, w: number, h
   c.strokeStyle = border;
   c.lineWidth = 3;
   c.strokeRect(x, y, w, h);
-}
-
-function badge(c: Ctx, rating: string, x: number, y: number, s: number, color: string) {
-  c.strokeStyle = color;
-  c.lineWidth = 4;
-  c.strokeRect(x, y, s, s);
-  label(c, rating, x + s / 2, y + s * 0.8, s * 0.76, color, "center", DISPLAY, s - 10);
 }
 
 function random(seed: string) {
@@ -143,27 +106,7 @@ const DESIGNS: Record<string, Partial<Design>> = {
 // canvas needs the weight before the size
 const sized = (font: string, px: number) => font.replace(/^(\d00 )?/, `$1${px}px `);
 
-function title(c: Ctx, d: Design, text: string, x: number, y: number, w: number, h: number, color = d.accent) {
-  if (!text) return;
-  c.save();
-  c.font = sized(d.font, 100);
-  c.textAlign = "left";
-  c.textBaseline = "alphabetic";
-  if (!d.asTyped) text = text.toUpperCase();
-  const m = c.measureText(text);
-  const asc = m.actualBoundingBoxAscent || 75;
-  const k = Math.min(w / m.width, h / asc);
-  c.translate(x + (w - m.width * k) / 2, y + (h + asc * k) / 2);
-  c.scale(k, k);
-  c.fillStyle = color;
-  c.fillText(text, 0, 0);
-  c.restore();
-}
-
 function front(c: Ctx, item: VhsCarouselItem, art: HTMLImageElement, d: Design) {
-  const top = d.front === "top";
-  const line = item.tagline ?? (item.artHasTitle ? "" : item.title);
-
   // fill the whole face without stretching; the sides get trimmed
   const k = Math.max(810 / art.width, 1402 / art.height);
   const sw = 810 / k;
@@ -176,44 +119,15 @@ function front(c: Ctx, item: VhsCarouselItem, art: HTMLImageElement, d: Design) 
   c.fillStyle = d.accent;
   c.fillRect(0, 0, 810, 1402);
   c.restore();
-
-  c.save();
-  c.shadowColor = "rgba(0,0,0,0.85)";
-  c.shadowBlur = 8;
-  label(c, item.cast?.join("   ").toUpperCase() ?? "", 405, top ? 165 : 45, 19, d.text, "center", DISPLAY, 680);
-  label(c, line, 405, top ? 115 : 1280, 50, d.accent, "center", d.script, 620);
-  if (item.rating) badge(c, item.rating, 45, 1315, 52, d.accent);
-  if (item.studio) label(c, item.studio.toUpperCase(), 405, 1338, 22, d.text, "center", DISPLAY, 420);
-  c.restore();
 }
 
 function back(c: Ctx, item: VhsCarouselItem, stills: HTMLImageElement[], art: HTMLImageElement, d: Design, rand: () => number) {
-  label(c, item.quote ?? item.title, 405, 135, 60, d.accent, "center", d.script, 720);
   const shot = (i: number, x: number, y: number, w: number, h: number) =>
     photo(c, stills[i] ?? art, x, y, w, h, d.accent, stills[i] ? undefined : item.crops?.[i % (item.crops?.length || 1)]);
-  const text = item.synopsis ?? "";
-
-  if (d.back === "column") {
-    [0, 1, 2, 3].forEach((i) => shot(i, 45, 200 + i * 222, 300, 205));
-    para(c, text, 380, 240, 385, 28, 1050, d.text);
-  } else if (d.back === "gallery") {
-    [0, 1, 2].forEach((i) => shot(i, 45 + i * 245, 200, 230, 280));
-    [3, 1].forEach((n, i) => shot(n, 167 + i * 245, 495, 230, 280));
-    label(c, "★★★★★", 405, 860, 34, d.accent, "center");
-    para(c, text, 80, 930, 650, 26, 1060, d.text);
-  } else {
-    shot(0, 45, 200, 370, 260);
-    para(c, text.toUpperCase(), 440, 228, 325, 21, 455, d.accent, DISPLAY);
-    shot(1, 45, 476, 352, 240);
-    shot(2, 413, 476, 352, 240);
-    shot(3, 45, 732, 720, 340);
-  }
-
-  if (item.runtime) label(c, item.runtime.toUpperCase(), 45, 1125, 30, d.accent);
-  if (item.released) label(c, item.released, 45, 1165, 30, d.accent);
-  label(c, "VHS HI-FI", 300, 1140, 40, d.accent);
-  if (item.rating) badge(c, item.rating, 660, 1095, 85, d.accent);
-  if (item.credits) para(c, item.credits, 45, 1225, 720, 17, 1300, d.text, '"Arial Narrow", Arial, sans-serif');
+  shot(0, 45, 45, 720, 440);
+  shot(1, 45, 501, 352, 300);
+  shot(2, 413, 501, 352, 300);
+  shot(3, 45, 817, 720, 460);
 
   c.fillStyle = "#fff";
   c.fillRect(45, 1305, 210, 75);
@@ -223,10 +137,9 @@ function back(c: Ctx, item: VhsCarouselItem, stills: HTMLImageElement[], art: HT
     c.fillRect(x, 1312, w, 60);
     x += w + 3;
   }
-  if (item.studio) label(c, item.studio.toUpperCase(), 765, 1360, 36, d.accent, "right", DISPLAY, 450);
 }
 
-function spine(c: Ctx, item: VhsCarouselItem, d: Design, art: HTMLImageElement) {
+function spine(c: Ctx, d: Design, art: HTMLImageElement) {
   if (art) {
     // shrink the art to a few pixels, then stretch it: keeps the colours, loses the detail
     const tiny = document.createElement("canvas");
@@ -244,31 +157,6 @@ function spine(c: Ctx, item: VhsCarouselItem, d: Design, art: HTMLImageElement) 
     c.fillStyle = d.accent;
     [150, 172, 194, 1140, 1162, 1184].forEach((y, i) => c.fillRect(0, y, 210, 14 - (i % 3) * 4));
   }
-  label(c, "VHS", 105, 75, 42, d.text, "center");
-  label(c, "HI-FI", 105, 108, 24, d.text, "center");
-
-  if (d.spine === "upright") {
-    const chars = [...item.title.toUpperCase()];
-    const step = Math.min(70, 940 / chars.length);
-    c.font = sized(d.font, step * 0.85);
-    c.textAlign = "center";
-    c.fillStyle = d.accent;
-    chars.forEach((ch, i) => c.fillText(ch, 105, 220 + i * step));
-  } else {
-    c.save();
-    c.translate(210, 200);
-    c.rotate(Math.PI / 2); // x runs down the spine, y runs right to left
-    if (d.spine === "cast") {
-      label(c, item.cast?.join("  ·  ").toUpperCase() ?? "", 470, 60, 20, d.text, "center", DISPLAY, 900);
-      title(c, d, item.title, 90, 85, 760, 70);
-    } else {
-      title(c, d, item.title, 90, 60, 760, 90);
-    }
-    c.restore();
-  }
-
-  if (item.rating) badge(c, item.rating, 70, 1220, 70, d.accent);
-  if (item.studio) label(c, item.studio.toUpperCase(), 105, 1345, 22, d.text, "center", DISPLAY, 180);
 }
 
 function wear(c: Ctx, w: number, h: number, rand: () => number) {
@@ -325,13 +213,12 @@ export function makeCoverTexture(item: VhsCarouselItem, images: HTMLImageElement
     };
     face(0, 810, () => front(c, item, art, d));
     face(810, 810, () => back(c, item, stills, art, d, rand));
-    face(1620, 210, () => spine(c, item, d, art));
-    face(1830, 218, () => spine(c, item, d, art));
+    face(1620, 210, () => spine(c, d, art));
+    face(1830, 218, () => spine(c, d, art));
 
     // top cap only; the bottom is left black
     c.fillStyle = d.paper;
     c.fillRect(0, 1402, 810, 220);
-    title(c, d, item.title, 155, 1477, 500, 70);
     texture.needsUpdate = true;
   };
 
