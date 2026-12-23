@@ -35,3 +35,5 @@
 .power__note { right: auto; left: calc(100% - 115px); }
 
 @media (prefers-reduced-motion: reduce) { .power__knob { transition: none; } }
+
+.power .power__knob { scale: 0.85; }

@@ -402,7 +402,7 @@ function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, o
     const compact = W < 768; // phones: one sleeve in focus, neighbours peek in from the sides
     const m = motionOn() && !compact ? 1 : 0; // phones: no tilt, sleeves face the camera
     const ease = 1 - Math.exp(-Math.min(dt, 0.05) * 10);
-    const side0 = compact ? Math.min(0.53 * W, 0.34 * H) : Math.min(BASE * W, 0.66 * H); // phones: smaller, clears the intro text
+    const side0 = compact ? Math.min(0.49 * W, 0.31 * H) : Math.min(BASE * W, 0.66 * H); // phones: clears the intro text
     let busy = false;
 
     for (let i = 0; i < n; i++) {
@@ -436,7 +436,7 @@ function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, o
       const k = (state.camera.position.z - z) / state.camera.position.z;
       const s = -o; // steps to the left of centre
       const x = compact ? o * 0.72 * W : o >= 0 ? XA * f * W : -(side0 * (s - (GROW_L * s * s) / 2) + GAP_L * W * s);
-      const y = compact ? H / 2 - 0.63 * H : H / 2 - (Y0 - (o >= 0 ? YP : YN) * f) * H; // 0.63 sits between the intro text and the title block
+      const y = compact ? H / 2 - 0.64 * H : H / 2 - (Y0 - (o >= 0 ? YP : YN) * f) * H; // 0.64 sits between the intro text and the title block
       g.position.set((x + (1 - p) * INTRO_X * W) * k, y * k, z);
       g.scale.setScalar((k * side0 * (compact ? 1 : Math.max(0.2, 1 + (o >= 0 ? GROW : GROW_L) * o))) / 2);
 

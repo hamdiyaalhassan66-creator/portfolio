@@ -59,9 +59,9 @@ const tapeHeight = (s: { width: number; height: number }) =>
 function wheelOf(s: { width: number; height: number }) {
   const h = s.height - 2 * BLEED;
   const phone = s.width < 768;
-  const size = phone ? s.width * 0.56 : Math.min(s.width * 0.27, h * 0.52);
+  const size = phone ? s.width * 0.51 : Math.min(s.width * 0.27, h * 0.52);
   const gap = phone ? s.width * 0.735 : size * 1.2; // phones: same spacing as before
-  return { tape: size * 1.25, gap, radius: gap / Math.sin(WHEEL_STEP), lift: phone ? 0 : h * WHEEL_LIFT };
+  return { tape: size * 1.25, gap, radius: gap / Math.sin(WHEEL_STEP), lift: phone ? -h * 0.01 : h * WHEEL_LIFT }; // unchanged, keeps it low
 }
 
 const MODEL = "/models/vhs-box.glb";
