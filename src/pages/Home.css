@@ -74,7 +74,7 @@ body:has(.works) .header {
   contain: layout paint;
 }
 .work:has(.work__name a:focus-visible) {
-  outline: 2px solid #1046F9;
+  outline: 2px solid #1F1313;
   outline-offset: -2px;
 }
 
@@ -271,7 +271,8 @@ body:has(.works) .header {
   align-items: center;
   gap: 4px;
   height: 28px;
-  padding: 0 4px;
+  width: fit-content;
+  padding: 0;
   border: 0;
   background: #E6E2DF;
   color: #1F1313;

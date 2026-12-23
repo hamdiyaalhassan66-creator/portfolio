@@ -64,7 +64,7 @@ body:has(.is-dark) .header__logo-img--light { display: block; }
   background: #E6E2DF;
   color: #1F1313;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
   font: 500 var(--nav-size)/var(--nav-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
@@ -265,7 +265,7 @@ body:has(.is-dark) .header__logo-img--light { display: block; }
     background: #E6E2DF;
     color: #1F1313;
     text-decoration: none;
-    text-transform: uppercase;
+    text-transform: none;
     font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
     letter-spacing: var(--title-ls);
     touch-action: manipulation;

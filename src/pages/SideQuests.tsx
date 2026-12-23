@@ -30,6 +30,7 @@ const ZOOM_DEFAULT: Record<Bp, number> = { phone: 1, tablet: 0, desktop: 0 }; //
 const MORPH = 900; // ms, how long tiles glide when the style changes (keep in sync with the CSS)
 const NAV_H = 50; // px, height of the site nav including the hanging tab; tweak if it differs
 const TOP = NAV_H + 40; // the thumbnails start 40px below the nav
+const ROW_GAP = 48; // px between Grid rows, same as --rg in the CSS
 
 const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`);
 const srcSet = (src: string) => [240, 360, 480, 720, 1080].map((w) => `${sized(src, w)} ${w}w`).join(", ");
@@ -82,7 +83,7 @@ function tileY(it: Item, view: View, W: number, _H: number, cols: number) {
     const gap = Math.min(8, Math.max(4, cw * 0.05)); // same as --gap in the CSS
     const gw = cw - gap;
     const h = 43 + Math.min(gw / it.ar, gw * 1.5); // the tile's own height, same as the CSS
-    return TOP + (it.ry ?? 0) * gw + it.y * (43 + gap) + h / 2;
+    return TOP + (it.ry ?? 0) * gw + it.y * (43 + ROW_GAP) + h / 2;
   }
   return TOP + it.y * (W / cols);
 }
@@ -335,6 +336,22 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
     setTab(t);
   };
 
+  // number keys pick a category, Q W pick a view
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (lb || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
+
+      const t = TABS[Number(e.key) - 1];
+      if (t) return pickTab(t);
+
+      const v = VIEWS[["q", "w"].indexOf(e.key.toLowerCase())];
+      if (v) pick(v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   // Grid curves at the left and right edges as much as at the top and bottom
   useLayoutEffect(() => {
     warpState.side = view === "Grid" ? BEND_X_GRID : BEND_X;
@@ -525,10 +542,11 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       </button>
       {catOpen && (
         <ul className="sq__list" id="sq-cat-list" ref={catRef} aria-label="Filter projects">
-          {TABS.map((t) => (
+          {TABS.map((t, i) => (
             <li key={t}>
               <button
                 type="button"
+                aria-keyshortcuts={String(i + 1)}
                 className={"sq__tab" + (t === tab ? " is-on" : "")}
                 aria-pressed={t === tab}
                 onClick={() => { pickTab(t); setCatOpen(false); }}
@@ -549,10 +567,11 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
       </button>
       {viewOpen && (
         <ul className="sq__list" id="sq-view-list" ref={viewRef} aria-label="Showcase style">
-          {VIEWS.map((v) => (
+          {VIEWS.map((v, i) => (
             <li key={v}>
               <button
                 type="button"
+                aria-keyshortcuts={["Q", "W"][i]}
                 className={"sq__tab" + (v === view ? " is-on" : "")}
                 aria-pressed={v === view}
                 onClick={() => { pick(v); setViewOpen(false); }}

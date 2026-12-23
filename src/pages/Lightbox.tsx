@@ -118,8 +118,8 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
     );
     timer.current = window.setTimeout(onClose, 540);
   };
-  const act = useRef({ go, close, info });
-  act.current = { go, close, info };
+  const act = useRef({ go, close, info, goProject });
+  act.current = { go, close, info, goProject };
 
   // keys, focus and scroll blocking (no scrollbar toggling, so the page behind never shifts)
   useEffect(() => {
@@ -135,6 +135,8 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
       if (e.key === "Escape") act.current.info ? setInfo(false) : act.current.close();
       else if (e.key === "ArrowRight") act.current.go(1);
       else if (e.key === "ArrowLeft") act.current.go(-1);
+      else if (["q", "w"].includes(e.key.toLowerCase()) && many && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
+        act.current.goProject(e.key.toLowerCase() === "q" ? -1 : 1);
       else if (e.key === "Tab" && el) {
         const f = Array.from(el.querySelectorAll<HTMLElement>("button:not([tabindex='-1'])"));
         if (!f.length) return;
@@ -334,11 +336,8 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
           <InfoButton open={info} controls="lb-info-panel" onClick={() => setInfo((v) => !v)} />
         </div>
         <div className="lb__right">
-          <button type="button" className="ibtn" onClick={close}>
+          <button type="button" className="ibtn lb__close" aria-keyshortcuts="Escape" onClick={close}>
             <span>Close</span>
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3.3 2.2 8 6.9l4.7-4.7 1.1 1.1L9.1 8l4.7 4.7-1.1 1.1L8 9.1l-4.7 4.7-1.1-1.1L6.9 8 2.2 3.3z" fill="currentColor" />
-            </svg>
           </button>
         </div>
       </div>
@@ -393,13 +392,13 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
 
       {many && (
         <div className="lb__bottom">
-          <button type="button" className="ibtn" onClick={() => goProject(-1)}>
+          <button type="button" className="ibtn lb__prev" aria-keyshortcuts="Q" onClick={() => goProject(-1)}>
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M14 7.2H4.6l3.6-3.6L7.1 2.5 1.6 8l5.5 5.5 1.1-1.1-3.6-3.6H14z" fill="currentColor" />
             </svg>
             <span>Previous project</span>
           </button>
-          <button type="button" className="ibtn" onClick={() => goProject(1)}>
+          <button type="button" className="ibtn lb__next" aria-keyshortcuts="W" onClick={() => goProject(1)}>
             <span>Next project</span>
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M2 7.2h9.4L7.8 3.6l1.1-1.1L14.4 8l-5.5 5.5-1.1-1.1 3.6-3.6H2z" fill="currentColor" />

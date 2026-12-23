@@ -33,7 +33,7 @@
   flex: none;
 }
 .ibtn:focus-visible {
-  outline: 2px solid #1046F9;
+  outline: 2px solid #1F1313;
   outline-offset: 2px;
 }
 
@@ -88,15 +88,15 @@ html:has(.detail) {
 .detail .detail__back {
   position: fixed; /* same as the View button on the Work page */
   top: var(--nav-bottom); /* right under the active Work tab */
-  left: calc(8px + (100% - 8px) * 0.1835); /* the Work tab's left edge: the nav is 8px in from the left and starts 18.35% across the rest */
+  left: calc(3px + (100% - 8px) * 0.1835); /* lines up with the Work tab's left edge */
   z-index: 8;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
 }
 .detail__titlerow {
   display: flex;
-  flex-direction: row;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -337,7 +337,7 @@ html:has(.detail) {
   max-height: none;
   height: auto;
   overflow: visible;
-  padding-block: 72px 0; /* top clears the blur edge, no bottom space */
+  padding-block: 72px calc(160px + env(safe-area-inset-bottom, 0px)); /* the last lines scroll clear of the blur edge and Close */
 }
 .info__close {
   position: fixed;
@@ -440,4 +440,16 @@ html:has(.detail) {
 @media (prefers-reduced-motion: reduce) {
   .upnext,
   .upnext__fill { transition: none; }
+}
+
+.info__close svg { display: none; }
+
+@media not all and (pointer: coarse) {
+  .info__close::after {
+    content: "Esc";
+    margin-left: 6px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+  }
 }

@@ -60,7 +60,13 @@
   align-items: flex-start;
 }
 
-.lore__back,
+.lore__back {
+  white-space: nowrap;
+  text-decoration: none;
+  font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
+  letter-spacing: -0.3px;
+}
+
 .lore__cat-btn,
 .lore__cat-menu button {
   display: flex;
@@ -74,19 +80,13 @@
   letter-spacing: -0.3px;
 }
 
-.lore__back {
-  gap: 4px;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
 .lore__cat { position: relative; }
 
 .lore__cat-btn {
   justify-content: flex-end;
   gap: 4px;
-  width: max-content;
-  padding: 0 4px;
+  width: fit-content;
+  padding: 0;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -107,14 +107,14 @@
 
 .lore__cat-menu button {
   justify-content: flex-end;
-  padding: 0 4px;
+  width: fit-content;
+  padding: 0;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .lore__cat-menu button[aria-pressed="true"] { background: #BEFF00; }
 
-.lore__back:focus-visible,
 .lore__cat-btn:focus-visible,
 .lore__cat-menu button:focus-visible {
   outline: 2px solid #1F1313;
@@ -235,7 +235,8 @@ a.lore__creator {
   justify-content: center;
   gap: 2px;
   height: 28px;
-  padding: 0 7px;
+  width: fit-content;
+  padding: 0;
   background: #BEFF00;
   border: 0;
   cursor: pointer;
@@ -329,7 +330,8 @@ body:has(.lore) .header__logo { background: transparent; }
 .lore__filmmode { position: absolute; z-index: 2000; right: 0; bottom: 0; display: flex; }
 .lore__filmmode button {
   height: 28px;
-  padding: 0 7px;
+  width: fit-content;
+  padding: 0;
   border: 0;
   background: #E6E2DF;
   color: #1F1313;
@@ -351,3 +353,9 @@ body:has(.gallery) .header__logo .header__logo-img--light { display: block; }
 .lore:has(.gallery__switch[aria-checked="true"]) .lore__text { color: #1F1313; }
 body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img--dark { display: block; }
 body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img--light { display: none; }
+
+.lore .vhs__modes button {
+  width: fit-content;
+  min-width: 0;
+  padding-inline: 0;
+}

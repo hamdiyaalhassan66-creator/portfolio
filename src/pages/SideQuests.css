@@ -100,12 +100,13 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   --cw: calc((100vw - var(--gx) * 2) / var(--cols)); /* cell width, the script then sets the exact value */
   --gap: clamp(4px, calc(var(--cw) * 0.05), 8px); /* space between tiles */
   --gw: calc(var(--cw) - var(--gap)); /* every image is this wide */
+  --rg: 48px; /* space between rows, keep in sync with ROW_GAP in SideQuests.tsx */
   --lab: 43px; /* 21px name + 8px gap + 14px number chip, all above the image */
-  height: calc(var(--top) + var(--hk) * var(--gw) + var(--h) * (var(--lab) + var(--gap)) - var(--gap)); /* each row is as tall as its tallest image, and nothing is left under the last row */
+  height: calc(var(--top) + var(--hk) * var(--gw) + var(--h) * (var(--lab) + var(--rg)) - var(--rg)); /* each row is as tall as its tallest image, and nothing is left under the last row */
 }
 .sq__field[data-view="Grid"] .sq__tile {
   left: calc(var(--x) * var(--cw));
-  top: calc(var(--top) + var(--ry) * var(--gw) + var(--y) * (var(--lab) + var(--gap))); /* tiles hang from the top of their row, which starts right under the tallest image above it */
+  top: calc(var(--top) + var(--ry) * var(--gw) + var(--y) * (var(--lab) + var(--rg)));
   width: calc(var(--gw) + var(--gap) * clamp(0, var(--x) - var(--cols) + 2, 1)); /* the last column also covers the gap, so nothing is left on the right */
   height: calc(var(--lab) + min(var(--gw) / var(--ar, 0.8), var(--gw) * 1.5)); /* the image's own ratio, capped at 2:3 */
   translate: none;
@@ -223,7 +224,8 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   align-items: center;
   gap: 4px;
   height: 28px;
-  padding: 0 4px;
+  width: fit-content;
+  padding: 0;
   border: 0;
   background: #E6E2DF;
   color: #1F1313;
@@ -460,32 +462,35 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   padding: 0 4px;
   background: rgba(252, 248, 245, 0.2);
 }
-.sqi__close {
+.sqi .sqi__close {
   position: fixed;
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   translate: -50% 0;
   z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  background: #E6E2DF;
-  color: #1F1313;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
 }
-.sqi__close span { text-decoration: underline; }
-.sqi__close svg { width: 0.8em; height: 0.8em; flex: none; }
-.sqi__close:focus-visible { outline: 2px solid #1046F9; outline-offset: 2px; }
-@media (hover: hover) {
-  .sqi__close:hover { background: #DAD5D1; }
+@media not all and (pointer: coarse) {
+  .sqi__close::after {
+    content: "Esc";
+    margin-left: 6px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+  }
 }
 @media (max-width: 600px) {
   .sqi__section { flex-direction: column; gap: 12px; }
   .sqi__sub { align-self: flex-start; flex: none; width: min(216px, 100%); }
   .sqi__body { width: 100%; }
+}
+
+/* shortcut hints, not on touch screens */
+@media not all and (pointer: coarse) {
+  .sq__tab[aria-keyshortcuts]::after {
+    content: attr(aria-keyshortcuts);
+    margin-left: 2px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+  }
 }

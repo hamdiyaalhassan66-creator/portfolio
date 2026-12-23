@@ -8,6 +8,7 @@ import { readParam, writeParam } from "../components/urlState";
 import { useSeo } from "../components/useSeo";
 import { vhsItems } from "../data/vhs";
 import { bookItems } from "../data/books";
+import "./InfoButton.css";
 const BookShelf = lazy(() => import("../components/BookShelf"));
 const MusicDeck = lazy(() => import("../components/MusicDeck"));
 const CinemaView = lazy(() => import("../components/CinemaView"));
@@ -145,11 +146,11 @@ export default function Lore() {
       <h1 className="sr-only">The Lore: Hamdiya Alhassan's music, films, books and photos</h1>
 
       <div className="lore__subnav">
-        <Link to="/info" className="lore__back" aria-label="Back to info">
+        <Link to="/info" className="ibtn lore__back" aria-label="Back to info">
           <svg width="5" height="12" viewBox="3.25 0 5 12" aria-hidden="true">
             <path d="M7.5 2.5L4 6l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-          Back<span className="lore__back-long"> to info</span>
+          <span>Back<span className="lore__back-long"> to info</span></span>
         </Link>
 
         <div

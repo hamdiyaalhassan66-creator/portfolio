@@ -73,7 +73,7 @@ html.lb-open body {
   z-index: 4;
   top: env(safe-area-inset-top, 0px);
   left: calc(8px + env(safe-area-inset-left, 0px));
-  right: calc(8px + env(safe-area-inset-right, 0px) - var(--sbw, 0px)); /* --sbw cancels the page's reserved scrollbar gutter */
+  right: calc(env(safe-area-inset-right, 0px) - var(--sbw, 0px)); /* --sbw cancels the page's reserved scrollbar gutter */
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -89,12 +89,12 @@ html.lb-open body {
 }
 .lb__id {
   display: flex;
-  align-items: flex-end;
-  gap: 0.25em;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  background: #BEFF00;
   text-transform: none;
   white-space: nowrap;
 }
@@ -104,13 +104,14 @@ html.lb-open body {
   text-overflow: ellipsis;
   padding-bottom: 0.2em; /* room for descenders inside the clip... */
   margin-bottom: -0.2em; /* ...without changing the strip's height */
-  font: 500 clamp(20px, calc(32 * var(--u)), 40px)/0.94 var(--font-sans);
-  letter-spacing: -0.04em;
+  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
+  letter-spacing: var(--title-ls);
+  max-width: 100%;
 }
 .lb__cat {
   flex: none;
-  font: 500 clamp(20px, calc(32 * var(--u)), 40px)/0.94 var(--font-sans);
-  letter-spacing: -0.01em;
+  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
+  letter-spacing: var(--title-ls);
   color: rgba(31, 19, 19, 0.5);
 }
 .lb__right {
@@ -126,36 +127,12 @@ html.lb-open body {
   width: 48px;
   text-align: center;
   white-space: nowrap;
-  mix-blend-mode: difference;
-  color: #fff; /* with difference, white inverts whatever is behind it */
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
+  color: #1F1313;
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
+  text-transform: none;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
-}
-
-/* the Info button's own look from InfoButton.css, only the size is set here (17px text, 16px icon) */
-.lb .ibtn {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: var(--body-lh);
-  min-height: 0; /* cancels the 28px from InfoButton.css */
-  padding: 0;
-  border-radius: 0;
-  background: #E6E2DF;
-  color: #1F1313;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-  text-transform: none;
-}
-.lb .ibtn svg {
-  width: 16px;
-  height: 16px;
-  margin-bottom: 1px;
-}
-@media (hover: hover) {
-  .lb .ibtn:hover { background: #DAD5D1; }
 }
 .lb__panel {
   display: flex;
@@ -186,7 +163,7 @@ html.lb-open body {
   z-index: 3;
   inset: 0 auto var(--strip) 0; /* stops above the filmstrip */
   box-sizing: border-box;
-  padding: 72px 0 24px; /* clears the name and Info chip on top, and Previous / Next project below */
+  padding: 104px 0 24px; /* clears the name, type and Info chip on top, and Previous / Next project below */
   width: 100%;
   display: grid;
   place-items: center; /* centred horizontally and vertically */
@@ -284,7 +261,7 @@ html.lb-open body {
   pointer-events: none;
 }
 
-.lb button:focus-visible {
+.lb button:not(.ibtn):focus-visible {
   outline: 2px solid var(--blue, #BEFF00);
   outline-offset: -2px;
 }
@@ -303,11 +280,6 @@ html.lb-open body {
   .lb__left { max-width: calc(50% - 44px); } /* never runs into the centered counter */
   .lb__bg { filter: blur(12px); } /* cheaper on phone GPUs */
   .lb__stage { padding: 64px 0 16px; }
-}
-
-/* small phones: the category drops out, the name keeps the room */
-@media (max-width: 420px) {
-  .lb__cat { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -331,4 +303,26 @@ video.lb__img { width: 100%; height: 100%; object-fit: contain; background: #1F1
     text-overflow: clip;
     white-space: normal;
   }
+}
+
+/* phones and tablets: Previous / Next sit above the filmstrip */
+@media (max-width: 1024px) {
+  .lb__bottom { bottom: calc(var(--strip) + 8px + env(safe-area-inset-bottom, 0px)); }
+  .lb__stage { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); } /* keeps the image clear of the buttons */
+}
+
+/* shortcut hints, not on touch screens */
+@media not all and (pointer: coarse) {
+  .lb__close::after,
+  .lb__prev::after,
+  .lb__next::after {
+    margin-left: 6px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+    text-transform: none;
+  }
+  .lb__close::after { content: "Esc"; }
+  .lb__prev::after { content: "Q"; }
+  .lb__next::after { content: "W"; }
 }

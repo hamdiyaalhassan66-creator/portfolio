@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Project } from "./SideQuests";
+import "./InfoButton.css";
 
 // the Info overlay shared by Grid, Snap and the slideshow
 export default function InfoOverlay({ project, onClose }: { project: Project; onClose: () => void }) {
@@ -24,8 +25,9 @@ export default function InfoOverlay({ project, onClose }: { project: Project; on
           e.preventDefault(); // Close is the only control
           closeRef.current?.focus();
         }
-        // keeps the slideshow behind from reacting; Escape still passes through
-        if (["Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) e.stopPropagation();
+        if (e.key === "Escape") onClose();
+        // keeps the slideshow behind from reacting
+        if (["Tab", "Escape", "ArrowLeft", "ArrowRight", "q", "Q", "w", "W"].includes(e.key)) e.stopPropagation();
       }}
       onPointerDown={(e) => e.stopPropagation()} // a swipe or tap here never moves the slideshow behind
       onPointerUp={(e) => e.stopPropagation()}
@@ -60,11 +62,8 @@ export default function InfoOverlay({ project, onClose }: { project: Project; on
         )}
       </div>
 
-      <button type="button" ref={closeRef} className="sqi__close" onClick={onClose}>
+      <button type="button" ref={closeRef} className="ibtn sqi__close" aria-keyshortcuts="Escape" onClick={onClose}>
         <span>Close</span>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M4 4l8 8M12 4l-8 8" />
-        </svg>
       </button>
     </div>
   );
