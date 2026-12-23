@@ -1,0 +1,62 @@
+.sqi.sqi--recs { z-index: 2002; }
+
+.recs-chips { display: flex; flex-wrap: wrap; gap: 2px; }
+.recs-chip {
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  background: #E6E2DF;
+  color: #1F1313;
+  cursor: pointer;
+  font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
+  letter-spacing: -0.3px;
+}
+.recs-chip[aria-pressed="true"] { background: #BEFF00; }
+
+.recs-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 0;
+  background: #E6E2DF;
+  color: #1F1313;
+  font: 500 16px/20px var(--font-sans, "Archivo", sans-serif); /* 16px stops iPhones zooming in */
+  resize: vertical;
+}
+.recs-chip:focus-visible,
+.recs-input:focus-visible,
+.recs-send:focus-visible { outline: 2px solid #BEFF00; outline-offset: 2px; }
+.recs-send { margin-top: 16px; }
+.recs-send:disabled { opacity: 0.5; cursor: default; }
+
+.sqi--recs .recs__list { margin: 16px 0 0; padding: 0; list-style: none; }
+.sqi--recs .recs__item { display: flex; flex-direction: column; padding-block: 12px; border-top: 1px solid #E6E2DF; }
+.sqi--recs .recs__item-kind,
+.sqi--recs .recs__item-by { opacity: 0.65; font-size: 13px; }
+
+/* space between the form fields */
+/* all screens: just a gap between blocks */
+.sqi.sqi--recs form .sqi__section { margin-bottom: 8px !important; }
+
+/* phones: label sits directly on its field */
+@media (max-width: 599px) {
+  .sqi.sqi--recs form .sqi__section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0 !important;
+    margin-bottom: 16px !important;
+  }
+  .sqi.sqi--recs form .sqi__sub {
+    align-self: flex-start;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .sqi.sqi--recs form .sqi__body {
+    margin: 0 !important;
+    padding-top: 0 !important;
+  }
+}
+.sqi.sqi--recs .recs-input { display: block; }
+.sqi.sqi--recs .recs-send { margin-top: 8px; }

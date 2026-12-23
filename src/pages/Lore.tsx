@@ -83,24 +83,19 @@ export default function Lore() {
 
   const items = getItems(category);
   const active = items[activeIndex];
-  const [use3d, setUse3d] = useState(() => window.innerWidth >= 768 || !!readParam("deck"));
-  const poster = !use3d && category !== "films" && category !== "books" && active && (
-    <button
-      type="button"
-      className="lore__poster is-round"
-      aria-label="Load the 3D collection"
-      onClick={() => setUse3d(true)}
-    >
+  // shown only while the 3D player downloads
+  const poster = active && (
+    <div className="lore__poster is-round" aria-hidden="true">
       <img
         src={active.image.replace(/\.png$/, "-sm.webp")}
-        alt={`${active.title} cover`}
+        alt=""
         fetchPriority="high"
         onError={(e) => {
           e.currentTarget.onerror = null;
           e.currentTarget.src = active.image; // no small copy yet
         }}
       />
-    </button>
+    </div>
   );
 
   function selectCategory(next: LoreCategory) {
@@ -208,12 +203,10 @@ export default function Lore() {
         <Suspense fallback={null}>
           <BookShelf items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
-      ) : use3d ? (
-        <Suspense fallback={null}>
+      ) : (
+        <Suspense fallback={poster}>
           <MusicDeck items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
-      ) : (
-        poster
       )}
       </section>
 
@@ -267,7 +260,7 @@ export default function Lore() {
       )}
 
       <button type="button" className="lore__recs" onClick={() => setRecsOpen(true)}>
-        Leave a recommendation
+        Your recommendation
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M4.5 2.5L8 6 4.5 9.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
