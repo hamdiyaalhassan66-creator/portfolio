@@ -1035,7 +1035,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
   const onChangeRef = useRef(onChange);
   const onOpenRef = useRef(onOpen);
   const [focused, setFocused] = useState(false);
-  const [light, setLight] = useState(0);
+  const [light, setLight] = useState(1);
   const [gyro, setGyro] = useState(false);
   const [canGyro] = useState(
     () => "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches && motionOn()

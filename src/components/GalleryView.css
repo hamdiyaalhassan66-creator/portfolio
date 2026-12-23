@@ -86,3 +86,12 @@
 }
 
 .gallery.cinema .vhs__modes { bottom: 0; }
+
+@media (max-width: 767px) {
+  .gallery__switch {
+    right: 8px;
+    width: 48px;
+    height: 48px;
+    padding: 9px;
+  }
+}

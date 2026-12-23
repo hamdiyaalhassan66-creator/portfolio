@@ -121,13 +121,13 @@ export default function PlayerPower({ item, onPowerChange }: Props) {
           else if (preview === undefined) unlock();
         }}
       />
-      {preview && (
+      {on && preview && (
         <a className="power__store" href={preview.link} target="_blank" rel="noreferrer">
           <img src="/badges/apple-music.svg" alt={`Listen to ${preview.track} on Apple Music`} />
         </a>
       )}
       <span className="power__note" aria-live="polite">
-        {preview ? "Provided courtesy of iTunes" : on && preview === null ? "No preview for this one" : ""}
+      {!on ? "" : preview ? "Provided courtesy of iTunes" : preview === null ? "No preview for this one" : ""}
       </span>
     </div>
   );
