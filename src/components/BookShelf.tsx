@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject, type RefObject } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -16,6 +16,9 @@ const HARDCOVERS = new Set(["Grid Systems in Graphic Design"]);
 // every manhwa borrows this book's 3D shape
 const MANHWA_SHAPE = "Weak Hero";
 const WHEEL_STEP = 0.17; // flatter than the music wheel, books are tall
+const PAD_TOP = 130; // px gap under the header and top buttons
+const PAD_BOTTOM = 130; // px gap above the caption and tabs
+const PHONE_SHELF_WIDTH = 2.1; // lower = bigger books on small phones
 
 // swaps the paperback cover for boards + spine
 // texture layout in px: back 782 | spine 120 | front 782, all 1099 tall
@@ -66,9 +69,11 @@ type BooksProps = Props & {
   pos: MutableRefObject<number>;
   spin: MutableRefObject<number>;
   onSelect: (i: number) => void;
+  scroller: RefObject<HTMLDivElement | null>;
+  onScrollHeight: (px: number) => void;
 };
 
-function Books({ items, activeIndex, floating, pos, opened, spin, onSelect }: BooksProps) {
+function Books({ items, activeIndex, onChange, floating, pos, opened, spin, onSelect, scroller, onScrollHeight }: BooksProps) {
   const gltf = useLoader(GLTFLoader, MODEL);
   const { size, camera, invalidate, gl } = useThree();
   const groups = useRef<(THREE.Group | null)[]>([]);
@@ -116,12 +121,14 @@ function Books({ items, activeIndex, floating, pos, opened, spin, onSelect }: Bo
       const bh = Math.max(...books.map((b) => b.dim.y));
       // visible height: the centre book takes at most 62% of the height and 72% of the width
       const h = Math.max(bh / 0.62, bw / (0.72 * aspect));
-      return { spots: [], planks: [], w: h * aspect, h, radius: (bw * 1.35) / Math.sin(WHEEL_STEP) };
+      return { spots: [], planks: [], w: h * aspect, h, radius: (bw * 1.35) / Math.sin(WHEEL_STEP), topY: 0, bottomY: 0 };
     }
-    const per = aspect > 1.3 ? 6 : aspect > 0.8 ? 4 : 3;
+    const vw = window.innerWidth;
+    const small = vw < 400;
+    const per = small ? 2 : vw <= 850 ? 3 : vw <= 1024 ? 4 : 5;
     const rows = Math.ceil(books.length / per);
     const top = (rows - 1) / 2;
-    const shift = (row: number) => (row % 2 ? 0.12 : -0.12);
+    const shift = (row: number) => (row % 2 ? 0.08 : -0.08);
     const spots = books.map((_, i) => {
       const row = Math.floor(i / per);
       const open = i === activeIndex;
@@ -133,17 +140,35 @@ function Books({ items, activeIndex, floating, pos, opened, spin, onSelect }: Bo
       };
     });
     const planks = Array.from({ length: rows }, (_, row) => ({ x: shift(row), y: (top - row) * 1.25 - 0.52, w: per * 0.8 + 0.1 }));
-    return { spots, planks, w: per * 0.8 + 0.4, h: rows * 1.25 - 0.05, radius: 0 };
-  }, [books, activeIndex, floating, aspect]);
+    const topY = top * 1.25 - 0.5 + Math.max(...books.map((b) => b.dim.y));
+    const bottomY = -top * 1.25 - 0.54;
+    return { spots, planks, w: small ? PHONE_SHELF_WIDTH : per * 0.8 + 0.3, h: rows * 1.25 - 0.05, radius: 0, topY, bottomY };
+  }, [books, activeIndex, floating, aspect, size.width]);
 
-  // fit the layout to the screen
+  // fit to width, then let the page scroll through the shelves
   useEffect(() => {
     const t = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const dist = floating ? Math.max(layout.h / (2 * t), layout.w / (2 * t * aspect)) + 0.35 : layout.h / (2 * t);
-    camera.position.set(0, 0, dist);
-    camera.lookAt(0, 0, 0);
-    invalidate();
-  }, [layout, aspect, floating, camera, invalidate]);
+    if (!floating) {
+      camera.position.set(0, 0, layout.h / (2 * t));
+      camera.lookAt(0, 0, 0);
+      onScrollHeight(0);
+      invalidate();
+      return;
+    }
+    const el = scroller.current;
+    const ppu = Math.min(size.width / layout.w, size.height / 2.6); // px per world unit
+    const total = PAD_TOP + (layout.topY - layout.bottomY) * ppu + PAD_BOTTOM;
+    onScrollHeight(Math.max(0, total - size.height));
+    const place = () => {
+      const y = layout.topY + (PAD_TOP - size.height / 2 - (el?.scrollTop ?? 0)) / ppu;
+      camera.position.set(0, y, size.height / ppu / (2 * t));
+      camera.lookAt(0, y, 0);
+      invalidate();
+    };
+    place();
+    el?.addEventListener("scroll", place, { passive: true });
+    return () => el?.removeEventListener("scroll", place);
+  }, [layout, floating, size.width, size.height, camera, invalidate, scroller, onScrollHeight]);
 
   useFrame((_, dt) => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,7 +204,7 @@ function Books({ items, activeIndex, floating, pos, opened, spin, onSelect }: Bo
           sc = Math.min(((phone ? 0.42 : 0.68) * h) / dim.y, (0.6 * h * aspect) / dim.z);
           to = {
             x: phone ? 0 : -0.18 * h * aspect,
-            y: (phone ? 0.14 * h : 0) - (dim.y * sc) / 2,
+            y: camera.position.y + (phone ? 0.14 * h : 0) - (dim.y * sc) / 2,
             z,
             ry: -Math.PI / 2 + spin.current,
           };
@@ -228,6 +253,7 @@ function Books({ items, activeIndex, floating, pos, opened, spin, onSelect }: Bo
           onPointerOver={(e) => {
             e.stopPropagation();
             point(i);
+            if (floating && !opened && e.pointerType === "mouse" && i !== activeIndex) onChange(i);
           }}
           onPointerOut={() => point(-1)}
         >
@@ -249,9 +275,12 @@ export default function BookShelf(props: Props) {
   const [view, setView] = useState(() => (readParam("books") === "floating" ? "floating" : "wheel"));
   const [opened, setOpened] = useState(false);
   useEffect(() => writeParam("books", view === "floating" ? view : null), [view]);
-  useEffect(() => setOpened(false), [view]);
-
   const root = useRef<HTMLDivElement>(null);
+  const [extra, setExtra] = useState(0);
+  useEffect(() => {
+    setOpened(false);
+    if (root.current) root.current.scrollTop = 0;
+  }, [view]);
   const pos = useRef(activeIndex);
   const spin = useRef(0);
   const invalidate = useRef<() => void>(() => {});
@@ -362,17 +391,27 @@ export default function BookShelf(props: Props) {
 
   return (
     <>
-      <div className="vhs books" ref={root} tabIndex={0} role="region" aria-label={`Books, showing ${book?.title ?? ""}. Use the arrow keys to browse, Enter to open, Escape to close.`} onKeyDown={onKeyDown}>
+      <div className={view === "floating" ? "vhs books is-floating" : "vhs books"} ref={root} tabIndex={0} role="region" aria-label={`Books, showing ${book?.title ?? ""}. Use the arrow keys to browse, Enter to open, Escape to close.`} onKeyDown={onKeyDown}>
         <div className={opened ? "vhs__backdrop is-on" : "vhs__backdrop"} style={{ backgroundImage: `url("${book?.image}")` }} aria-hidden="true" />
 
-        <Canvas flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: FOV }} onCreated={(s) => { invalidate.current = s.invalidate; }} onPointerMissed={() => setOpened(false)}>
-          <Suspense fallback={null}>
-            <Books {...props} floating={view === "floating"} pos={pos} spin={spin} opened={opened} onSelect={(i) => (opened ? setOpened(false) : open(i))} />
-          </Suspense>
-        </Canvas>
+        <div className="books__stage">
+          <Canvas flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: FOV }} onCreated={(s) => { invalidate.current = s.invalidate; }} onPointerMissed={() => setOpened(false)}>
+            <Suspense fallback={null}>
+              <Books {...props} floating={view === "floating"} pos={pos} spin={spin} opened={opened} scroller={root} onScrollHeight={setExtra} onSelect={(i) => (opened ? setOpened(false) : open(i))} />
+            </Suspense>
+          </Canvas>
+        </div>
+        <div style={{ height: extra }} aria-hidden="true" />
 
-        {opened && book && <EntryOverlay item={book} onClose={() => setOpened(false)} />}
+        {opened && book && <EntryOverlay item={book} isBook onClose={() => setOpened(false)} />}
       </div>
+
+      {view === "floating" && !opened && (
+        <>
+          <div className="books__blur books__blur--top" aria-hidden="true" />
+          <div className="books__blur books__blur--bottom" aria-hidden="true" />
+        </>
+      )}
 
       <div className="vhs__modes" role="group" aria-label="View">
         {["wheel", "floating"].map((v) => (

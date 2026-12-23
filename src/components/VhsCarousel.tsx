@@ -44,6 +44,7 @@ const NOOP_API: Api = { toggleCentre: noop, open: noop, close: noop, setView: no
 const WHEEL_STEP = 0.245; // same curve as the music wheel
 const WHEEL_LIFT = 0.04;
 const TAPE_SIZE = 0.78; // overall size: 1 = full, lower = smaller
+const PHONE_COVER = 1.15; // phone cover view boost, 1 = no change
 const OFFSET: [number, number] = [0, 0.07]; // move the tapes: [x, y] in tape heights (+x right, +y up)
 const TAU = Math.PI * 2;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -59,9 +60,10 @@ const tapeHeight = (s: { width: number; height: number }) =>
 function wheelOf(s: { width: number; height: number }) {
   const h = s.height - 2 * BLEED;
   const phone = s.width < 768;
-  const size = phone ? s.width * 0.51 : Math.min(s.width * 0.27, h * 0.52);
-  const gap = phone ? s.width * 0.735 : size * 1.2; // phones: same spacing as before
-  return { tape: size * 1.25, gap, radius: gap / Math.sin(WHEEL_STEP), lift: phone ? -h * 0.01 : h * WHEEL_LIFT }; // unchanged, keeps it low
+  // phones: same height as the centre book on the Books wheel
+  const tape = phone ? Math.min(s.width * 1.01, h * 0.62) : Math.min(s.width * 0.27, h * 0.52) * 1.25;
+  const gap = phone ? s.width * 0.735 : tape * 0.96;
+  return { tape, gap, radius: gap / Math.sin(WHEEL_STEP), lift: phone ? -h * 0.01 : h * WHEEL_LIFT };
 }
 
 const MODEL = "/models/vhs-box.glb";
@@ -208,8 +210,9 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
     let ticking = false;
 
     const layout = () => {
-      const pitch = 0.7;
-      const baseScale = 0.96;
+      const boost = sizeRef.current.width < 768 ? PHONE_COVER : 1;
+      const pitch = 0.7 * boost; // spacing grows with the tapes
+      const baseScale = 0.96 * boost;
       const fadeStart = sizeRef.current.width / 2 / hpx.current / pitch + 0.5;
       const wheel = wheelOf(sizeRef.current);
       const R = wheel.radius / hpx.current;
@@ -363,7 +366,7 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
         else api.current.open(Math.round(s.pos));
       },
       pitchPx: () =>
-        s.shelf > 0.5 ? GAP * shelfGrid().k * hpx.current : THREE.MathUtils.lerp(wheelOf(sizeRef.current).gap, 0.7 * hpx.current, s.spread),
+        s.shelf > 0.5 ? GAP * shelfGrid().k * hpx.current : THREE.MathUtils.lerp(wheelOf(sizeRef.current).gap, 0.7 * (sizeRef.current.width < 768 ? PHONE_COVER : 1) * hpx.current, s.spread),
       relayout: () => layout(),
       hover: (slot) => {
         lifts.forEach((l, j) => {

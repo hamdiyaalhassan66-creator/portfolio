@@ -18,3 +18,44 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+.books__stage { height: 100%; }
+.books.is-floating {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: none;
+}
+.books.is-floating canvas { touch-action: pan-y pinch-zoom; }
+.books.is-floating .books__stage { position: sticky; top: 0; }
+
+.books__blur {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.books__blur--top {
+  top: -48px;
+  height: 80px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.books__blur--bottom {
+  bottom: 0;
+  height: 120px;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+
+/* floating view runs up behind the header */
+.books.is-floating { top: -48px; }
+
+@media (min-width: 768px) {
+  .books.is-floating,
+  .books__blur--top { top: -30px; }
+}

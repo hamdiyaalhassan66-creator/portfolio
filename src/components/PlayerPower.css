@@ -37,3 +37,11 @@
 @media (prefers-reduced-motion: reduce) { .power__knob { transition: none; } }
 
 .power .power__knob { scale: 0.85; }
+
+@media (max-width: 767px) {
+  .power__store,
+  .power__note { left: calc(100% - 128px); }
+  .power__store { top: calc(100% + 38px); }
+  .power__store img { height: 30px; }
+  .power__note { top: calc(100% + 76px); font-size: 11px; }
+}

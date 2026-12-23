@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefOb
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import PlayerPower from "./PlayerPower";
+import EntryOverlay from "./EntryOverlay";
 import * as THREE from "three";
 import type { LoreItem } from "../data/lore";
 import { VinylDisc } from "./DiscWheel";
@@ -28,17 +29,18 @@ const WHEEL_STEP = 0.245; // angle between discs, in radians (about 14°)
 const WHEEL_LIFT = 0.04; // height of the top disc above the middle, as a fraction of the screen
 
 function wheel(w: number, h: number) {
-const size = w < 768 ? w * 0.56 : Math.min(w * 0.27, h * 0.52); // disc size
-  const gap = size * 1.2; // centre-to-centre spacing
+  const phone = w < 768;
+  const size = phone ? w * 0.66 : Math.min(w * 0.27, h * 0.52); // disc size
+  const gap = size * (phone ? 1.1 : 1.2); // centre-to-centre spacing
   return { size, gap, radius: gap / Math.sin(WHEEL_STEP) };
 }
 
 // all sizes in px for a given stage
 function measure(w: number, h: number) {
   const clear = w >= 1100 ? 100 : 170; // room for the intro text above and the caption below
-const avail = Math.max(w < 768 ? 200 : 260, h - 2 * clear); // smaller minimum on phones so the player clears the intro
+  const avail = Math.max(w < 768 ? 230 : 260, h - 2 * clear); // smaller minimum on phones so the player clears the intro
   const s = Math.min(avail / 760, (w * 0.86) / DECK_W, 560 / DECK_W);
-  return { s, disc: 517 * s, step: 680 * s };
+  return { s, disc: 517 * s, step: (w < 768 ? 645 : 680) * s }; // keeps the side CDs peeking in on phones
 }
 
 function canvasTexture(w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) {
@@ -253,6 +255,7 @@ export default function MusicDeck(props: Props) {
   useEffect(() => writeParam("deck", view === "player" ? null : view), [view]);
   const [playing, setPlaying] = useState(false);
   const [drawn, setDrawn] = useState(false);
+  const [info, setInfo] = useState<LoreItem | null>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   useEffect(() => {
     const el = root.current;
@@ -268,8 +271,8 @@ export default function MusicDeck(props: Props) {
   useEffect(() => {
     if (view !== "player") setPlaying(false); // leaving the player also stops the audio
   }, [view]);
-  const latest = useRef({ n: items.length, onChange, view });
-  latest.current = { n: items.length, onChange, view };
+  const latest = useRef({ n: items.length, items, onChange, view, info });
+  latest.current = { n: items.length, items, onChange, view, info };
 
   useEffect(() => {
     if (view === "gallery") return;
@@ -282,6 +285,7 @@ export default function MusicDeck(props: Props) {
     const el = root.current;
     if (!el) return;
     let timer = 0;
+    let downX = 0;
     let drag: { x: number; start: number; moved: boolean } | null = null;
     let last = Math.round(target.current);
 
@@ -301,7 +305,7 @@ export default function MusicDeck(props: Props) {
     const blocked = () => !!document.querySelector(".drawer.is-open");
 
     const onWheel = (e: WheelEvent) => {
-      if (latest.current.view === "gallery") return;
+      if (latest.current.view === "gallery" || latest.current.info) return;
       if (e.ctrlKey || (e.target as Element).closest?.(".drawer, .drawer-overlay, .lore__subnav")) return;
       e.preventDefault();
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -312,6 +316,18 @@ export default function MusicDeck(props: Props) {
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || latest.current.view === "gallery") return;
       drag = { x: e.clientX, start: target.current, moved: false };
+      downX = e.clientX;
+    };
+    const openInfo = () => setInfo(latest.current.items[Math.round(target.current)]);
+    const onClick = (e: MouseEvent) => {
+      if (latest.current.view === "gallery" || !(e.target instanceof HTMLCanvasElement)) return;
+      if (Math.abs(e.clientX - downX) > 6) return; // that was a swipe
+      const r = el.getBoundingClientRect();
+      const path = latest.current.view === "path";
+      const radius = (path ? wheel(r.width, r.height).size : measure(r.width, r.height).disc) / 2;
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height * (path ? 0.5 - WHEEL_LIFT : 0.5));
+      if (Math.hypot(dx, dy) <= radius) openInfo();
     };
     const onMove = (e: PointerEvent) => {
       if (!drag) return;
@@ -335,14 +351,19 @@ export default function MusicDeck(props: Props) {
       drag = null;
     };
     const onKey = (e: KeyboardEvent) => {
-      if (blocked() || latest.current.view === "gallery") return;
+      if (blocked() || latest.current.view === "gallery" || latest.current.info) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Enter" && e.target === el) {
+        e.preventDefault();
+        openInfo();
+      }
       if (e.key === "ArrowRight") move(Math.round(target.current) + 1);
       if (e.key === "ArrowLeft") move(Math.round(target.current) - 1);
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("pointerdown", onDown);
+    el.addEventListener("click", onClick);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -351,6 +372,7 @@ export default function MusicDeck(props: Props) {
       window.clearTimeout(timer);
       window.removeEventListener("wheel", onWheel);
       el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("click", onClick);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
@@ -400,6 +422,8 @@ export default function MusicDeck(props: Props) {
           <GalleryView items={items} activeIndex={activeIndex} onChange={onChange} />
         </Suspense>
       )}
+
+      {info && <EntryOverlay item={info} onClose={() => setInfo(null)} />}
 
       <div className="vhs__modes" role="group" aria-label="View">
         {(["player", "path", "gallery"] as View[]).map((v, i) => (

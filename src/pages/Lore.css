@@ -18,17 +18,6 @@
   white-space: nowrap;
 }
 
-/* intro text */
-.lore__text {
-  position: relative;
-  z-index: 4;
-  width: min(517px, calc((100% - 8px) * 0.5101 - 16px)); /* stops before the Info column */
-  margin: 28px 0 0 8px;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-  color: #1F1313;
-}
-
 /* shortcut hints on the tabs, not on touch screens */
 @media not all and (pointer: coarse) {
   .lore__cat-menu button::after,
@@ -130,7 +119,6 @@
 
 @media (max-width: 767px) {
   .lore { height: calc(100dvh - 48px); }
-  .lore__text { width: min(517px, calc(100% - 16px)); }
   .lore__subnav { top: 0; }
 }
 
@@ -262,7 +250,6 @@ body:has(.lore) .header__logo .header__logo-img--light { display: none; }
 body:has(.lore) .header__logo { background: transparent; }
 
 @media (max-width: 1100px) {
-  .lore__text { margin-top: 36px; }
   .lore__now { left: 8px; bottom: 36px; }
 }
 
@@ -300,11 +287,6 @@ body:has(.lore) .header__logo { background: transparent; }
 @media (min-width: 768px) {
   .lore { margin-top: -10px; height: calc(100dvh - 30px); }
   .lore__subnav { top: 30px; }
-  .lore__text { margin-top: 38px; }
-}
-
-@media (min-width: 768px) and (max-width: 1100px) {
-  .lore__text { margin-top: 46px; }
 }
 
 /* shelf view: caption starts at the 2nd grid column, in line with the Work nav */
@@ -345,12 +327,10 @@ body:has(.lore) .header__logo { background: transparent; }
 body:has(.vhs__info) .lore__now { visibility: hidden; }
 
 /* gallery and cinema views: intro text and logo go light */
-.lore:has(.gallery) .lore__text { color: #F3F0EA; }
 body:has(.gallery) .header__logo .header__logo-img--dark { display: none; }
 body:has(.gallery) .header__logo .header__logo-img--light { display: block; }
 
 /* gallery switch on: the room is bright, so go back to dark */
-.lore:has(.gallery__switch[aria-checked="true"]) .lore__text { color: #1F1313; }
 body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img--dark { display: block; }
 body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img--light { display: none; }
 
@@ -359,3 +339,8 @@ body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img-
   min-width: 0;
   padding-inline: 0;
 }
+
+/* books floating view only: bottom info flips against whatever is behind it */
+.lore:has(.books.is-floating) .lore__now { mix-blend-mode: difference; }
+.lore:has(.books.is-floating) .lore__title { color: #fff; }
+.lore:has(.books.is-floating) :is(.lore__creator, .lore__meta) { color: rgba(255, 255, 255, 0.7); }

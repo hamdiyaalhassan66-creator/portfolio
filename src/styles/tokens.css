@@ -34,17 +34,17 @@
   /* title text: project names (work cards, info overlay). 26px at the 1728 frame */
   --title-size: clamp(18px, calc(100vw * 26 / 1728), 34px);
   --title-lh: 1;
-  --title-ls: -0.02em;
+  --title-ls: -0.03em;
 
   /* subtitle text: project names above the Grid images. 18px at the 1728 frame, smaller than the title */
   --sub-size: clamp(13px, calc(100vw * 15 / 1728), 16px);
   --sub-lh: 1;
-  --sub-ls: -0.02em;
+  --sub-ls: -0.01em;
 
   /* label text: small uppercase UI text (detail rows, tags, captions) */
   --label-size: 13px;
   --label-lh: 15px;
-  --label-ls: -0.01em;
+  --label-ls: -0.005em;
 
   /* site grid: 6 columns, 80px gutters, 24px side margins */
   --grid-margin: 24px;

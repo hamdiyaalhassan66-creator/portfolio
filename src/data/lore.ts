@@ -10,8 +10,12 @@ export type LoreItem = {
   songs?: number;
   creatorUrl?: string; // makes the artist name a link
   image: string;
-  tracks?: { side?: string; title: string; duration?: string }[];
+  tracks?: Track[];
+  spotify?: string;
+  appleMusic?: string;
 };
+
+export type Track = { side?: string; title: string; duration?: string };
 
 const lore: Record<LoreCategory, LoreItem[]> = {
   music: [

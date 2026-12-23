@@ -90,3 +90,38 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+.sqi--entry .sqi__text { white-space: pre-line; }
+.sqi--entry .entry__links { display: flex; gap: 8px; }
+.sqi--entry .entry__links .ibtn { text-decoration: none; }
+.sqi--entry .entry__links .ibtn::after { inset: -8px -4px; } /* keeps the two tap areas from overlapping */
+.sqi--entry .entry__tracks { margin: 0; padding: 0; list-style: none; }
+.sqi--entry .entry__tracks li {
+  display: grid;
+  grid-template-columns: 3ch 1fr auto;
+  gap: 8px;
+  margin: 0;
+  padding-block: 2px;
+}
+
+.sqi--entry .entry__blur {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: 72px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.sqi--entry .entry__blur--top {
+  top: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.sqi--entry .entry__blur--bottom {
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+.sqi--entry .sqi__close { z-index: 2; }

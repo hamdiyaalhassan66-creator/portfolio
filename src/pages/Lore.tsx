@@ -30,17 +30,6 @@ const tabs: { id: LoreCategory; label: string }[] = [
   { id: "photos", label: "Photos" },
 ];
 
-const intros: Record<LoreCategory, string> = {
-  music:
-    "Welcome to the dee-space. This is a collection of the things I love to do outside of design. I like exploring various genres [my personal favorites are anything r&b, pop, jazz, dance-pop, k-pop, soul, hip-hop, indie and lofi]",
-  films:
-    "Welcome to the dee-space. The films and shows that I enjoyed watching. Some I repeated so many times (Hospital Playlist), other's I couldn't rewatch because the beauty of it was watching it once",
-  books:
-    "Welcome to the dee-space. I'm not exactly a fan of reading but when i do, I read illustrated books. I'm a big fan of illustration, so this shelf has books I've read, tried to read and going to read.",
-  photos:
-    "Welcome to the dee-space. Moments I wanted to keep to look back at. A collection of photos from life outside of design.",
-};
-
 const middle = (count: number) => Math.max(0, Math.floor((count - 1) / 2));
 
 // stagger index for the line-by-line reveal
@@ -193,8 +182,6 @@ export default function Lore() {
           )}
         </div>
       </div>
-
-      <p className="lore__text">{intros[category]}</p>
 
       <section className="lore__stage">
       {category === "films" ? (
