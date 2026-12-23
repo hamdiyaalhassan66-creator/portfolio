@@ -69,8 +69,11 @@ const posterPreload = (rows, prefix) => {
       .filter((m) => (m._type === "video" ? m.url : m.asset))
       .map((m) => (m._type === "video" ? `/posters/${prefix}-${row.id}-${++nv}.webp` : null));
   });
-  const href = tiles[8]; // the 9th tile, which PageSpeed flagged as the largest on phones
-  return href ? `<link rel="preload" as="image" href="${href}" fetchpriority="high">` : "";
+  return tiles
+    .slice(0, 9)
+    .filter(Boolean)
+    .map((href) => `<link rel="preload" as="image" href="${href}" fetchpriority="high">`)
+    .join("");
 };
 const preloads = {
   "/info/lore": '<link rel="preload" as="image" href="/lore/music/layover-sm.webp" media="(max-width: 767px)" fetchpriority="high">',
