@@ -130,7 +130,7 @@ export default function RecsDrawer({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (data.botcheck) return; // honeypot filled in, so it's a bot
-    const fallback = `mailto:YOUR_EMAIL?subject=${encodeURIComponent(`Recommendation: ${kind}`)}&body=${encodeURIComponent(
+    const fallback = `mailto:hamdiyaalhassan66@gmail.com?subject=${encodeURIComponent(`Recommendation: ${kind}`)}&body=${encodeURIComponent(
       `${data.title} - ${data.artist ?? ""}\n${data.link ?? ""}\n\n${data.note ?? ""}`
     )}`;
     setSending(true);

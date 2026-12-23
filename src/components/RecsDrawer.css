@@ -60,3 +60,5 @@
 }
 .sqi.sqi--recs .recs-input { display: block; }
 .sqi.sqi--recs .recs-send { margin-top: 8px; }
+
+.sqi.sqi--recs .sqi__text a { color: #BEFF00; }
