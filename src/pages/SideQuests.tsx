@@ -510,8 +510,8 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
               alt={it.alt}
               draggable={false}
               decoding="async"
-              loading={i < layout.cols * 2 ? "eager" : "lazy"}
-              fetchPriority={i < layout.cols ? "high" : "auto"}
+              loading={i < Math.max(12, layout.cols * 2) ? "eager" : "lazy"}
+              fetchPriority={i < 9 ? "high" : "auto"}
               onLoad={(e) => {
                 const img = e.currentTarget;
                 if (!img.naturalWidth) return;
