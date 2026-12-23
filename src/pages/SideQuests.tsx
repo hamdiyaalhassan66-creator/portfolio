@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, PointerEvent } from "react";
 import "./SideQuests.css";
 import { useSpringIn } from "./useSpringIn";
 import { AltView, captureTiles, playFlip } from "./SideQuestsViews";
-import Lightbox from "./Lightbox";
+const Lightbox = lazy(() => import("./Lightbox"));
 import { useSeo } from "../components/useSeo";
 import { client } from "../lib/sanity";
 import { createImageUrlBuilder } from "@sanity/image-url";
@@ -614,7 +614,11 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
         )}
       </div>
 
-      {lb && list[lb.p] && <Lightbox list={list} start={{ p: lb.p, i: lb.i }} origin={lb.rect} onClose={() => setLb(null)} />}
+      {lb && list[lb.p] && (
+        <Suspense fallback={null}>
+          <Lightbox list={list} start={{ p: lb.p, i: lb.i }} origin={lb.rect} onClose={() => setLb(null)} />
+        </Suspense>
+      )}
     </main>
   );
 }
