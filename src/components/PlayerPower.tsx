@@ -67,6 +67,14 @@ export default function PlayerPower({ item, onPowerChange }: Props) {
     audio.current?.pause();
   };
 
+  // phones only allow sound started by a tap, so play a silent clip while the preview is still loading
+  const unlock = () => {
+    const a = (audio.current ??= new Audio());
+    a.onended = null;
+    a.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQQAAAAAAAAA";
+    a.play().catch(() => {});
+  };
+
   const play = (url: string) => {
     const a = (audio.current ??= new Audio());
     if (a.getAttribute("src") !== url) a.src = url;
@@ -124,8 +132,9 @@ export default function PlayerPower({ item, onPowerChange }: Props) {
         aria-label="Play music preview"
         onClick={() => {
           setOn(!on);
-          if (!on && preview) play(preview.url); // must start inside the click
-          else stop();
+          if (on) stop();
+          else if (preview) play(preview.url); // must start inside the click
+          else if (preview === undefined) unlock();
         }}
       />
       {preview && (

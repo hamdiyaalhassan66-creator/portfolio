@@ -346,6 +346,20 @@ body:has(.works) .header {
   .work__links .ibtn { margin: 0; }
 }
 
+/* Glide on phones: title, button and link stack vertically */
+@media (max-width: 700px) {
+  .works[data-view="Glide"] .work__label {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "info"
+      "link";
+    justify-items: start;
+  }
+  .works[data-view="Glide"] .work__links .ibtn,
+  .works[data-view="Glide"] .work__chip { justify-self: start; }
+}
+
 /* same breakpoint as the header menu, where the nav tabs disappear */
 @media (max-width: 767px) {
   .works {
