@@ -39,14 +39,14 @@
 .power .power__knob { scale: 0.85; }
 
 @media (max-width: 767px) {
-  /* centred above the player; --s is the player's scale */
+  /* centred above the player */
   .power__store,
   .power__note {
     top: auto;
-    left: calc(50% - var(--s) * 281px);
+    left: calc(50% - var(--knob));
     transform: translateX(-50%);
   }
-  .power__store { bottom: calc(50% + var(--s) * 650px + 34px); }
+  .power__store { bottom: calc(50% + var(--rise) + 34px); }
   .power__store img { height: 30px; }
-  .power__note { bottom: calc(50% + var(--s) * 650px + 10px); font-size: 11px; }
+  .power__note { bottom: calc(50% + var(--rise) + 10px); font-size: 11px; }
 }

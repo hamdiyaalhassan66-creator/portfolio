@@ -409,7 +409,8 @@ export default function MusicDeck(props: Props) {
               top: `calc(50% + ${knobAt - knobSize / 2}px)`,
               width: knobSize,
               height: knobSize,
-              ["--s" as string]: s,
+              ["--knob" as string]: `${knobAt}px`, // player centre to knob centre
+              ["--rise" as string]: `${knobAt + 380 * s}px`, // knob centre to player top
             }}
           >
             <PlayerPower item={items[activeIndex]} onPowerChange={setPlaying} />
