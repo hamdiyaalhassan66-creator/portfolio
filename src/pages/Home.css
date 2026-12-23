@@ -360,3 +360,14 @@ body:has(.works) .header {
 /* work page: hide the page scrollbar (scrolling still works) */
 html:has(.works) { scrollbar-width: none; scrollbar-gutter: auto; } /* beats the scrollbar-gutter: stable in SideQuests.css */
 html:has(.works)::-webkit-scrollbar { display: none; }
+
+/* shortcut hints, not on touch screens */
+@media not all and (pointer: coarse) {
+  .works__view[aria-keyshortcuts]::after {
+    content: attr(aria-keyshortcuts);
+    margin-left: 2px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+  }
+}

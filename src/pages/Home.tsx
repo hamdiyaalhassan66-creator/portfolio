@@ -53,6 +53,19 @@ export default function Home() {
     setView(v);
   };
 
+  // Q W pick a view
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
+
+      const v = VIEWS[["q", "w"].indexOf(e.key.toLowerCase())];
+      if (v) pick(v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   // the page scrolls down as usual and the strip slides sideways with it (the page is as tall as the strip is long)
   useEffect(() => {
     if (view !== "Strip") return; // Glide has its own motion
@@ -205,10 +218,11 @@ export default function Home() {
       </button>
       {viewsOpen && (
         <ul className="works__list" id="works-views-list" ref={viewsRef} aria-label="Showcase style">
-          {VIEWS.map((v) => (
+          {VIEWS.map((v, i) => (
             <li key={v}>
               <button
                 type="button"
+                aria-keyshortcuts={["Q", "W"][i]}
                 className={"works__view" + (v === view ? " is-on" : "")}
                 aria-pressed={v === view}
                 onClick={() => { pick(v); setViewsOpen(false); }}
