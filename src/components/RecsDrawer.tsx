@@ -165,7 +165,6 @@ export default function RecsDrawer({ onClose }: { onClose: () => void }) {
     { name: "artist", label: "Artist / creator" },
     { name: "link", label: "Link (optional)", type: "url" },
     { name: "note", label: "Why I should check it out", area: true },
-    { name: "name", label: "Your name (optional, shown on the list)", complete: "name" },
   ];
 
   return createPortal(
@@ -229,7 +228,7 @@ export default function RecsDrawer({ onClose }: { onClose: () => void }) {
                   {f.area ? (
                     <textarea className="recs-input" id={`rec-${f.name}`} name={f.name} rows={4} />
                   ) : (
-                    <input className="recs-input" id={`rec-${f.name}`} name={f.name} type={f.type ?? "text"} required={f.required} autoComplete={f.complete ?? "off"} />
+                    <input className="recs-input" id={`rec-${f.name}`} name={f.name} type={f.type ?? "text"} required={f.required} autoComplete="off" />
                   )}
                 </div>
               </section>
