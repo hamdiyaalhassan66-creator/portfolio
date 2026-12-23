@@ -8,27 +8,11 @@ type Result = { artistName: string; collectionName?: string; trackName: string; 
 const cache = new Map<string, Promise<Preview>>();
 const norm = (s = "") => s.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
-// Apple documents a script-tag (JSONP) request for websites
-function jsonp(url: string) {
-  return new Promise<{ results: Result[] }>((resolve, reject) => {
-    const name = `itunes_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
-    const script = document.createElement("script");
-    const w = window as unknown as Record<string, unknown>;
-    const done = () => {
-      delete w[name];
-      script.remove();
-    };
-    w[name] = (data: { results: Result[] }) => {
-      done();
-      resolve(data);
-    };
-    script.onerror = () => {
-      done();
-      reject(new Error("iTunes request failed"));
-    };
-    script.src = `${url}&callback=${name}`;
-    document.head.appendChild(script);
-  });
+// goes through our own server (api/itunes.js), so the phone never calls Apple's search directly
+async function search(term: string): Promise<{ results: Result[] }> {
+  const r = await fetch(`/api/itunes?term=${encodeURIComponent(term)}`);
+  if (!r.ok) throw new Error("iTunes request failed");
+  return r.json();
 }
 
 function findPreview(item: LoreItem) {
@@ -38,7 +22,7 @@ function findPreview(item: LoreItem) {
     const various = item.creator === "Various Artists";
     const artist = norm(item.creator.split("&")[0]);
     const term = various ? title : `${title} ${item.creator}`;
-    hit = jsonp(`https://itunes.apple.com/search?media=music&entity=song&limit=25&term=${encodeURIComponent(term)}`).then(({ results }) => {
+    hit = search(term).then(({ results }) => {
       const match = results.find((r) => {
         const sameArtist = various || r.artistName.split(/[&,]/).some((a) => norm(a) === artist);
         const name = item.kind === "Single" ? r.trackName : r.collectionName;
