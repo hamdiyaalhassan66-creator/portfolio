@@ -4,7 +4,7 @@ import "../pages/WorkDetail.css"; // same overlay styling as the entries
 import "./VhsCarousel.css"; // top and bottom blur
 import "./RecsDrawer.css";
 
-const KINDS = ["Music", "Films", "Illustrated Books", "Photographs"] as const;
+const KINDS = ["Music", "Films", "Illustrated Books"] as const;
 const SHEET_CSV = import.meta.env.VITE_RECS_SHEET_CSV as string | undefined;
 
 type Rec = { kind: string; title: string; artist: string; link: string; note: string; name: string };
@@ -162,7 +162,7 @@ export default function RecsDrawer({ onClose }: { onClose: () => void }) {
 
     const fields = [
     { name: "title", label: "Title", required: true },
-    { name: "artist", label: "Artist / creator" },
+    { name: "artist", label: kind === "Music" ? "Artist" : kind === "Films" ? "Director" : "Author / illustrator" },
     { name: "link", label: "Link (optional)", type: "url" },
     { name: "note", label: "Why I should check it out", area: true },
   ];
