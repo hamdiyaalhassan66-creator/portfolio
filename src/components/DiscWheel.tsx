@@ -5,7 +5,6 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF } from "@react-three/drei";
 import gsap from "gsap";
 import type { LoreItem } from "../data/lore";
-import { dominantColor } from "./sleeveBack";
 import "./DiscWheel.css";
 import { useCover } from "./useCover";
 
@@ -30,6 +29,24 @@ const BACK_UV = (x: number, y: number): [number, number] => [
   0.8276 * x - 1.7497 * y + 0.7088,
 ];
 const FACE_Z = 0.00105; // height of the record's front face
+
+// most common colour in the cover, used for the back face
+function dominantColor(src: HTMLImageElement): [number, number, number] {
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(src, 0, 0, 32, 32);
+  const d = g.getImageData(0, 0, 32, 32).data;
+
+  const bins = new Map<number, [number, number, number, number]>(); // count, r, g, b
+  for (let i = 0; i < d.length; i += 4) {
+    const key = ((d[i] >> 5) << 6) | ((d[i + 1] >> 5) << 3) | (d[i + 2] >> 5);
+    const b = bins.get(key) ?? [0, 0, 0, 0];
+    bins.set(key, [b[0] + 1, b[1] + d[i], b[2] + d[i + 1], b[3] + d[i + 2]]);
+  }
+  const [n, r, gr, bl] = [...bins.values()].sort((a, b) => b[0] - a[0])[0];
+  return [r / n, gr / n, bl / n];
+}
 
 // square-crops the cover from the centre so it fills the circular label
 // flat colour fill, used for the back face so only the record's own surface texture shows
@@ -385,7 +402,7 @@ function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, o
     const compact = W < 768; // phones: one sleeve in focus, neighbours peek in from the sides
     const m = motionOn() && !compact ? 1 : 0; // phones: no tilt, sleeves face the camera
     const ease = 1 - Math.exp(-Math.min(dt, 0.05) * 10);
-    const side0 = compact ? Math.min(0.66 * W, 0.42 * H) : Math.min(BASE * W, 0.66 * H);
+    const side0 = compact ? Math.min(0.53 * W, 0.34 * H) : Math.min(BASE * W, 0.66 * H); // phones: smaller, clears the intro text
     let busy = false;
 
     for (let i = 0; i < n; i++) {
@@ -418,8 +435,8 @@ function Scene({ items, pos, invalidateRef, flip, turn, hover, pickRef, intro, o
       const z = -Math.min(Math.abs(o), 3) * Z_STEP + (lifted ? Z_LIFT : 0);
       const k = (state.camera.position.z - z) / state.camera.position.z;
       const s = -o; // steps to the left of centre
-      const x = compact ? o * (side0 + 0.06 * W) : o >= 0 ? XA * f * W : -(side0 * (s - (GROW_L * s * s) / 2) + GAP_L * W * s);
-      const y = compact ? H / 2 - 0.6 * H : H / 2 - (Y0 - (o >= 0 ? YP : YN) * f) * H; // 0.6 keeps it clear of the title block
+      const x = compact ? o * 0.72 * W : o >= 0 ? XA * f * W : -(side0 * (s - (GROW_L * s * s) / 2) + GAP_L * W * s);
+      const y = compact ? H / 2 - 0.63 * H : H / 2 - (Y0 - (o >= 0 ? YP : YN) * f) * H; // 0.63 sits between the intro text and the title block
       g.position.set((x + (1 - p) * INTRO_X * W) * k, y * k, z);
       g.scale.setScalar((k * side0 * (compact ? 1 : Math.max(0.2, 1 + (o >= 0 ? GROW : GROW_L) * o))) / 2);
 

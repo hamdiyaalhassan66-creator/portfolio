@@ -6,6 +6,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { LoreItem } from "../data/lore";
 import { readParam, writeParam } from "./urlState";
 import "./VhsCarousel.css"; // same view buttons as Films and Music
+import EntryOverlay from "./EntryOverlay";
+import "../pages/WorkDetail.css"; // .info overlay styling
 import "./BookShelf.css";
 
 const MODEL = "/models/books-split.glb";
@@ -272,7 +274,10 @@ export default function BookShelf(props: Props) {
     if (!opened) return;
     const onEsc = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setOpened(false);
     window.addEventListener("keydown", onEsc);
-    return () => window.removeEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("keydown", onEsc);
+      root.current?.focus({ preventScroll: true });
+    };
   }, [opened]);
 
   // scroll and drag turn the wheel; drag turns an opened book
@@ -293,7 +298,7 @@ export default function BookShelf(props: Props) {
       invalidate.current();
     };
     const step = () => (el.clientWidth < 768 ? el.clientWidth * 0.95 : Math.min(el.clientWidth * 0.28, el.clientHeight * 0.55));
-    const ignored = (e: Event) => !!(e.target as Element).closest?.(".vhs__info, .drawer, .drawer-overlay, .lore__subnav");
+    const ignored = (e: Event) => !!(e.target as Element).closest?.(".info, .drawer, .drawer-overlay, .lore__subnav");
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || ignored(e) || latest.current.view !== "wheel") return;
@@ -366,13 +371,7 @@ export default function BookShelf(props: Props) {
           </Suspense>
         </Canvas>
 
-        {opened && book && (
-          <aside className="vhs__info" aria-label={`About ${book.title}`}>
-            <h2>{book.title}</h2>
-            <div>{[book.creator, book.kind, book.genre].filter(Boolean).join(" · ")}</div>
-            {book.synopsis && <p>{book.synopsis}</p>}
-          </aside>
-        )}
+        {opened && book && <EntryOverlay item={book} onClose={() => setOpened(false)} />}
       </div>
 
       <div className="vhs__modes" role="group" aria-label="View">

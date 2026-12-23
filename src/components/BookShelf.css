@@ -8,3 +8,13 @@
 .books:focus-visible {
   outline: none;
 }
+
+/* the lore page doesn't scroll, so the overlay is fixed and scrolls itself */
+.info.info--entry {
+  position: fixed;
+  inset: 0;
+  z-index: 2001; /* above the view buttons (2000) */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

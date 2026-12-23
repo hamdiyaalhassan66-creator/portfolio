@@ -28,7 +28,7 @@ const WHEEL_STEP = 0.245; // angle between discs, in radians (about 14°)
 const WHEEL_LIFT = 0.04; // height of the top disc above the middle, as a fraction of the screen
 
 function wheel(w: number, h: number) {
-  const size = w < 768 ? w * 0.7 : Math.min(w * 0.27, h * 0.52); // disc size
+const size = w < 768 ? w * 0.56 : Math.min(w * 0.27, h * 0.52); // disc size
   const gap = size * 1.2; // centre-to-centre spacing
   return { size, gap, radius: gap / Math.sin(WHEEL_STEP) };
 }
@@ -36,7 +36,7 @@ function wheel(w: number, h: number) {
 // all sizes in px for a given stage
 function measure(w: number, h: number) {
   const clear = w >= 1100 ? 100 : 170; // room for the intro text above and the caption below
-  const avail = Math.max(260, h - 2 * clear);
+const avail = Math.max(w < 768 ? 200 : 260, h - 2 * clear); // smaller minimum on phones so the player clears the intro
   const s = Math.min(avail / 760, (w * 0.86) / DECK_W, 560 / DECK_W);
   return { s, disc: 517 * s, step: 680 * s };
 }

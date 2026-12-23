@@ -9,8 +9,8 @@
 .gallery__look {
   position: absolute;
   z-index: 3;
-  right: 8px;
-  bottom: 36px;
+  right: 0;
+  bottom: 28px; /* height of the recommendation button */
   display: inline-flex;
   align-items: center;
   height: 28px;

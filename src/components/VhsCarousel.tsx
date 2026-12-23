@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { makeCoverTexture, type VhsCarouselItem } from "./vhsCover";
 import gsap from "gsap";
 import "./VhsCarousel.css";
+import EntryOverlay from "./EntryOverlay";
 
 export type { VhsCarouselItem };
 
@@ -58,9 +59,9 @@ const tapeHeight = (s: { width: number; height: number }) =>
 function wheelOf(s: { width: number; height: number }) {
   const h = s.height - 2 * BLEED;
   const phone = s.width < 768;
-  const size = phone ? s.width * 0.7 : Math.min(s.width * 0.27, h * 0.52);
-  const gap = size * (phone ? 1.05 : 1.2);
-  return { tape: size * 1.25, gap, radius: gap / Math.sin(WHEEL_STEP), lift: h * WHEEL_LIFT };
+  const size = phone ? s.width * 0.56 : Math.min(s.width * 0.27, h * 0.52);
+  const gap = phone ? s.width * 0.735 : size * 1.2; // phones: same spacing as before
+  return { tape: size * 1.25, gap, radius: gap / Math.sin(WHEEL_STEP), lift: phone ? 0 : h * WHEEL_LIFT };
 }
 
 const MODEL = "/models/vhs-box.glb";
@@ -633,15 +634,7 @@ export default function VhsCarousel(props: Props) {
         <Scene {...props} api={api} drag={drag} setView={setView} setOpened={setOpened} />
       </Canvas>
 
-      {opened && film && (
-        <aside className="vhs__info" aria-label={`About ${film.title}`} onPointerDown={(e) => e.stopPropagation()}>
-          <h2>{film.title}</h2>
-          <div>{[film.creator, film.released, film.genre, film.runtime, film.rating].filter(Boolean).join(" · ")}</div>
-          {film.tagline && <p><em>{film.tagline}</em></p>}
-          {film.synopsis && <p>{film.synopsis}</p>}
-          {!!film.cast?.length && <p>Starring {film.cast.join(", ")}</p>}
-        </aside>
-      )}
+      {opened && film && <EntryOverlay item={film} onClose={() => api.current.close()} />}
 
       <ul className="vhs__sr">
         {props.items.map((i) => (

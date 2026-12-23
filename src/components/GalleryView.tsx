@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import type { LoreItem } from "../data/lore";
 import { useCover } from "./useCover";
+import EntryOverlay from "./EntryOverlay";
 import "./DiscWheel.css"; // the .wheel container styles
 import "./GalleryView.css";
 import "./VhsCarousel.css"; // the tab bar styles (.vhs__modes, .vhs__mode)
@@ -1176,7 +1177,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
 
     const onWheel = (e: WheelEvent) => {
       if (!countRef.current || e.ctrlKey) return;
-      if ((e.target as Element).closest?.(".drawer, .drawer-overlay, .lore__subnav")) return;
+      if ((e.target as Element).closest?.(".info, .drawer, .drawer-overlay, .lore__subnav")) return;
       e.preventDefault();
       if (focusedRef.current) {
         if (performance.now() - focusedAt.current > 700) unfocus(); // ignore the tail of a scroll that was still going at the click
@@ -1320,12 +1321,13 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
         ))}
       </ul>
 
+      {focused && items[focus.current.idx] && <EntryOverlay item={items[focus.current.idx]} onClose={unfocus} />}
       <Canvas
         frameloop="demand"
         flat
         dpr={[1, 1.5]}
         gl={{ antialias: true }}
-        camera={{ fov: FOV, near: 100, far: 20000, position: [0, 0, 0] }}
+        camera={{ fov: window.innerWidth < 768 ? 82 : FOV, near: 100, far: 20000, position: [0, 0, 0] }}
       >
         <Scene
           items={items}
@@ -1337,7 +1339,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
           pickRef={pickRef}
           aim={aim}
           light={light}
-          focused={focused}
+          focused={false}
           notify={(i) => {
             lastNotified.current = i;
             onChangeRef.current(i);

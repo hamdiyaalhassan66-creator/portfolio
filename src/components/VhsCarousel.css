@@ -80,3 +80,13 @@
 @media (prefers-reduced-motion: reduce) { .vhs__info { animation: none; } }
 
 .lore__stage:has(.vhs) { overflow: visible; }
+
+/* entry overlay: fixed, scrolls itself, sits above the view buttons (2000) */
+.info.info--entry {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
