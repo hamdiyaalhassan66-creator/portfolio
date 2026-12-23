@@ -164,7 +164,7 @@ export default function RecsDrawer({ onClose }: { onClose: () => void }) {
     { name: "title", label: "Title", required: true },
     { name: "artist", label: kind === "Music" ? "Artist" : kind === "Films" ? "Director" : "Author / illustrator" },
     { name: "link", label: "Link (optional)", type: "url" },
-    { name: "note", label: "Why I should check it out", area: true },
+    { name: "note", label: "Why I should check it out (optional)", area: true },
   ];
 
   return createPortal(
