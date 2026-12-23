@@ -16,6 +16,7 @@
   top: 0;
   left: calc(8px + env(safe-area-inset-left, 0px)); /* 8px in from the left, like the rest of the page */
   z-index: 101; /* above the portraits, the nav is the only thing beside it */
+  mix-blend-mode: difference; /* inverts against whatever is behind the logo */
   display: flex;
   align-items: flex-end; /* sits on the same baseline as the nav tab text */
   height: auto; /* grows with the logo instead of clipping it */
@@ -33,16 +34,13 @@
   height: clamp(14px, 1.3vw, 23px);
   width: auto;
   max-width: none; /* never squeezed by the container */
+  filter: brightness(0) invert(1); /* pure white, so difference reads on light and dark */
 }
-.header__logo-img--light { display: none; }
-.header__logo--light .header__logo-img--dark { display: none; }
-.header__logo--light .header__logo-img--light { display: block; }
+.header__logo-img--light { display: none; } /* one image is enough, the blend handles contrast */
 
-/* contact page and the work detail info overlay: swap to the light logo and lift it above the scrim */
+/* contact page and the work detail info overlay hide the logo */
 body:has(.info) .header__logo,
 body:has(.mail) .header__logo { display: none; }
-body:has(.is-dark) .header__logo-img--dark { display: none; }
-body:has(.is-dark) .header__logo-img--light { display: block; }
 
 .header__nav {
   display: flex;
