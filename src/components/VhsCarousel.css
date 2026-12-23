@@ -125,3 +125,26 @@
   mask-image: linear-gradient(to top, #000 35%, transparent);
 }
 .sqi--entry .sqi__close { z-index: 2; }
+
+/* same spacing and button type as the work detail overlay */
+.sqi--entry .sqi__panel { display: flex; flex-direction: column; gap: 24px; }
+.sqi--entry .info__section { margin: 0; }
+.sqi--entry .entry__links { font: 500 var(--body-size)/var(--body-lh) var(--font-sans); letter-spacing: var(--body-ls); }
+
+/* model on the left, details on the right */
+.sqi--entry .sqi__panel { width: min(1416px, 100%); margin-inline: auto; padding-block: 72px 64px; }
+.entry__row { display: flex; align-items: flex-start; justify-content: center; gap: 48px; }
+.entry__model { flex: 0 0 min(700px, 48vw); position: sticky; top: 72px; }
+.entry__info { flex: 1; min-width: 0; max-width: 668px; min-height: min(86dvh, 860px); display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+
+@media (max-width: 899px) {
+  .sqi--entry .sqi__panel { padding-block: 72px 120px; }
+  .entry__row { flex-direction: column; align-items: stretch; gap: 24px; }
+  .entry__model { flex: none; position: static; }
+  .entry__model > div { height: clamp(300px, 55dvh, 520px) !important; }
+  .entry__info { flex: none; width: 100%; min-height: 0; margin-inline: auto; }
+}
+
+@media not all and (pointer: coarse) {
+  .sqi--entry .sqi__close svg { display: none; }
+}

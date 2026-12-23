@@ -240,15 +240,15 @@ export default function Spin() {
               <div className="work__links">
                 <Link to={`/works/${c.id}`} className="ibtn" aria-label={`View Project: ${c.name}`}>
                   <span>View Project</span>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M5 11 11 5M6 5h5v5" />
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="M4 12L12 4M5.5 4H12v6.5" />
                   </svg>
                 </Link>
                 {c.link && (
                   <a className="work__chip" href={c.link} target="_blank" rel="noreferrer">
                     <span>{host(c.link)}</span>
-                    <svg className="work__arrow" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                      <path d="M7 15 15 7M8.5 7H15v6.5" />
+                    <svg className="work__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M4 12L12 4M5.5 4H12v6.5" />
                     </svg>
                   </a>
                 )}

@@ -38,3 +38,18 @@
   outline: 2px solid #1F1313;
   outline-offset: 2px;
 }
+
+/* Close sits at the top on every .sqi overlay */
+.sqi .sqi__close {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  bottom: auto;
+  margin-top: 0;
+  height: max-content; /* stops it stretching if another rule still sets bottom */
+  z-index: 3;
+}
+.sqi .sqi__panel { padding-top: 72px; } /* keeps the title clear of Close */
+
+@media not all and (pointer: coarse) {
+  .sqi__close svg { display: none; }
+}

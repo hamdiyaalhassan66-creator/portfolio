@@ -133,6 +133,7 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
     const key = (e: KeyboardEvent) => {
       if ([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"].includes(e.key) && !(e.target as HTMLElement).closest("button, .sqi")) e.preventDefault(); // the page behind never scrolls
       if (e.key === "Escape") act.current.info ? setInfo(false) : act.current.close();
+      else if (e.key.toLowerCase() === "i" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setInfo((v) => !v);
       else if (e.key === "ArrowRight") act.current.go(1);
       else if (e.key === "ArrowLeft") act.current.go(-1);
       else if (["q", "w"].includes(e.key.toLowerCase()) && many && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)
@@ -338,6 +339,9 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
         <div className="lb__right">
           <button type="button" className="ibtn lb__close" aria-keyshortcuts="Escape" onClick={close}>
             <span>Close</span>
+            <svg className="ico-touch" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
           </button>
         </div>
       </div>
@@ -394,14 +398,16 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
         <div className="lb__bottom">
           <button type="button" className="ibtn lb__prev" aria-keyshortcuts="Q" onClick={() => goProject(-1)}>
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M14 7.2H4.6l3.6-3.6L7.1 2.5 1.6 8l5.5 5.5 1.1-1.1-3.6-3.6H14z" fill="currentColor" />
+              <path className="ico-mouse" d="M14 7.2H4.6l3.6-3.6L7.1 2.5 1.6 8l5.5 5.5 1.1-1.1-3.6-3.6H14z" fill="currentColor" />
+              <path className="ico-touch" d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="2" />
             </svg>
             <span>Previous project</span>
           </button>
           <button type="button" className="ibtn lb__next" aria-keyshortcuts="W" onClick={() => goProject(1)}>
             <span>Next project</span>
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M2 7.2h9.4L7.8 3.6l1.1-1.1L14.4 8l-5.5 5.5-1.1-1.1 3.6-3.6H2z" fill="currentColor" />
+              <path className="ico-mouse" d="M2 7.2h9.4L7.8 3.6l1.1-1.1L14.4 8l-5.5 5.5-1.1-1.1 3.6-3.6H2z" fill="currentColor" />
+              <path className="ico-touch" d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="2" />
             </svg>
           </button>
         </div>

@@ -341,7 +341,8 @@ html:has(.detail) {
 }
 .info__close {
   position: fixed;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px)); /* clears the iPhone home bar */
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  bottom: auto;
   z-index: 3;
 }
 
@@ -442,7 +443,9 @@ html:has(.detail) {
   .upnext__fill { transition: none; }
 }
 
-.info__close svg { display: none; }
+@media not all and (pointer: coarse) {
+  .info__close svg { display: none; }
+}
 
 @media not all and (pointer: coarse) {
   .info__close::after {
@@ -452,4 +455,18 @@ html:has(.detail) {
     font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
     letter-spacing: var(--label-ls);
   }
+}
+
+@media not all and (pointer: coarse) {
+  .detail__info::after {
+    content: "I";
+    margin-left: 6px;
+    opacity: 0.5;
+    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+    letter-spacing: var(--label-ls);
+  }
+}
+
+@media not all and (pointer: coarse) {
+  .detail__info svg { display: none; }
 }

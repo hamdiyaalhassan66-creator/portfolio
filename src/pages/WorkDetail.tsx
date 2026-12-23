@@ -158,11 +158,12 @@ export default function WorkDetail() {
     setInfoOpen(false);
   }, [id]);
 
-  // Esc closes the overlay
+  // I opens and closes the overlay, Esc closes it
   useEffect(() => {
-    if (!infoOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      const toggle = e.key.toLowerCase() === "i" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (toggle && !infoOpen) setInfoOpen(true);
+      else if (infoOpen && (toggle || e.key === "Escape")) {
         setInfoOpen(false);
         requestAnimationFrame(() => infoBtn.current?.focus());
       }
@@ -225,6 +226,7 @@ export default function WorkDetail() {
             type="button"
             className="ibtn detail__info"
             aria-haspopup="dialog"
+            aria-keyshortcuts="I"
             aria-expanded={infoOpen}
             onClick={() => setInfoOpen(true)}
           >
@@ -295,8 +297,8 @@ export default function WorkDetail() {
                 <Field label="View site">
                   <a className="ibtn info__chip" href={project.link} target="_blank" rel="noopener noreferrer">
                     <span>{project.link.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                      <path d="M5 11 11 5M6 5h5v5" />
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M4 12L12 4M5.5 4H12v6.5" />
                     </svg>
                   </a>
                 </Field>

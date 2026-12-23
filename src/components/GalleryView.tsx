@@ -9,6 +9,8 @@ import EntryOverlay from "./EntryOverlay";
 import "./DiscWheel.css"; // the .wheel container styles
 import "./GalleryView.css";
 import "./VhsCarousel.css"; // the tab bar styles (.vhs__modes, .vhs__mode)
+import ModelStage from "./ModelStage";
+import { VinylDisc } from "./DiscWheel";
 
 // ---- tune the feel here ----
 const COVER = 200; // cover size in world units
@@ -1321,7 +1323,13 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
         ))}
       </ul>
 
-      {focused && items[focus.current.idx] && <EntryOverlay item={items[focus.current.idx]} onClose={unfocus} />}
+      {focused && items[focus.current.idx] && (
+        <EntryOverlay
+          item={items[focus.current.idx]}
+          onClose={unfocus}
+          model={<ModelStage ambient={0.55} sun={0.35} shine wide={1.1}><group scale={0.5}><VinylDisc item={items[focus.current.idx]} /></group></ModelStage>}
+        />
+      )}
       <Canvas
         frameloop="demand"
         flat

@@ -385,3 +385,82 @@ html:has(.works)::-webkit-scrollbar { display: none; }
     letter-spacing: var(--label-ls);
   }
 }
+
+/* same arrow size as the Spotify / Apple Music buttons */
+.work__chip .work__arrow {
+  width: 0.8em;
+  height: 0.8em;
+  flex: none;
+}
+
+/* smaller project titles on phones */
+@media (max-width: 700px) {
+  .work .work__name {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    width: fit-content;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+/* no space between the title and View Project, at every screen size */
+.work .work__label,
+.work .work__links { row-gap: 0; }
+.work .work__name { margin-bottom: 0; padding-bottom: 0; line-height: 1; }
+.work .work__links { margin-top: 0; padding-top: 0; }
+.work .work__links .ibtn {
+  margin-top: 0;
+  min-height: 0; /* removes the extra height above the button text */
+}
+
+/* title sits on top of View Project, and both buttons are the same height */
+.work .work__name,
+.spin__card .work__name { align-self: end; margin-bottom: 0; }
+
+.work .work__links .ibtn,
+.work .work__chip,
+.spin__card .work__links .ibtn,
+.spin__card .work__chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  min-height: 28px;
+  padding-block: 0;
+}
+
+/* phones: title, View Project and live link stacked at the bottom left */
+@media (max-width: 700px) {
+  .works .work .work__label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .works .work .work__links {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin: 0;
+  }
+  .works .work .work__name,
+  .works .work .work__chip,
+  .works .work .work__links .ibtn {
+    position: static;
+    align-self: flex-start;
+    margin: 0;
+    transform: none;
+  }
+}
+
+/* phones: no live link, in Strip or Glide */
+@media (max-width: 700px) {
+  .works .work .work__links .work__chip,
+  .works .spin__card .work__links .work__chip { display: none; }
+}

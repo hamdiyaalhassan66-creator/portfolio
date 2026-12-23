@@ -9,6 +9,7 @@ import { VinylDisc } from "./DiscWheel";
 import "./DiscWheel.css";
 import "./VhsCarousel.css"; // same view buttons as Films
 import { readParam, writeParam } from "./urlState";
+import ModelStage from "./ModelStage";
 
 const GalleryView = lazy(() => import("./GalleryView"));
 
@@ -391,6 +392,7 @@ export default function MusicDeck(props: Props) {
         aria-label={`Music collection, showing ${items[activeIndex]?.title ?? ""}. Use the left and right arrow keys.`}
       >
         <Canvas
+          style={{ visibility: info ? "hidden" : "visible" }}
           frameloop="demand"
           flat
           dpr={[1, window.innerWidth < 768 ? 1.5 : 2]}
@@ -405,6 +407,7 @@ export default function MusicDeck(props: Props) {
             style={{
               position: "absolute",
               zIndex: 5,
+              visibility: info ? "hidden" : "visible",
               left: `calc(50% + ${knobAt - knobSize / 2}px)`,
               top: `calc(50% + ${knobAt - knobSize / 2}px)`,
               width: knobSize,
@@ -424,7 +427,13 @@ export default function MusicDeck(props: Props) {
         </Suspense>
       )}
 
-      {info && <EntryOverlay item={info} onClose={() => setInfo(null)} />}
+      {info && (
+        <EntryOverlay
+          item={info}
+          onClose={() => setInfo(null)}
+          model={<ModelStage ambient={0.55} sun={0.35} shine wide={1.1}><group scale={0.5}><VinylDisc item={info} /></group></ModelStage>}
+        />
+      )}
 
       <div className="vhs__modes" role="group" aria-label="View">
         {(["player", "path", "gallery"] as View[]).map((v, i) => (

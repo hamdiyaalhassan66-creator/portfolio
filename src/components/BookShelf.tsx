@@ -9,6 +9,7 @@ import "./VhsCarousel.css"; // same view buttons as Films and Music
 import EntryOverlay from "./EntryOverlay";
 import "../pages/WorkDetail.css"; // .info overlay styling
 import "./BookShelf.css";
+import ModelStage from "./ModelStage";
 
 const MODEL = "/models/books-split.glb";
 const FOV = 28;
@@ -63,6 +64,47 @@ function toHardcover(model: THREE.Object3D, id: string) {
 
 type Props = { items: LoreItem[]; activeIndex: number; onChange: (i: number) => void };
 
+function buildBook(scene: THREE.Object3D, item: LoreItem, items: LoreItem[]) {
+  const sourceId = (item.kind === "Manhwa" && items.find((other) => other.title === MANHWA_SHAPE)?.id) || item.id;
+  const model = scene.getObjectByName(sourceId)!.clone(true);
+  // rename the parts so the cover and pages lookups still work
+  model.traverse((part) => {
+    part.name = part.name.replace(sourceId, item.id);
+  });
+  model.position.set(0, 0, 0);
+  if (HARDCOVERS.has(item.title)) toHardcover(model, item.id);
+  const dim = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+  return { model, dim };
+}
+
+// your own cover; returns what needs disposing
+function applyCover(model: THREE.Object3D, item: LoreItem, onLoad: () => void) {
+  const mesh = model.getObjectByName(`${item.id}_cover`) as THREE.Mesh | undefined;
+  if (!item.image || !mesh) return [];
+  const map = new THREE.TextureLoader().load(item.image, onLoad);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const material = (mesh.material as THREE.MeshStandardMaterial).clone();
+  material.map = map;
+  mesh.material = material;
+  return [map, material];
+}
+
+function BookModel({ item, items }: { item: LoreItem; items: LoreItem[] }) {
+  const gltf = useLoader(GLTFLoader, MODEL);
+  const invalidate = useThree((s) => s.invalidate);
+  const { model, dim } = useMemo(() => buildBook(gltf.scene, item, items), [gltf, item, items]);
+  useEffect(() => {
+    const made = applyCover(model, item, () => invalidate());
+    return () => made.forEach((m) => m.dispose());
+  }, [model, item, invalidate]);
+  return (
+    <group scale={1 / dim.y} position-y={-0.5} rotation-y={-Math.PI / 2}>
+      <primitive object={model} />
+    </group>
+  );
+}
+
 type BooksProps = Props & {
   floating: boolean;
   opened: boolean;
@@ -80,37 +122,10 @@ function Books({ items, activeIndex, onChange, floating, pos, opened, spin, onSe
   const hover = useRef(-1);
   const aspect = size.width / size.height;
 
-  const books = useMemo(
-    () =>
-      items.map((item) => {
-        const sourceId = (item.kind === "Manhwa" && items.find((other) => other.title === MANHWA_SHAPE)?.id) || item.id;
-        const model = gltf.scene.getObjectByName(sourceId)!.clone(true);
-        // rename the parts so the cover and pages lookups still work
-        model.traverse((part) => {
-          part.name = part.name.replace(sourceId, item.id);
-        });
-        model.position.set(0, 0, 0);
-        if (HARDCOVERS.has(item.title)) toHardcover(model, item.id);
-        const dim = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
-        return { model, dim };
-      }),
-    [gltf, items]
-  );
+  const books = useMemo(() => items.map((item) => buildBook(gltf.scene, item, items)), [gltf, items]);
 
-  // your own covers
   useEffect(() => {
-    const made: { dispose: () => void }[] = [];
-    items.forEach((item, i) => {
-      const mesh = books[i].model.getObjectByName(`${item.id}_cover`) as THREE.Mesh | undefined;
-      if (!item.image || !mesh) return;
-      const map = new THREE.TextureLoader().load(item.image, () => invalidate());
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = 8;
-      const material = (mesh.material as THREE.MeshStandardMaterial).clone();
-      material.map = map;
-      mesh.material = material;
-      made.push(map, material);
-    });
+    const made = items.flatMap((item, i) => applyCover(books[i].model, item, () => invalidate()));
     return () => made.forEach((m) => m.dispose());
   }, [books, items, invalidate]);
 
@@ -395,7 +410,7 @@ export default function BookShelf(props: Props) {
         <div className={opened ? "vhs__backdrop is-on" : "vhs__backdrop"} style={{ backgroundImage: `url("${book?.image}")` }} aria-hidden="true" />
 
         <div className="books__stage">
-          <Canvas flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: FOV }} onCreated={(s) => { invalidate.current = s.invalidate; }} onPointerMissed={() => setOpened(false)}>
+          <Canvas style={{ visibility: opened ? "hidden" : "visible" }} flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: FOV }} onCreated={(s) => { invalidate.current = s.invalidate; }} onPointerMissed={() => setOpened(false)}>
             <Suspense fallback={null}>
               <Books {...props} floating={view === "floating"} pos={pos} spin={spin} opened={opened} scroller={root} onScrollHeight={setExtra} onSelect={(i) => (opened ? setOpened(false) : open(i))} />
             </Suspense>
@@ -403,7 +418,14 @@ export default function BookShelf(props: Props) {
         </div>
         <div style={{ height: extra }} aria-hidden="true" />
 
-        {opened && book && <EntryOverlay item={book} isBook onClose={() => setOpened(false)} />}
+        {opened && book && (
+          <EntryOverlay
+            item={book}
+            isBook
+            onClose={() => setOpened(false)}
+            model={<ModelStage ambient={2.2} sun={1}><BookModel item={book} items={items} /></ModelStage>}
+          />
+        )}
       </div>
 
       {view === "floating" && !opened && (

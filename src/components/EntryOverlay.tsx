@@ -22,7 +22,7 @@ type Entry = {
   cast?: string[];
 };
 
-export default function EntryOverlay({ item, onClose, isBook }: { item: Entry; onClose: () => void; isBook?: boolean }) {
+export default function EntryOverlay({ item, onClose, isBook, model }: { item: Entry; onClose: () => void; isBook?: boolean; model?: import("react").ReactNode }) {
   const close = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -45,11 +45,7 @@ export default function EntryOverlay({ item, onClose, isBook }: { item: Entry; o
     ["Rating", isMusic ? undefined : item.rating],
   ].filter(([, value]) => value);
 
-  const sections = [
-    ["Description", [item.tagline, item.synopsis].filter(Boolean).join("\n\n")],
-    ...facts,
-    ["Cast", item.cast?.join(" · ")],
-  ];
+  const description = [item.tagline, item.synopsis].filter(Boolean).join("\n\n");
 
   return createPortal(
     <div
@@ -75,46 +71,67 @@ export default function EntryOverlay({ item, onClose, isBook }: { item: Entry; o
     >
       <button type="button" className="sqi__backdrop" aria-label="Close info" tabIndex={-1} onClick={onClose} />
       <div className="sqi__panel">
+        <div className="entry__row">
+          {model && <div className="entry__model">{model}</div>}
+          <div className="entry__info">
         <h2 className="sqi__title" id="entry-title">{item.title}</h2>
 
-        {sections.map(([title, text]) =>
-          text ? (
-            <section key={title} className="sqi__section">
-              <h3 className="sqi__sub">{title}</h3>
-              <div className="sqi__body"><p className="sqi__text">{text}</p></div>
-            </section>
-          ) : null
+        {description && (
+          <section className="info__section">
+            <h3 className="info__sub">Description</h3>
+            <div className="info__body"><p className="info__text info__text--lines">{description}</p></div>
+          </section>
+        )}
+
+        {facts.length > 0 && (
+          <section className="info__section">
+            <h3 className="info__sub">Details</h3>
+            <div className="info__body">
+              {facts.map(([label, value]) => (
+                <div key={label} className="info__field">
+                  <span className="info__label">{label}</span>
+                  <span className="info__value">{value}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {item.cast && item.cast.length > 0 && (
+          <section className="info__section">
+            <h3 className="info__sub">Cast</h3>
+            <div className="info__body"><p className="info__text">{item.cast.join(", ")}</p></div>
+          </section>
         )}
 
         {isMusic && (
-          <section className="sqi__section">
-            <h3 className="sqi__sub">Listen</h3>
-            <div className="sqi__body">
+          <section className="info__section">
+            <h3 className="info__sub">Listen</h3>
+            <div className="info__body">
               <div className="entry__links">
-                <a className="ibtn" href={item.spotify ?? `https://open.spotify.com/search/${query}`} target="_blank" rel="noreferrer">
-                  <span>Spotify</span>
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                    <path d="M4 12L12 4M5.5 4H12v6.5" />
-                  </svg>
-                </a>
-                <a className="ibtn" href={item.appleMusic ?? `https://music.apple.com/search?term=${query}`} target="_blank" rel="noreferrer">
-                  <span>Apple Music</span>
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                    <path d="M4 12L12 4M5.5 4H12v6.5" />
-                  </svg>
-                </a>
+                {[
+                  ["Spotify", item.spotify ?? `https://open.spotify.com/search/${query}`],
+                  ["Apple Music", item.appleMusic ?? `https://music.apple.com/search?term=${query}`],
+                ].map(([name, href]) => (
+                  <a key={name} className="ibtn" href={href} target="_blank" rel="noreferrer">
+                    <span>{name}</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M4 12L12 4M5.5 4H12v6.5" />
+                    </svg>
+                  </a>
+                ))}
               </div>
             </div>
           </section>
         )}
 
         {tracks && (
-          <section className="sqi__section">
-            <h3 className="sqi__sub">Tracklist</h3>
-            <div className="sqi__body">
+          <section className="info__section">
+            <h3 className="info__sub">Tracklist</h3>
+            <div className="info__body">
               <ol className="entry__tracks">
                 {tracks.map((track, i) => (
-                  <li key={i} className="sqi__text">
+                  <li key={i} className="info__text">
                     <span>{i + 1}</span>
                     <span>{track.title}</span>
                     <span>{track.duration}</span>
@@ -124,6 +141,8 @@ export default function EntryOverlay({ item, onClose, isBook }: { item: Entry; o
             </div>
           </section>
         )}
+          </div>
+        </div>
       </div>
 
       <div className="entry__blur entry__blur--top" aria-hidden="true" />
@@ -131,6 +150,9 @@ export default function EntryOverlay({ item, onClose, isBook }: { item: Entry; o
 
       <button type="button" ref={close} className="ibtn sqi__close" aria-keyshortcuts="Escape" onClick={onClose}>
         <span>Close</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
       </button>
     </div>,
     document.body

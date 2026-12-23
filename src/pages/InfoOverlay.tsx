@@ -64,6 +64,9 @@ export default function InfoOverlay({ project, onClose }: { project: Project; on
 
       <button type="button" ref={closeRef} className="ibtn sqi__close" aria-keyshortcuts="Escape" onClick={onClose}>
         <span>Close</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
       </button>
     </div>
   );

@@ -6,6 +6,7 @@ import { makeCoverTexture, type VhsCarouselItem } from "./vhsCover";
 import gsap from "gsap";
 import "./VhsCarousel.css";
 import EntryOverlay from "./EntryOverlay";
+import ModelStage from "./ModelStage";
 
 export type { VhsCarouselItem };
 
@@ -526,6 +527,24 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
   );
 }
 
+function TapeModel({ item }: { item: VhsCarouselItem }) {
+  const { gl, invalidate } = useThree();
+  const images = useLoader(THREE.ImageLoader, [item.image, ...(item.stills ?? [])]);
+  const gltf = useLoader(GLTFLoader, MODEL);
+  const wear = useLoader(THREE.TextureLoader, WEAR);
+  const geometry = (gltf.scene.getObjectByName("tape") as THREE.Mesh).geometry;
+  const cover = useMemo(
+    () => makeCoverTexture(item, images, Math.min(8, gl.capabilities.getMaxAnisotropy()), invalidate),
+    [item, images, gl, invalidate]
+  );
+  useEffect(() => () => cover.dispose(), [cover]);
+  return (
+    <mesh geometry={geometry}>
+      <meshStandardMaterial map={cover} normalMap={wear} roughness={0.55} toneMapped={false} />
+    </mesh>
+  );
+}
+
 export default function VhsCarousel(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const api = useRef<Api>(NOOP_API);
@@ -624,7 +643,7 @@ export default function VhsCarousel(props: Props) {
       />
 
       <Canvas
-        style={{ position: "absolute", inset: `-${BLEED}px 0`, height: "auto" }}
+        style={{ position: "absolute", inset: `-${BLEED}px 0`, height: "auto", visibility: opened ? "hidden" : "visible" }}
         flat
         dpr={[1, window.innerWidth < 768 ? 1.5 : 2]}
         frameloop="demand"
@@ -637,7 +656,13 @@ export default function VhsCarousel(props: Props) {
         <Scene {...props} api={api} drag={drag} setView={setView} setOpened={setOpened} />
       </Canvas>
 
-      {opened && film && <EntryOverlay item={film} onClose={() => api.current.close()} />}
+      {opened && film && (
+        <EntryOverlay
+          item={film}
+          onClose={() => api.current.close()}
+          model={<ModelStage ambient={1.2} sun={0.9}><TapeModel item={film} /></ModelStage>}
+        />
+      )}
 
       <ul className="vhs__sr">
         {props.items.map((i) => (
