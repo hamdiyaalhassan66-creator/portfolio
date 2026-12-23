@@ -61,10 +61,19 @@ const pages = [
 ];
 // the first tile on Side Quests and Archive is a video, so preload its poster instead of waiting for React to find it
 const sq = JSON.parse(await readFile(new URL("../src/pages/sidequests.generated.json", import.meta.url), "utf8"));
+// posters among the first 9 tiles (the first phone screen), same order and naming as SideQuests.tsx
 const posterPreload = (rows, prefix) => {
-  const row = rows.find((r) => r.media?.length);
-  if (!row?.media?.some((m) => m._type === "video" && m.url)) return undefined; // no video in the first project
-  return `<link rel="preload" as="image" href="/posters/${prefix}-${row.id}-1.webp" fetchpriority="high">`; // -1 = that project's first video, same naming as posterFor()
+  const tiles = rows.flatMap((row) => {
+    let nv = 0;
+    return (row.media ?? [])
+      .filter((m) => (m._type === "video" ? m.url : m.asset))
+      .map((m) => (m._type === "video" ? `/posters/${prefix}-${row.id}-${++nv}.webp` : null));
+  });
+  return tiles
+    .slice(0, 9)
+    .filter(Boolean)
+    .map((href) => `<link rel="preload" as="image" href="${href}" fetchpriority="high">`)
+    .join("");
 };
 const preloads = {
   "/info/lore": '<link rel="preload" as="image" href="/lore/music/layover-sm.webp" media="(max-width: 767px)" fetchpriority="high">',
