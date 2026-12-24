@@ -459,7 +459,7 @@ export default function Information() {
   return (
     <main className="information" ref={rootRef}>
       <h1 className="information__intro">
-        Hello there, I’m Hamdiya or simply Diya / Dee. A product and UI/UX designer based in Ghana who also builds what she designs.
+        Hello there, I’m Hamdiya or simply Diya / Dee. A product, web and UI/UX designer based in Ghana who also builds what she designs.
       </h1>
 
       <div className="information__faces">

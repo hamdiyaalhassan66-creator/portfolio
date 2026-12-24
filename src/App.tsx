@@ -8,7 +8,7 @@ const SideQuests = lazy(() => import("./pages/SideQuests"));
 const Archive = lazy(() => import("./pages/Archive"));
 
 const Work = lazy(() => import("./pages/Work"));
-const Information = lazy(() => import("./pages/Information"));
+import Information from "./pages/Information";
 import Contact from "./pages/Contact";
 const Lore = lazy(() => import("./pages/Lore"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -19,7 +19,6 @@ const prefetch = () => {
   if (c?.saveData || /2g/.test(c?.effectiveType ?? "")) return;
   [
     () => import("./pages/SideQuests"),
-    () => import("./pages/Information"),
     () => import("./pages/Archive"),
   ].forEach((load) => load());
 };
