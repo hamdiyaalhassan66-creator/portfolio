@@ -267,8 +267,7 @@ export default function WorkDetail() {
                   fetchPriority={i === firstImage ? "high" : i > firstImage ? "low" : undefined}
                 />
               </picture>
-              {/* phones: no reveal on the first image, so it shows as soon as it loads */}
-              {(i !== firstImage || window.matchMedia("(min-width: 701px)").matches) && <PixelCover />}
+              <PixelCover />
             </div>
           );
         })}
