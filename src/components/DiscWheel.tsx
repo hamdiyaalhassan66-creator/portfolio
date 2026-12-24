@@ -8,7 +8,7 @@ import type { LoreItem } from "../data/lore";
 import "./DiscWheel.css";
 import { useCover } from "./useCover";
 
-const VINYL_MODEL = "/models/vinyl-mesh.glb";
+const VINYL_MODEL = "/models/vinyl-web.glb";
 useGLTF.preload(VINYL_MODEL, false);
 
 const VINYL_R = 0.15; // the record's outer radius in model units
