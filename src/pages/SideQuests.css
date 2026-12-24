@@ -494,3 +494,18 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
     letter-spacing: var(--label-ls);
   }
 }
+
+/* bigger zoom buttons on phones, so they're easy to tap */
+@media (max-width: 700px) {
+  .sq .sq__ui .sq__zoom button {
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
