@@ -8,7 +8,7 @@ const FACES = [
   { id: "a", src: "face-purple.webp" },
   { id: "b", src: "face-red.webp" },
   { id: "c", src: "face-lime.webp" },
-  { id: "d", src: "portrait-burgundy.webp", sticker: "glasses-sticker.webp" },
+  { id: "d", src: "portrait-burgundy.webp", sticker: "" },
 ];
 
 const SCROLL_DIST = 900; // how much scrolling (in Figma px) the move takes
