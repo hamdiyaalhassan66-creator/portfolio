@@ -56,6 +56,15 @@ export default function Lore() {
   const closeRecs = useCallback(() => setRecsOpen(false), []);
   const chevron = useRef<SVGSVGElement>(null);
   const menu = useRef<HTMLUListElement>(null);
+  // the 3D music player starts at the visitor's first touch, mouse move, scroll or key press
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (live) return;
+    const events = ["pointerdown", "pointermove", "touchstart", "wheel", "keydown"] as const;
+    const go = () => setLive(true);
+    events.forEach((e) => window.addEventListener(e, go, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, go));
+  }, [live]);
 
   useLayoutEffect(() => {
     if (!menu.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -203,10 +212,12 @@ export default function Lore() {
         <Suspense fallback={null}>
           <BookShelf items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
-      ) : (
+      ) : live ? (
         <Suspense fallback={poster}>
           <MusicDeck items={items} activeIndex={activeIndex} onChange={setActiveIndex} />
         </Suspense>
+      ) : (
+        poster
       )}
       </section>
 
