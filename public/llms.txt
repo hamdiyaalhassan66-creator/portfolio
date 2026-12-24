@@ -1,0 +1,12 @@
+# Hamdiya Alhassan
+
+> UI/UX, web and product designer and Framer developer based in Accra, Ghana. Available for freelance, remote and full-time work across Africa and internationally.
+
+## Pages
+
+- [Work](https://dee-space07.vercel.app/): Selected client and product projects
+- [Information](https://dee-space07.vercel.app/info): Experience, skills and education
+- [Side Quests](https://dee-space07.vercel.app/side-quests): Personal and experimental projects
+- [Archive](https://dee-space07.vercel.app/archive): Past design work
+- [The Lore](https://dee-space07.vercel.app/info/lore): Music, films, books and photographs
+- [Contact](https://dee-space07.vercel.app/contact): Hire or get in touch
