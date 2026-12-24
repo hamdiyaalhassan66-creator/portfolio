@@ -27,26 +27,18 @@
 .power__knob[aria-checked="true"]::after { background: #bfff00; }
 .power__knob:focus-visible { outline: 2px solid #bfff00; outline-offset: 3px; }
 
+/* iTunes badge and note, centred above the player on all screens */
 .power__store,
-.power__note { position: absolute; top: calc(100% + 72px); right: 0; white-space: nowrap; }
-.power__store img { display: block; height: 32px; max-width: none; }
-.power__note { font-size: 13px; top: calc(100% + 114px); }
-.power__store,
-.power__note { right: auto; left: calc(100% - 115px); }
+.power__note {
+  position: absolute;
+  left: calc(50% - var(--knob));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.power__store { bottom: calc(50% + var(--rise) + 34px); }
+.power__store img { display: block; height: 30px; max-width: none; }
+.power__note { bottom: calc(50% + var(--rise) + 10px); font-size: 11px; }
 
 @media (prefers-reduced-motion: reduce) { .power__knob { transition: none; } }
 
 .power .power__knob { scale: 0.85; }
-
-@media (max-width: 767px) {
-  /* centred above the player */
-  .power__store,
-  .power__note {
-    top: auto;
-    left: calc(50% - var(--knob));
-    transform: translateX(-50%);
-  }
-  .power__store { bottom: calc(50% + var(--rise) + 34px); }
-  .power__store img { height: 30px; }
-  .power__note { bottom: calc(50% + var(--rise) + 10px); font-size: 11px; }
-}
