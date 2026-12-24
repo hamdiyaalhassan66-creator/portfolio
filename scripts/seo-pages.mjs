@@ -113,7 +113,7 @@ preloads["/contact"] = assets
 
 for (const p of pages) {
   let page = build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` });
-  if (p.path === "/info/lore") page = page.replace(/<link rel="preconnect" href="https:\/\/cdn\.sanity\.io"[^>]*>/, "");
+  if (p.path === "/info/lore" || p.path === "/contact") page = page.replace(/<link rel="preconnect" href="https:\/\/cdn\.sanity\.io"[^>]*>/, "");
   await write(p.path, page);
 }
 
