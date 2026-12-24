@@ -120,12 +120,6 @@ type SceneProps = Props & {
   onDrawn: () => void;
 };
 
-// reports once the disc next to it has finished loading
-function Ready({ onReady }: { onReady: () => void }) {
-  useEffect(() => onReady(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  return null;
-}
-
 function Scene({ items, activeIndex, view, pos, target, playing, onDrawn }: SceneProps) {
   const told = useRef(false);
   const { size, camera, invalidate } = useThree();
@@ -134,14 +128,7 @@ function Scene({ items, activeIndex, view, pos, target, playing, onDrawn }: Scen
   const mix = useRef(0); // 0 = player, 1 = path
   const shown = useRef(activeIndex); // frozen while the gallery is open
   if (view !== "gallery") shown.current = activeIndex;
-  const [loaded, setLoaded] = useState(false);
-  const [reach, setReach] = useState(0); // discs built on each side of the centre
-  useEffect(() => {
-    if (!loaded || reach >= 3) return;
-    const t = window.setTimeout(() => setReach(reach + 1), reach === 0 ? 1000 : 400);
-    return () => window.clearTimeout(t);
-  }, [loaded, reach]);
-  useEffect(() => invalidate(), [view, playing, activeIndex, reach, invalidate]);
+  useEffect(() => invalidate(), [view, playing, activeIndex, invalidate]);
   const spin = useRef(0);
   const spinIdx = useRef(activeIndex);
   const groups = useRef<(THREE.Group | null)[]>([]);
@@ -244,11 +231,10 @@ function Scene({ items, activeIndex, view, pos, target, playing, onDrawn }: Scen
       </mesh>
 
       {items.map((item, i) =>
-        Math.abs(i - shown.current) <= reach ? (
+        Math.abs(i - shown.current) <= 3 ? (
           <group key={item.id} ref={(g) => { groups.current[i] = g; }}>
             <Suspense fallback={null}>
               <VinylDisc item={item} />
-              <Ready onReady={() => setLoaded(true)} />
             </Suspense>
           </group>
         ) : null
