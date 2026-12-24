@@ -465,7 +465,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
           const id = `${list[it.p].id}:${it.k}`; // the same image keeps the same tile when the category changes
           const vsrc = list[it.p].videos?.[it.src]; // set when this tile is a video
           return (
-          <figure
+          <div
             className="sq__tile"
             role="button"
             tabIndex={0}
@@ -480,10 +480,10 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
             key={id}
             style={{ "--x": it.x, "--y": it.y, "--ry": it.ry ?? 0, "--ar": it.ar, "--n": it.n ?? 0, "--s": it.s ?? 1 } as CSSProperties}
           >
-            <figcaption className="sq__cap" aria-hidden="true">
+            <div className="sq__cap" aria-hidden="true">
               <span className="sq__cap-name">{it.k === 0 ? list[it.p].name : ""}</span>
               <span className="sq__cap-num">{String((it.k ?? i) + 1).padStart(2, "0")}</span>
-            </figcaption>
+            </div>
               {vsrc ? (
             <img
               src={posterFor(archive, list[it.p], it.k)}
@@ -525,7 +525,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
             />
             )}
             {list[it.p].videos?.[it.src] && <span className="sq__play" aria-hidden="true" />}
-          </figure>
+          </div>
           );
         })}
       </div>
