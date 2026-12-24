@@ -13,7 +13,7 @@ const FACES = [
   { id: "a", src: "face-purple.webp" },
   { id: "b", src: "face-red.webp" },
   { id: "c", src: "face-lime.webp" },
-  { id: "d", src: "portrait-burgundy.webp", sticker: "glasses-sticker.webp" },
+  { id: "d", src: "portrait-burgundy.webp", sticker: "" },
 ];
 
 const SOCIALS = [
@@ -77,7 +77,7 @@ export default function Contact() {
         <div className="information__track">
           {[...FACES, ...FACES, ...FACES].map((f, i) => (
             <div className={`face face--${f.id}`} key={i}>
-              <img src={`/information/${f.src}`} alt="" draggable={false} decoding="async" loading="eager" />
+              <img src={`/information/${f.src}`} alt="" draggable={false} decoding="async" loading="eager" fetchPriority="low" />
               {f.sticker && <img className="face__sticker" src={`/information/${f.sticker}`} alt="" draggable={false} decoding="async" />}
             </div>
           ))}

@@ -148,3 +148,15 @@
 .mail__error {
   margin: 0;
 }
+
+/* each link gets its own 28px row on touch screens */
+@media (pointer: coarse) {
+  .contact .information__list > a,
+  .contact .information__list > .contact__phone {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    min-height: 28px;
+  }
+}
