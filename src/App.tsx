@@ -26,19 +26,17 @@ const prefetch = () => {
 };
 
 export default function App() {
+  // fetch the other pages a few seconds after this one has loaded
   useEffect(() => {
-    const w = window as any;
     let id: number | undefined;
     const start = () => {
-      id = w.requestIdleCallback ? w.requestIdleCallback(prefetch, { timeout: 4000 }) : window.setTimeout(prefetch, 2500);
+      id = window.setTimeout(prefetch, 6000);
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
       window.removeEventListener("load", start);
-      if (id === undefined) return;
-      if (w.requestIdleCallback) w.cancelIdleCallback(id);
-      else window.clearTimeout(id);
+      window.clearTimeout(id);
     };
   }, []);
   return (
