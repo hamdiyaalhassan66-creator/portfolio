@@ -9,7 +9,7 @@ const Archive = lazy(() => import("./pages/Archive"));
 
 const Work = lazy(() => import("./pages/Work"));
 const Information = lazy(() => import("./pages/Information"));
-const Contact = lazy(() => import("./pages/Contact"));
+import Contact from "./pages/Contact";
 const Lore = lazy(() => import("./pages/Lore"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -21,7 +21,6 @@ const prefetch = () => {
     () => import("./pages/SideQuests"),
     () => import("./pages/Information"),
     () => import("./pages/Archive"),
-    () => import("./pages/Contact"),
   ].forEach((load) => load());
 };
 

@@ -114,6 +114,15 @@ preloads["/contact"] = assets
 for (const p of pages) {
   let page = build({ ...p, preload: preloads[p.path], body: `<h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p>${p.extra ?? ""}<a href="/">Back to work</a>` });
   if (p.path === "/info/lore" || p.path === "/contact") page = page.replace(/<link rel="preconnect" href="https:\/\/cdn\.sanity\.io"[^>]*>/, "");
+  // Contact: a visible copy of the heading, placed where React will draw it (keep the text in sync with Contact.tsx)
+  if (p.path === "/contact") {
+    page = page.replace(
+      /<main style="position:absolute;left:-9999px" data-seo-fallback>[\s\S]*?<\/main>/,
+      () =>
+        `<style>[data-seo-fallback].information{margin-top:0}@media (max-width:1100px){[data-seo-fallback].information{margin-top:40px}}@media (max-width:767px){[data-seo-fallback].information{margin-top:48px}}</style>` +
+        `<main class="contact information" data-seo-fallback><h1 class="information__intro">Let’s make something together. Reach out for projects, collaborations or just to say hi.</h1></main>`
+    );
+  }
   await write(p.path, page);
 }
 
