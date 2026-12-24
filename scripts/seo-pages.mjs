@@ -131,6 +131,16 @@ for (const p of pages) {
   await write(p.path, page);
 }
 
+// request the project page code and styles straight away
+const workAssets = assets
+  .filter((f) => /^WorkDetail.*\.(js|css)$/.test(f))
+  .map((f) =>
+    f.endsWith(".js")
+      ? `<link rel="modulepreload" crossorigin href="/assets/${f}">`
+      : `<link rel="preload" as="style" crossorigin href="/assets/${f}">`
+  )
+  .join("");
+
 // one page per project, straight from Sanity
 for (const p of projects) {
   const path = `/works/${p.id}`;
@@ -180,7 +190,7 @@ for (const p of projects) {
       },
     ],
   };
-  await write(path, build({ path, title: `${p.name} | ${NAME}`, description: desc, image, body, ld, preload }));
+  await write(path, build({ path, title: `${p.name} | ${NAME}`, description: desc, image, body, ld, preload: (preload ?? "") + workAssets }));
 }
 
 const urls = ["/", ...pages.map((p) => p.path), ...projects.map((p) => `/works/${p.id}`)];
