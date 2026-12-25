@@ -150,3 +150,10 @@
 }
 
 .sqi.sqi--entry { z-index: 2001; }
+
+/* mobile: close the space between the button and the model */
+@media (max-width: 767px) {
+  .sqi.sqi--entry { padding-top: 0; }
+  .sqi--entry .sqi__panel { margin-top: 0; padding-top: calc(40px + env(safe-area-inset-top, 0px)); } /* 28px Close + 12px */
+  .sqi--entry .entry__model > div { height: 82vw !important; } /* overrides the inline height in ModelStage */
+}

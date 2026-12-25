@@ -344,3 +344,6 @@ body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img-
 .lore:has(.books.is-floating) .lore__now { mix-blend-mode: difference; }
 .lore:has(.books.is-floating) .lore__title { color: #fff; }
 .lore:has(.books.is-floating) :is(.lore__creator, .lore__meta) { color: rgba(255, 255, 255, 0.7); }
+
+/* hide the view tabs while the mobile menu is open */
+body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hidden; }

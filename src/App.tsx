@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
+import { initSfx } from "./lib/sfx";
 
 const WorkDetail = lazy(() => import("./pages/WorkDetail"));
 const SideQuests = lazy(() => import("./pages/SideQuests"));
@@ -24,6 +25,7 @@ const prefetch = () => {
 };
 
 export default function App() {
+  useEffect(initSfx, []);
   // fetch the other pages a few seconds after this one has loaded
   useEffect(() => {
     let id: number | undefined;

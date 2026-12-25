@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./Header.css";
+import { click, isMuted, setMuted } from "../lib/sfx";
 
 import type { PointerEvent, ReactNode } from "react";
 
@@ -34,6 +35,12 @@ const DAMPING = 0.74; // lower = bouncier, 0.8+ settles with no overshoot
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [sound, setSound] = useState(() => !isMuted());
+  const toggleSound = () => {
+    setMuted(sound);
+    setSound(!sound);
+    if (!sound) click();
+  };
     const navRef = useRef<HTMLElement>(null);
 
   // dock effect: each tab grows by how close the pointer is to its centre.
@@ -166,6 +173,12 @@ export default function Header() {
       <img className="header__logo-img header__logo-img--dark" alt="Dee-Space" src="/logo.svg" />
       <img className="header__logo-img header__logo-img--light" alt="Dee-Space" src="/logo-light.svg" />
     </Link>
+    <button type="button" className="header__sound" aria-label="Sound" aria-pressed={sound} onClick={toggleSound}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M2 6h3l4-3.5v11L5 10H2z" />
+        <path d={sound ? "M11 5.5q2 2.5 0 5" : "M11 6l4 4m0-4l-4 4"} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    </button>
     <header className="header">
       <nav className="header__nav" aria-label="Primary" ref={navRef} onPointerEnter={measureTabs} onPointerMove={handleMove} onPointerLeave={handleLeave}>
         {links.map(({ to, label, icon }) => (

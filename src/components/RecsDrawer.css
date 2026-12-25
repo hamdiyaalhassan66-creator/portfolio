@@ -62,3 +62,11 @@
 .sqi.sqi--recs .recs-send { margin-top: 8px; }
 
 .sqi.sqi--recs .sqi__text a { color: #BEFF00; }
+
+/* same widths as the work detail info overlay */
+.sqi.sqi--recs .sqi__panel { width: min(668px, 100%); margin-inline: auto; }
+.sqi.sqi--recs form .sqi__body { flex: none; width: 67.57%; min-width: 0; }
+
+@media (max-width: 600px) {
+  .sqi.sqi--recs form .sqi__body { width: 100%; }
+}

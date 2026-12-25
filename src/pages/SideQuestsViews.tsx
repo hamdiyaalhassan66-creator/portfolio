@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Project } from "./SideQuests";
 import "./SideQuestsViews.css";
+import { swoosh } from "../lib/sfx";
 
 type Props = { list: Project[]; ratios: Map<string, number>; onActive: (p: number) => void };
 type Img = { src: string; alt: string; p: number; k: number };
@@ -269,8 +270,14 @@ function Snap({ list, ratios, onActive }: Props) {
       draw();
       raf = calm ? 0 : requestAnimationFrame(frame); // nothing runs while the page is at rest
     };
+    let lastY = window.scrollY;
+    let lastScroll = performance.now();
     const kick = () => {
       moved = performance.now();
+      const dy = Math.abs(window.scrollY - lastY);
+      if (dy) swoosh(dy / Math.max(moved - lastScroll, 16));
+      lastY = window.scrollY;
+      lastScroll = moved;
       if (raf) return;
       last = moved;
       raf = requestAnimationFrame(frame);
