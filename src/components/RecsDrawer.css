@@ -85,7 +85,14 @@
   }
 }
 
-/* phones: more room between Close and the title */
+/* phones: same Close-to-title gap as the work detail overlay */
 @media (max-width: 767px) {
-  .sqi.sqi--recs .sqi__panel { padding-top: 180px; }
+  .sqi.sqi--recs { padding-top: 0; }
+  .sqi.sqi--recs .sqi__close { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }
+  .sqi.sqi--recs .sqi__panel { margin-top: 0; padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
+}
+
+/* phones: match the work detail gap under Close */
+@media (max-width: 767px) {
+  .sqi.sqi--recs .sqi__title { margin-top: 33px; }
 }

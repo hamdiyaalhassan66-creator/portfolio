@@ -470,3 +470,9 @@ html:has(.detail) {
 @media not all and (pointer: coarse) {
   .detail__info svg { display: none; }
 }
+
+/* phones: same Close-to-title gap as the recommendation overlay */
+@media (max-width: 767px) {
+  .info:not(.info--entry) { align-items: start; } /* short content no longer centres and widens the gap */
+  .info:not(.info--entry) .info__panel { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
+}
