@@ -70,3 +70,17 @@
 @media (max-width: 600px) {
   .sqi.sqi--recs form .sqi__body { width: 100%; }
 }
+
+/* touch screens: X icon on Close */
+@media (pointer: coarse) {
+  .sqi.sqi--recs .sqi__close svg { display: none; } /* avoids a double icon */
+  .sqi.sqi--recs .sqi__close::before {
+    content: "";
+    order: 1; /* sits after the word */
+    width: 0.8em;
+    height: 0.8em;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
