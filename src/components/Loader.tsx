@@ -34,7 +34,7 @@ export default function Loader() {
     const start = () => {
       if (!alive || timer !== undefined) return;
       setReady(true);
-      timer = window.setTimeout(cut, 2600);
+      timer = window.setTimeout(cut, 3600);
     };
     const img = new Image();
     img.src = FACE;
