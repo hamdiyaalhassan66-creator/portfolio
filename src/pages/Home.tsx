@@ -6,6 +6,7 @@ import { useSpringIn } from "./useSpringIn";
 import PixelCover from "./PixelCover";
 import "./Home.css";
 import { useSeo } from "../components/useSeo";
+import { introSeen } from "../lib/intro";
 
 const Glide = lazy(() => import("./Glide"));
 
@@ -37,6 +38,7 @@ export default function Home() {
       sessionStorage.setItem("home-view", view);
     } catch {}
   }, [view]);
+  const [fromLoader] = useState(() => !introSeen()); // was the loader up when this page mounted?
   const [viewsOpen, setViewsOpen] = useState(false); // style list, collapsed by default
   const viewsRef = useRef<HTMLUListElement>(null);
   useSpringIn(viewsOpen, viewsRef);
@@ -279,7 +281,7 @@ export default function Home() {
                     </div>
 
                   <Link to={`/works/${p.id}`} className="work__cover" tabIndex={-1} aria-hidden="true" draggable={false} />
-                  <PixelCover delay={0} />
+                  {!fromLoader && <PixelCover delay={0} />}
 
                   <div className="work__label">
                     {p.deliverables && <p className="work__cat">{p.deliverables}</p>}

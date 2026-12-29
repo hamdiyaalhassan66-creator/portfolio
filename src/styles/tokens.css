@@ -6,6 +6,7 @@
   --blue: #1F1313;
   --blue-10: rgba(16, 70, 249, 0.1);
   --surface: #efe9e7;
+  --accent: #BEFF00; /* loader background */
 
   --font-sans: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* lore + threads already use var(--font-mono), but it was never defined */

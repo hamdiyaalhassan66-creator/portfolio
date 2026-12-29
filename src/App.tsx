@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
+import Loader from "./components/Loader";
 import Home from "./pages/Home";
 import { initSfx } from "./lib/sfx";
 
@@ -41,7 +42,8 @@ export default function App() {
   }, []);
   return (
     <>
-<Header />
+      <Loader />
+      <Header />
 
         <Suspense fallback={<div style={{ minHeight: "100svh" }} />}>
         <Routes>
