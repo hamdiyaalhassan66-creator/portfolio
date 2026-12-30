@@ -170,5 +170,57 @@
   "https://cdn.sanity.io/files/24o55ynn/production/a7a0ea9bc0857b1ff9c69184432d7254faae3321.webm": {
     "w": 1920,
     "h": 2560
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/47431a8eb5c7b8ebcf65a7d0f2184cea82bbe1c3.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/17768394e3b71ef3a909e12a94ebe774a11ded5a.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/e41d63379fa840d51d04932613ad42ac6dda1b52.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/92e8df5878427e805e7ae51bc809a7e71acd3bec.webm": {
+    "w": 1920,
+    "h": 1440
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/acdc2b4825da71a02dcc961af56d04efc8a97cbd.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/7dc76817c2455bf3c9b4d9dd0b1c231257a89e28.webm": {
+    "w": 1440,
+    "h": 1920
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/b22c2c51d4ea7c5b3c96582da4f60eec549cab01.webm": {
+    "w": 1440,
+    "h": 1920
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/d4dcff7243b35247d26cff37ab8b88128e525aa7.webm": {
+    "w": 1440,
+    "h": 1920
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/874c9ae433ae34b8d0433c83ce805fd2afce6b88.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/168e57bea24d9a36c5d4a23682f12759fff1486b.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/6b5f188ac27b7444cc2cd40dcded906830c509fa.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/dc25044beab93a69b5617b0f927f48ac0dc733fa.webm": {
+    "w": 1920,
+    "h": 1080
+  },
+  "https://cdn.sanity.io/files/24o55ynn/production/8055cf6d506178ada2e6ccd744a74e4fade7330b.webm": {
+    "w": 1920,
+    "h": 1440
   }
 }

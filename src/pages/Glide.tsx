@@ -8,8 +8,6 @@ const MOVE = 1.8; // seconds the spring takes to settle
 const HOLD = 1.1; // seconds resting
 const COLS = 6, ROWS = 4; // small covers: an even grid over the whole screen
 
-// one image per project: the thumbnail, or the first image if none is set
-const sources = PROJECTS.map((p) => ({ id: p.id, name: p.name, link: p.link, src: p.thumbnail ?? p.images[0] ?? "" })).filter((s) => s.src);
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 
 const jitter = (i: number) => {
@@ -17,21 +15,24 @@ const jitter = (i: number) => {
   return x - Math.floor(x) - 0.5;
 };
 
-const N = Math.max(sources.length, 3);
-const FRONT = Array.from({ length: N }, (_, i) => sources[i % sources.length]);
-
-// x and y are fractions of the screen
-const BACK = Array.from({ length: COLS * ROWS }, (_, i) => {
-  const col = i % COLS;
-  const row = Math.floor(i / COLS);
-  return {
-    ...sources[(i + row * 3) % sources.length],
-    x: (col + 0.25 + (row % 2) * 0.5 + jitter(i + 100) * 0.3) / COLS, // every other row is offset
-    y: (row + 0.5 + jitter(i + 200) * 0.4) / ROWS,
-    z: 3 + jitter(i + 300) * 2,
-  };
-});
-const ALL = [...FRONT, ...BACK];
+function buildCards(projects: typeof PROJECTS) {
+  // one image per project: the thumbnail, or the first image if none is set
+  const sources = projects.map((p) => ({ id: p.id, name: p.name, link: p.link, alt: p.thumbnailAlt, src: p.thumbnail ?? p.images[0] ?? "" })).filter((s) => s.src);
+  const N = Math.max(sources.length, 3);
+  const FRONT = Array.from({ length: N }, (_, i) => sources[i % sources.length]);
+  // x and y are fractions of the screen
+  const BACK = Array.from({ length: COLS * ROWS }, (_, i) => {
+    const col = i % COLS;
+    const row = Math.floor(i / COLS);
+    return {
+      ...sources[(i + row * 3) % sources.length],
+      x: (col + 0.25 + (row % 2) * 0.5 + jitter(i + 100) * 0.3) / COLS, // every other row is offset
+      y: (row + 0.5 + jitter(i + 200) * 0.4) / ROWS,
+      z: 3 + jitter(i + 300) * 2,
+    };
+  });
+  return { N, FRONT, BACK, ALL: [...FRONT, ...BACK] };
+}
 
 const wrap = (v: number, size: number) => ((((v + size / 2) % size) + size) % size) - size / 2;
 // same curve as anime.js spring({ bounce, duration }); t is in seconds
@@ -42,7 +43,8 @@ const spring = (t: number) => {
   return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t));
 };
 
-export default function Spin() {
+export default function Spin({ projects }: { projects: typeof PROJECTS }) {
+  const [{ N, FRONT, BACK, ALL }] = useState(() => buildCards(projects));
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const go = useRef<(i: number, angle?: number, dragged?: boolean) => void>(() => {});
@@ -222,7 +224,7 @@ export default function Spin() {
               src={c.src}
               srcSet={srcSet(c.src, "webp")}
               sizes={i < N ? "(max-width: 700px) 86vw, 55vh" : "12vh"}
-              alt={i < N ? `${c.name} project preview` : ""}
+              alt={i < N ? c.alt || `${c.name} project preview` : ""}
               fetchPriority={i === 0 ? "high" : i < N ? "auto" : "low"}
               draggable={false}
               decoding="async"

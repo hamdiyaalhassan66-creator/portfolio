@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PROJECTS, srcSet } from "./projects";
 import "./InfoButton.css"; // still needed for the .ibtn "View Project" buttons
@@ -22,6 +22,10 @@ const Arrow = () => (
     <path d="M4 12L12 4M5.5 4H12v6.5" />
   </svg>
 );
+
+const typesOf = (p: (typeof PROJECTS)[number]) =>
+  String(p.deliverables ?? "").split(/[,;|•·&]/).map((s) => s.trim()).filter(Boolean);
+const TYPES = ["All", ...Array.from(new Set(PROJECTS.filter((p) => p.thumbnail ?? p.images[0]).flatMap(typesOf)))];
 
 export default function Home() {
   useSeo("Hamdiya Alhassan | Web & Product Designer, Framer Developer", "Hamdiya Alhassan is a UI/UX, web and product designer and Framer developer based in Accra, Ghana. Available for freelance, remote and full-time opportunities across Africa and internationally.", "/");
@@ -47,6 +51,18 @@ export default function Home() {
   const stage = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const ui = useRef<HTMLDivElement>(null); // the View button, lined up with the active nav tab
+
+  const [type, setType] = useState("All");
+  const [typesOpen, setTypesOpen] = useState(false);
+  const typesRef = useRef<HTMLUListElement>(null);
+  useSpringIn(typesOpen, typesRef);
+  const shown = useMemo(() => (type === "All" ? PROJECTS : PROJECTS.filter((p) => typesOf(p).includes(type))), [type]);
+  const pickType = (t: string) => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    setActive(null);
+    setType(t);
+    setTypesOpen(false);
+  };
 
   const pick = (v: View) => {
     if (v === view) return;
@@ -187,7 +203,7 @@ export default function Home() {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(rz);
     };
-  }, [view]);
+  }, [view, type]);
 
     // right-align the View button with the active nav tab's real edge, at any window width
   useEffect(() => {
@@ -198,6 +214,7 @@ export default function Home() {
       const r = tab.getBoundingClientRect();
       if (!r.width) return; // nav hidden (phones), keep the CSS value
       el.style.setProperty("--right", `${document.documentElement.clientWidth - r.right}px`);
+      track.current?.style.setProperty("--left", `${r.left}px`);
     };
     set();
     const ro = new ResizeObserver(set);
@@ -245,7 +262,7 @@ export default function Home() {
         <div className="works__stage" ref={stage}>
 
           <div className="works__strip" ref={strip}>
-            {PROJECTS.map((p, n) => {
+            {shown.map((p, n) => {
               const url = p.link; // the live site, the chip is hidden when a project has none
               const hovered = active === p.id;
               const still = p.thumbnail ?? p.images[0]; // the thumbnail, or the first image if none is set
@@ -264,7 +281,7 @@ export default function Home() {
                         <source type="image/webp" srcSet={srcSet(src, "webp")} sizes={SIZES_P} />
                         <img
                           src={src}
-                          alt={`${p.name} project preview`}
+                          alt={p.thumbnailAlt || `${p.name} project preview`}
                           crossOrigin="anonymous"
                           className="work__shot is-on"
                           onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
@@ -310,9 +327,30 @@ export default function Home() {
         </div>
       ) : (
         <Suspense fallback={null}>
-          <Glide />
+          <Glide key={type} projects={shown} />
         </Suspense>
       )}
+      <div className="works__ui works__ui--types">
+        <div className="works__views">
+          <button type="button" className="works__dd" aria-label={`Category: ${type}`} aria-expanded={typesOpen} aria-controls="works-types-list" onClick={() => setTypesOpen((v) => !v)}>
+            {type}
+            <svg width="11" height="16" viewBox="2.5 0 11 16" aria-hidden="true">
+              <path d="M3.5 6L8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
+          {typesOpen && (
+            <ul className="works__list" id="works-types-list" ref={typesRef} aria-label="Filter projects">
+              {TYPES.map((t) => (
+                <li key={t}>
+                  <button type="button" className={"works__view" + (t === type ? " is-on" : "")} aria-pressed={t === type} onClick={() => pickType(t)}>
+                    {t}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
       <div className="works__ui" ref={ui}>{viewsList}</div>
     </main>
   );

@@ -11,6 +11,7 @@ export type Project = {
   video?: string; // hover preview, from Sanity
   detailMedia?: { type: "image" | "video"; url: string; alt?: string | null; w?: number | null; h?: number | null }[]; // detail page grid, in Sanity order
   thumbnail?: string; // main card image on the Work page, from Sanity
+  thumbnailAlt?: string | null;
   deliverables: string;
   industry: string;
   year: string;
@@ -21,6 +22,7 @@ export type Project = {
   approach?: string;
   results?: string;
   client?: string;
+  tools?: { category?: string; items?: string[] }[];
 };
 
 // responsive variants for local images, made by scripts/optimize-images.mjs

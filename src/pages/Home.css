@@ -276,8 +276,8 @@ body:has(.works) .header {
   border: 0;
   background: #E6E2DF;
   color: #1F1313;
-  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
-  letter-spacing: var(--label-ls);
+  font: 500 15px/17px var(--font-sans, "Archivo", sans-serif);
+  letter-spacing: -0.3px;
   text-transform: none;
   white-space: nowrap;
   cursor: pointer;
@@ -463,4 +463,13 @@ html:has(.works)::-webkit-scrollbar { display: none; }
 @media (max-width: 700px) {
   .works .work .work__links .work__chip,
   .works .spin__card .work__links .work__chip { display: none; }
+}
+
+/* category dropdown: left edge lines up with the active nav tab */
+.works__ui.works__ui--types { right: auto; left: var(--left, calc(3px + (100% - 8px) * 0.1835)); }
+.works__ui--types .works__views,
+.works__ui--types .works__list { align-items: flex-start; }
+.works__ui--types .works__list li { transform-origin: left center; }
+@media (max-width: 767px) {
+  .works__ui.works__ui--types { left: env(safe-area-inset-left, 0px); }
 }

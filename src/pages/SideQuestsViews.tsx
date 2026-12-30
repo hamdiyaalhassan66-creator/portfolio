@@ -7,7 +7,7 @@ import { swoosh } from "../lib/sfx";
 type Props = { list: Project[]; ratios: Map<string, number>; onActive: (p: number) => void };
 type Img = { src: string; alt: string; p: number; k: number };
 
-const flat = (list: Project[]): Img[] => list.flatMap((pr, p) => pr.images.map((src, k) => ({ src, alt: pr.name, p, k })));
+const flat = (list: Project[]): Img[] => list.flatMap((pr, p) => pr.images.map((src, k) => ({ src, alt: pr.alts?.[src] || pr.name, p, k })));
 const ratioOf = (ratios: Map<string, number>, src: string) => ratios.get(src) ?? 0.8;
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 const sized = (src: string, w: number) => src.replace("w=480", `w=${w}`).replace("q=60", "q=80"); // bigger and sharper for Snap

@@ -15,7 +15,7 @@ const img = (src: any) => builder.image(src).width(480).auto("format").quality(6
 import useScrollWarp, { warpPulse, clearAllSlices, warpState, BEND_X, BEND_X_GRID } from "./useScrollWarp";
 
 type Category = "Tools" | "Mobile Apps" | "Creative" | "Game" | "Website";
-export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string>; ar?: Record<string, number> }; // videos: poster url -> video url. posters: video url -> poster file in /posters // videos: poster url -> video url. posters: video url -> poster file in /posters
+export type Project = { id: string; name: string; category: Category; description?: string; tags: string[]; images: string[]; videos?: Record<string, string>; posters?: Record<string, string>; ar?: Record<string, number>; alts?: Record<string, string> }; // videos: poster url -> video url. posters: video url -> poster file in /posters // videos: poster url -> video url. posters: video url -> poster file in /posters
 
 const SQ_TABS = ["All", "Tools", "Mobile Apps", "Creative", "Game", "Website"] as const;
 const ARCHIVE_TABS = ["All", "Creative", "Website"] as const;
@@ -52,7 +52,7 @@ function buildGrid(list: Project[], cols: number, ratios: Map<string, number>) {
   let n = 0;
   list.forEach((pr, p) => {
     pr.images.forEach((src, k) => {
-      items.push({ src, alt: pr.name, p, k, x: n % cols, y: Math.floor(n / cols), ar: ratios.get(src) ?? 0.8, n: 0, s: 1 });
+      items.push({ src, alt: pr.alts?.[src] || pr.name, p, k, x: n % cols, y: Math.floor(n / cols), ar: ratios.get(src) ?? 0.8, n: 0, s: 1 });
       n++;
     });
   });
@@ -96,6 +96,7 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
       const videos: Record<string, string> = {};
       const posters: Record<string, string> = {};
       const ar: Record<string, number> = {}; // image url -> width / height, read from the Sanity asset id
+      const alts: Record<string, string> = {}; // image url -> alt text
       let nv = 0; // counts this entry's videos, 1-based
       const images = r.media
         .filter((m: any) => (m._type === "video" ? m.url : m.asset)) // skips empty or half-filled items
@@ -104,6 +105,7 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
             const u = img(m);
             const d = /-(\d+)x(\d+)-/.exec(m.asset?._ref ?? "");
             if (d) ar[u] = Number(d[1]) / Number(d[2]);
+            if (m.alt) alts[u] = m.alt;
             return u;
           }
           videos[m.url] = m.url; // the video's own url is its key
@@ -120,6 +122,7 @@ const toProjects = (rows: any[], archive: boolean): Project[] =>
         videos,
         posters,
         ar,
+        alts,
       };
     });
 
@@ -469,7 +472,7 @@ export default function SideQuests({ archive = false }: { archive?: boolean }) {
             className="sq__tile"
             role="button"
             tabIndex={0}
-            aria-label={`Open ${it.alt}, image ${(it.k ?? 0) + 1}`}
+            aria-label={`Open ${list[it.p].name}, image ${(it.k ?? 0) + 1}: ${it.alt}`}
             onKeyDown={(e) => {
               if (e.key !== "Enter" && e.key !== " ") return;
               e.preventDefault();

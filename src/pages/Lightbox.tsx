@@ -385,7 +385,7 @@ export default function Lightbox({ list, start, origin, onClose }: Props) {
               src={sized(imgs[at.i], 1600)}
               srcSet={srcSet(imgs[at.i])}
               sizes={SIZES}
-              alt={`${proj.name}, image ${at.i + 1} of ${n}`}
+              alt={proj.alts?.[cur] || `${proj.name}, image ${at.i + 1} of ${n}`}
               draggable={false}
               decoding="async"
               onLoad={onLoad}

@@ -232,29 +232,22 @@ html:has(.detail) {
   .info__body { align-self: stretch; flex: none; width: 100%; }
 }
 
-/* media: vertical scroll, 3 columns, landscape media fills 2 */
+/* media: full-width rows of equal height, every file keeps its own shape */
 .detail__gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 4px;
-  margin-top: 0; /* the first image touches the head, and so the Info button */
   flex: none;
 }
 .detail__item {
   position: relative;
   display: block;
-  min-width: 0;
+  flex: none;
+  width: calc((100% - var(--gaps)) * var(--share) - 0.02px);
+  aspect-ratio: var(--ar);
   overflow: hidden;
-  aspect-ratio: 3 / 4; /* portrait */
   background: #D9D9D9;
-}
-.detail__item.is-wide {
-  grid-column: span 2;
-  aspect-ratio: 3 / 2; /* landscape, about the same height as a portrait beside it */
-}
-.detail__item.is-full {
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 9; /* all 3 columns */
 }
 .detail__item img {
   position: absolute;
@@ -305,9 +298,7 @@ html:has(.detail) {
     min-height: calc(100dvh - var(--nav-h));
   }
   .detail__head { padding-bottom: 0; }
-  .detail__gallery { grid-template-columns: 1fr; }
-  .detail__item.is-wide,
-  .detail__item.is-full { grid-column: auto; }
+  .detail__gallery .detail__item { flex: none; width: 100%; max-width: 100%; }
 }
 .info__text--lines {
   white-space: pre-line;
@@ -389,20 +380,17 @@ html:has(.detail) {
   pointer-events: none;
 }
 
-/* "Up next" bar: bottom right, fills as the visitor keeps scrolling past the end */
-.detail { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); } /* the last row never hides under the bar */
+/* "Up next" bar: sits after the last row, fills as the visitor keeps scrolling */
 .upnext {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 8; /* under the info overlay (200) */
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(40px + env(safe-area-inset-bottom, 0px)); /* clears the iPhone home bar */
+  min-height: calc(40px + env(safe-area-inset-bottom, 0px));
+  margin-top: auto;
   padding: 0 12px env(safe-area-inset-bottom, 0px);
   overflow: hidden;
   background: #E8FFA4;
@@ -410,14 +398,6 @@ html:has(.detail) {
   text-decoration: none;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
-  transform: translateY(100%); /* tucked below the screen until the end is near */
-  visibility: hidden; /* also keeps it out of the tab order while hidden */
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.3s;
-}
-.upnext.is-near {
-  transform: none;
-  visibility: visible;
-  transition-delay: 0s;
 }
 .upnext__fill {
   position: absolute;

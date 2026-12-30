@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type * as React from "react";
 import type { ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { PROJECTS, srcSet } from "./projects";
@@ -142,15 +143,14 @@ function Marquee({ position }: { position: "top" | "bottom" }) {
   return <div className={`info__marquee info__marquee--${position}`} aria-hidden="true" />;
 }
 
-// portrait = 1 column, wide = 2 columns, full = all 3 columns (16:9 and wider)
-const shape = (w?: number | null, h?: number | null) =>
-  !w || !h || w <= h ? "portrait" : w / h >= 1.7 ? "full" : "wide";
-
 export default function WorkDetail() {
   const { id } = useParams();
   const project = PROJECTS.find((p) => p.id === id);
   const [infoOpen, setInfoOpen] = useState(false);
-  const [videoKind, setVideoKind] = useState<Record<string, string>>({}); // videos are assumed "wide" until their size is known
+  const [ratios, setRatios] = useState<Record<string, number>>({}); // width / height of each loaded file
+  const learn = (url: string, w: number, h: number) => {
+    if (w && h) setRatios((s) => (s[url] === w / h ? s : { ...s, [url]: w / h }));
+  };
   const infoBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -196,6 +196,35 @@ export default function WorkDetail() {
     : project.images.map((url) => ({ type: "image", url }));
   const firstImage = media.findIndex((m) => m.type !== "video"); // first image gets high priority even if a video comes first
 
+  // group media into full-width rows
+  const arOf = (m: (typeof media)[number]) =>
+    ratios[m.url] ?? (m.w && m.h ? m.w / m.h : m.type === "video" ? 4 / 3 : 3 / 4);
+  const rows: number[][] = [];
+  let row: number[] = [];
+  const sum = (r: number[]) => r.reduce((t, i) => t + arOf(media[i]), 0);
+  const flush = () => {
+    if (!row.length) return;
+    if (sum(row) < 1.5 && rows.length) rows[rows.length - 1].push(...row);
+    else rows.push(row);
+    row = [];
+  };
+  media.forEach((m, i) => {
+    if (arOf(m) >= 1.7) {
+      flush();
+      rows.push([i]); // wide media gets its own row
+      return;
+    }
+    row.push(i);
+    if (sum(row) >= 2) flush();
+  });
+  flush();
+  const fit: Record<number, Record<string, string | number>> = {};
+  rows.forEach((r) =>
+    r.forEach((i) => (fit[i] = { "--share": arOf(media[i]) / sum(r), "--gaps": `${(r.length - 1) * 4}px` }))
+  );
+
+  const tools = (project as { tools?: { category?: string; items?: string[] }[] }).tools?.filter((t) => t.items?.length) ?? [];
+
   const closeInfo = () => {
     setInfoOpen(false);
     requestAnimationFrame(() => infoBtn.current?.focus());
@@ -240,20 +269,17 @@ export default function WorkDetail() {
 
       <section className="detail__gallery" aria-label={`${project.name} media`}>
         {media.map((m, i) => {
-          const kind = m.type === "video" && !(m.w && m.h) ? videoKind[m.url] ?? "wide" : shape(m.w, m.h);
-          const cls = "detail__item" + (kind === "portrait" ? "" : " is-" + kind);
-          const sizes =
-            kind === "full" ? "100vw" : kind === "wide" ? "(max-width: 700px) 100vw, 67vw" : "(max-width: 700px) 100vw, 34vw";
+          const ar = arOf(m);
+          const cls = "detail__item" + (ar >= 1.7 ? " is-full" : "");
+          const style = { "--ar": ar, ...fit[i] } as React.CSSProperties;
+          const sizes = ar >= 1.7 ? "100vw" : ar > 1 ? "(max-width: 700px) 100vw, 67vw" : "(max-width: 700px) 100vw, 34vw";
           return m.type === "video" ? (
-            <div key={m.url} className={cls}>
-              <LazyVideo
-                src={m.url}
-                onMeta={(w, h) => setVideoKind((s) => ({ ...s, [m.url]: shape(w, h) }))}
-              />
+            <div key={m.url} className={cls} style={style}>
+              <LazyVideo src={m.url} onMeta={(w, h) => learn(m.url, w, h)} />
               <PixelCover />
             </div>
           ) : (
-            <div key={m.url} className={cls}>
+            <div key={m.url} className={cls} style={style}>
               <picture>
                 <source type="image/avif" srcSet={srcSet(m.url, "avif")} sizes={sizes} />
                 <source type="image/webp" srcSet={srcSet(m.url, "webp")} sizes={sizes} />
@@ -262,6 +288,7 @@ export default function WorkDetail() {
                   crossOrigin="anonymous"
                   alt={m.alt || `${project.name}: ${project.deliverables || "design"}, screen ${i + 1}`}
                   decoding="async"
+                  onLoad={(e) => learn(m.url, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
                   onError={(e) => e.currentTarget.removeAttribute("crossorigin")} // CORS failed: reload without it so the image still shows
                   loading={i < 2 ? "eager" : "lazy"}
                   fetchPriority={i === firstImage ? "high" : i > firstImage ? "low" : undefined}
@@ -304,6 +331,16 @@ export default function WorkDetail() {
                 </Field>
               )}
             </Section>
+
+            {tools.length > 0 && (
+              <Section title="Tools Used">
+                {tools.map((t, i) => (
+                  <Field key={i} label={t.category || "Tools"}>
+                    {t.items!.join(", ")}
+                  </Field>
+                ))}
+              </Section>
+            )}
 
             {project.role && (
               <Section title="Role">

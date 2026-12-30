@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import ConsentBanner from "./components/ConsentBanner";
 import { Analytics } from "@vercel/analytics/react";
 import "@fontsource-variable/archivo";
 import "./index.css";
@@ -30,21 +31,23 @@ const loadGA = () => {
   s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   document.head.appendChild(s);
 };
-window.addEventListener(
-  "load",
-  () => {
+// runs only once the visitor has accepted; still waits for the page to finish loading
+const startGA = () => {
+  const whenIdle = () => {
     const w = window as any;
     if (w.requestIdleCallback) w.requestIdleCallback(loadGA, { timeout: 5000 });
     else window.setTimeout(loadGA, 3000);
-  },
-  { once: true }
-);
+  };
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
+};
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <App />
       <Analytics />
+      <ConsentBanner onAccept={startGA} />
     </BrowserRouter>
   </StrictMode>
 );

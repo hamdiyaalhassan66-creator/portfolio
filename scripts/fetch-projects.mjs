@@ -2,6 +2,9 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const PROJECT_ID = process.env.SANITY_PROJECT_ID ?? "24o55ynn";
 const DATASET = process.env.SANITY_DATASET ?? "production";
+const TOKEN = process.env.SANITY_READ_TOKEN; // local only, lets localhost see drafts
+const PARAMS = TOKEN ? "perspective=drafts&" : "";
+const AUTH = TOKEN ? { headers: { Authorization: `Bearer ${TOKEN}` } } : {};
 const OUT = new URL("../src/pages/projects.generated.json", import.meta.url);
 const SIZES = new URL("../src/pages/video-sizes.json", import.meta.url); // made by scripts/video-sizes.mjs
 const SQ_OUT = new URL("../src/pages/sidequests.generated.json", import.meta.url); // Side Quests and Archive, read by SideQuests.tsx
@@ -19,7 +22,8 @@ const query = `*[_type == "project" && defined(slug.current) && defined(name)] |
   "video": video.asset->url,
   "detailMedia": detailMedia[defined(asset)]{ "type": _type, alt, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height },
   "thumbnail": thumbnail.asset->url,
-  deliverables, industry, year, client, role, challenge, approach, results, link, collaborators
+  "thumbnailAlt": thumbnail.alt,
+  deliverables, industry, year, client, tools, role, challenge, approach, results, link, collaborators
 }`;
 
 const strip = (o) =>
@@ -29,9 +33,9 @@ const WATCH = process.argv.includes("--watch");
 
 const run = async () => {
   try {
-    const host = WATCH ? "api" : "apicdn"; // the CDN can serve a stale copy for a few seconds
-    const url = `https://${PROJECT_ID}.${host}.sanity.io/v2025-01-01/data/query/${DATASET}?query=${encodeURIComponent(query)}`;
-    const res = await fetch(url);
+    const host = WATCH || TOKEN ? "api" : "apicdn"; // the CDN can serve a stale copy for a few seconds
+    const url = `https://${PROJECT_ID}.${host}.sanity.io/v2025-02-19/data/query/${DATASET}?${PARAMS}query=${encodeURIComponent(query)}`;
+    const res = await fetch(url, AUTH);
     if (!res.ok) throw new Error(`Sanity responded ${res.status}`);
     const { result } = await res.json();
     const sizes = JSON.parse(await readFile(SIZES, "utf8").catch(() => "{}"));
@@ -65,8 +69,8 @@ const run = async () => {
       console.log(`Updated ${projects.length} projects from Sanity`);
     }
 
-    const sqUrl = `https://${PROJECT_ID}.${host}.sanity.io/v2025-01-01/data/query/${DATASET}?query=${encodeURIComponent(SQ_QUERY)}`;
-    const sqRes = await fetch(sqUrl);
+    const sqUrl = `https://${PROJECT_ID}.${host}.sanity.io/v2025-02-19/data/query/${DATASET}?${PARAMS}query=${encodeURIComponent(SQ_QUERY)}`;
+    const sqRes = await fetch(sqUrl, AUTH);
     if (!sqRes.ok) throw new Error(`Sanity responded ${sqRes.status} (Side Quests)`);
     const sq = JSON.stringify((await sqRes.json()).result, null, 2);
     const sqPrev = await readFile(SQ_OUT, "utf8").catch(() => "");

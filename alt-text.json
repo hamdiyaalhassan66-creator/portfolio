@@ -1,0 +1,72 @@
+[
+  {
+    "id": "7ca55810-fc9e-4e00-9537-f186c231745a",
+    "field": "thumbnail",
+    "name": "Bezel Studio",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/9a38730e7dbdf0a12fcac450a120a8652686c91d-1080x1440.webp",
+    "alt": "Bexel Studio editor showing a 3D iPhone mockup of a portfolio site, framed by a blurred blue-and-pink collage of faces."
+  },
+  {
+    "id": "9fb22222-49f0-431b-80be-55e07ca7dcd4",
+    "field": "thumbnail",
+    "name": "Dee Type Game",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/8c701288ae8724480b1469a9a66ddc88636f6982-4320x5760.webp",
+    "alt": "DeeTypeGame dark landing screen with logo, faded keyboard keys and Get started button, over a pastel cyclist landscape."
+  },
+  {
+    "id": "ba941aad-e6ca-4b45-beef-b524f4b3afd3",
+    "field": "thumbnail",
+    "name": "dEX Ghana",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/87603cf89b19e91ac02c59a159caa946bc7b2ab7-2160x2880.webp",
+    "alt": "Phone mockup of the dexghana.org homepage with a presenter photo, a yellow headline panel on African creativity and two buttons."
+  },
+  {
+    "id": "d9d87142-3ab2-4f46-aeb8-4e9586db2445",
+    "field": "thumbnail",
+    "name": "Wavelength ",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/cd703a73b5a7621b353982f170b04ed380d96849-2160x2880.webp",
+    "alt": "Phone mockup of Wavelength's mobile homepage, with a playlist headline, a woman reclining by the sea, and a link input box."
+  },
+  {
+    "id": "project-bittern",
+    "field": "thumbnail",
+    "name": "Bittern Consulting",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/15128869e8c97e9fd8d5dd0d705f977af225e794-2160x2880.webp",
+    "alt": "Phone mockup showing Bittern Consulting's mobile homepage, with a headline and two buttons over a photo of children outdoors."
+  },
+  {
+    "id": "project-digiits",
+    "field": "thumbnail",
+    "name": "Digiits Agency",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/49c99862f7af5a6602c483850d252310c95cf9cc-2160x2880.webp",
+    "alt": "Digiits agency homepage with a large enterprise systems headline, over a blurred blue silhouette with a raised hand."
+  },
+  {
+    "id": "project-gecric",
+    "field": "thumbnail",
+    "name": "Gecric Integrity",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/22cecb42381c8857c8d300bfdbf4dd9d7953652d-2160x2880.webp",
+    "alt": "Gecric Integrity homepage showing a technician inspecting equipment, set over a photo of wind turbines and green fields."
+  },
+  {
+    "id": "project-his-son-jesus",
+    "field": "thumbnail",
+    "name": "HIS SON JESUS",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/137391375f3b1ca00b742aeecaeea9c321843a44-2160x2880.webp",
+    "alt": "His Son Jesus clothing store homepage with models in branded tees, a product grid and brand story, on a gradient backdrop."
+  },
+  {
+    "id": "project-khaya",
+    "field": "thumbnail",
+    "name": "Khaya AI",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/5fb7cfadb4b937aaf4804ba0b24a848461a0f491-2160x2880.webp",
+    "alt": "Khaya AI homepage with hero headline on African languages, translation input box, partner logos and features on a gradient."
+  },
+  {
+    "id": "project-manntion",
+    "field": "thumbnail",
+    "name": "MANNTION",
+    "url": "https://cdn.sanity.io/images/24o55ynn/production/5d393a9003f6c0052fac93fe90c82750b2a32f1e-2160x2880.webp",
+    "alt": "Manntion portfolio homepage with black hero section and nav buttons, set against a sky, sea and golf course landscape."
+  }
+]

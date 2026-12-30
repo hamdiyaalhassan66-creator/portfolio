@@ -1,5 +1,646 @@
 [
   {
+    "blurb": "blurb",
+    "client": "Personal Project",
+    "collaborators": [
+      {
+        "_key": "4f85581db8c2",
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
+      }
+    ],
+    "deliverables": "Web App",
+    "description": "",
+    "detailMedia": [
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/46a364394a3864a35bf073f1cbeeffd198e9c39a.webm",
+        "w": null
+      },
+      {
+        "alt": "Wavelength mobile web app showing \"Dawn mix, what's the mood?\" above suggestion chips, a filled prompt box and a bottom nav.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/b4d2adfdef65dd098b8e61cb3f48d4f902d40e82-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Wavelength chat in a browser, showing a late-night study music prompt, a \"Thinking\" status and loading track placeholders.",
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/0a9ccd7aac83831e5586107030cb66d3e41a792d-2880x2160.webp",
+        "w": 2880
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/3bea6db7f43c85891921df4eccac342afd9368d1.webm",
+        "w": null
+      },
+      {
+        "alt": "Wavelength chat on an iPhone browser showing a numbered list of Afrobeats tracks with play and streaming service buttons.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/da7dc6c8277abf183c281141766f6b8f1f3c8dda-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Wavelength chat History screen in mobile Safari, listing four music chats with cover art above a bottom navigation bar.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/d36b84ea99ce06d3d5571901c6a3c60467b063e2-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Wavelength chat search on a mobile browser, with a search field and four recent chats over a dimmed chat list.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/5b118638b5b70e8a4878ca7bd9b6254e14a6893f-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/03205d0b8d60a73742f29889c28bd4fe14b3c52f.webm",
+        "w": null
+      },
+      {
+        "alt": "Wavelength playlist app with a recent-searches sidebar, the prompt \"What plays at first light?\" and an open attachment menu.",
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/e0b5dddd8afb2e4cae96ada4bbfecddf37023fbf-2880x2160.webp",
+        "w": 2880
+      },
+      {
+        "alt": "Six music track cards, scaled wider toward the center, showing rank, cover art, song details, and play and streaming buttons.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/3597291c1ecb892802bf8da011586618dcb1eb38-1080x1440.png",
+        "w": 1080
+      },
+      {
+        "alt": "Share chat popover below a Share button, noting the link only opens in this browser, with Share and Copy link buttons.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/d3e1c91b26bb3663927573d70fe669bec5087212-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Dropdown menu under \"Driving at 2am, no destination\" with open, copy link, pin, rename, and red delete options.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/485a339f64833222fb7147a05609910dafb76059-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Commands menu listing /era 90s, /count 15, /lang french and /explicit off with descriptions, above a close button.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/04ad39ebfe87455106542412da85eeb7219094e8-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Wavelength sidebar shown expanded, with menu, pinned and recent playlists, and collapsed as a narrow icon-only rail.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/a8f03394a69b6ed137cc8079526ae4e140404d0a-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/078a62f3c98a3c980912b7950a95eb88bbd1e4fb.webm",
+        "w": null
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/c4779b192953ba597cbd90ad516000a2506122c7.webm",
+        "w": null
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/65af36acf45d9928c65f693cd9c6576164a92c16.webm",
+        "w": null
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/b8eb82c5959080f77d3e34b32cd1cb658e816f2f.webm",
+        "w": null
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/f200cdacb65192b36213df0c0a5487e5b94ffc99.webm",
+        "w": null
+      },
+      {
+        "alt": "Color palette grid of labeled swatches with hex and RGB values: three blues, ink black, five greys, green and white.",
+        "h": 2400,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/806d84a03d03c42c830b96d7eeb14bdcf64d850f-3200x2400.webp",
+        "w": 3200
+      },
+      {
+        "alt": "Inter type specimen showing Regular and Bold character sets, with styles for headings, body text and captions.",
+        "h": 3200,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/2b67cf29cf6f2234e78b86c6fe02b5f4b3c3138d-2400x3200.webp",
+        "w": 2400
+      }
+    ],
+    "id": "wavelength",
+    "industry": "AI",
+    "link": "https://wavelength-6rf.pages.dev/",
+    "name": "Wavelength ",
+    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/cd703a73b5a7621b353982f170b04ed380d96849-2160x2880.webp",
+    "thumbnailAlt": "Phone mockup of Wavelength's mobile homepage, with a playlist headline, a woman reclining by the sea, and a link input box.",
+    "tools": [
+      {
+        "_key": "7799e5cd4187",
+        "category": "Framework",
+        "items": [
+          "React"
+        ]
+      },
+      {
+        "_key": "47521a7a12d9",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "51c26cebbbd5",
+        "category": "Interaction & Animation",
+        "items": [
+          "anime.js"
+        ]
+      },
+      {
+        "_key": "5bcbe35c059d",
+        "category": "Hosting",
+        "items": [
+          "Cloudfare Pages"
+        ]
+      },
+      {
+        "_key": "e44318468ffc",
+        "category": "Brainstorming",
+        "items": [
+          "Claude"
+        ]
+      }
+    ],
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/125b08f45dae756aa37875de64f5712b6dbbeb4e.webm",
+    "year": "2026",
+    "images": [
+      "https://cdn.sanity.io/images/24o55ynn/production/b4d2adfdef65dd098b8e61cb3f48d4f902d40e82-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/0a9ccd7aac83831e5586107030cb66d3e41a792d-2880x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/da7dc6c8277abf183c281141766f6b8f1f3c8dda-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/d36b84ea99ce06d3d5571901c6a3c60467b063e2-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/5b118638b5b70e8a4878ca7bd9b6254e14a6893f-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/e0b5dddd8afb2e4cae96ada4bbfecddf37023fbf-2880x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/3597291c1ecb892802bf8da011586618dcb1eb38-1080x1440.png",
+      "https://cdn.sanity.io/images/24o55ynn/production/d3e1c91b26bb3663927573d70fe669bec5087212-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/485a339f64833222fb7147a05609910dafb76059-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/04ad39ebfe87455106542412da85eeb7219094e8-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/a8f03394a69b6ed137cc8079526ae4e140404d0a-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/806d84a03d03c42c830b96d7eeb14bdcf64d850f-3200x2400.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/2b67cf29cf6f2234e78b86c6fe02b5f4b3c3138d-2400x3200.webp"
+    ]
+  },
+  {
+    "blurb": "blurb",
+    "client": "Personal Project",
+    "collaborators": [
+      {
+        "_key": "ce9e058d6f63",
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
+      }
+    ],
+    "deliverables": "Web App",
+    "description": "",
+    "detailMedia": [
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/dd3d217e38a88fa84d971be1738e0ba4c27f134e.webm",
+        "w": null
+      },
+      {
+        "alt": "Black laptop showing the Dee.Space portfolio homepage, with an intro statement above three project cards on a pale screen.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/ad8828872bb6c9e18c903ae7189ced064c0c4d0f-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": "Phone mockup of Dee.Space portfolio site with an intro, a black ink lithograph of a woman and hands, and a project summary.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/762f2b1f05eaaaf56c89826f1eb5bf5cc0298dc4-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": "Tablet showing the Dee.Space portfolio homepage with an intro, three project cards with artwork, and pill-shaped buttons.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/d589dcc04a29cff28d2d89cc82477b8c0edb3da4-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": "Angled 3D iPhone mockup showing Veridian Bank's welcome screen with Sign up and Log in buttons on a blue-purple gradient.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/3f2ee7e03c0bd9ac80595bc7d56e4422b1c75219-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": "Bezel Studio mockup editor in a browser, showing a 3D iPhone with a portfolio site, over a collage of eyes on blue.",
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/377d3e918802716ebfe40b8c49e95d92f443f865-2880x2160.png",
+        "w": 2880
+      },
+      {
+        "alt": "Rear three-quarter view of a gold iPhone with three camera lenses and side buttons, on a light gray background.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/ebdb5996026072b0033e6f2541c453f01404457b-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": "Rear three-quarter view of a gold iPhone with three camera lenses and side buttons against a light gray background.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/027e48b66eebf46c027cc827edef14c7bb1bbfcd-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": "3D render of a gold iPhone seen from behind at an angle, showing three camera lenses and side buttons on a light gray backdrop.",
+        "h": 1440,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/1a84167466ba747207432310bbc2d49e311a2bc0-1080x1440.webp",
+        "w": 1080
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/40930ac110460579d07d047ce7d3c1e1d8d91cab.webm",
+        "w": null
+      },
+      {
+        "alt": "Gold-framed smartphone mockup showing a TikTok feed video of an amber cocktail in a coupe glass with a grapefruit slice.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/c044c126113dce834f760e43db23abdd560c9f98-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Smartphone mockup showing a LinkedIn-style feed with a \"Golden hour...\" post of an amber cocktail and orange slice.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/53cc6eea2aeeb35cabfd94e9df914db3d4b6d32f-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Phone mockup showing a Reels screen with a video of an amber cocktail in a coupe glass with a grapefruit slice.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/20d41b404d9a286cd1c1543ab9f6b221818e0757-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Bezel Studio mockup editor with an iPhone on a mountain backdrop, faded behind a highlighted animation timeline panel.",
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/5f14d8e2a3f51f58e3e28e5d4afd09ea09c9438b-2880x2160.webp",
+        "w": 2880
+      },
+      {
+        "alt": "Two cropped views of a video timeline with pink controls, an \"Add frame\" tooltip, a Shot 1 track and a background track.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/6bc2e42bb26b974086742886be26587107594a7f-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Bezel Studio's recent projects page in a browser, with a sidebar and a grid of design thumbnails over a colorful backdrop.",
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/995183bcba759adb6358ec3b1eb8f87016e55a55-3840x2160.webp",
+        "w": 3840
+      },
+      {
+        "alt": "Bezel Studio video editor cropped on pink, showing an iPhone mockup edge, export button and device and scene settings.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/c1bb5549d462137e0873ac2643a073b6c20eee3a-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Cropped browser window on pink showing a mockup editor with frame, scene and camera settings and a pink Export image button.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/401390cfd2dece4ca672bd39ed6cc5872073fdec-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Bezel Studio video editor on pink, showing the Animation panel with six media assets and grid, style and order controls.",
+        "h": 2880,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/fba6dde584a9d360e0bfbcb67bdaf7a9577f460d-2160x2880.webp",
+        "w": 2160
+      },
+      {
+        "alt": "Bezel Studio UI components: pink and white buttons, sliders, a lighting dropdown, style tabs, toggles and project cards.",
+        "h": 2160,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/3f1acd98215a0ad595d2af15156063dd50bfe4f9-3840x2160.webp",
+        "w": 3840
+      },
+      {
+        "alt": "Type specimen showing Inter at Medium 450 and SemiBold 600, with alphabets, numerals, and body, interface and label sizes.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/c2382f7e812789fa837293ce4aae72a7b2762b8c-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Color palette swatches in pinks, greys, near-black, and white, each labeled with its name, hex code, and RGB values.",
+        "h": 4320,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/52d55c9b980723ca87896ea189f9224434c3311f-5760x4320.webp",
+        "w": 5760
+      }
+    ],
+    "id": "bezel-studio",
+    "industry": "Creative Tools",
+    "link": "https://bezel-studio.vercel.app/",
+    "name": "Bezel Studio",
+    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/9a38730e7dbdf0a12fcac450a120a8652686c91d-1080x1440.webp",
+    "thumbnailAlt": "Bexel Studio editor showing a 3D iPhone mockup of a portfolio site, framed by a blurred blue-and-pink collage of faces.",
+    "tools": [
+      {
+        "_key": "ca432e086637",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "7e4b42552e88",
+        "category": "Framework",
+        "items": [
+          "React"
+        ]
+      },
+      {
+        "_key": "bf703b307b0d",
+        "category": "3D graphics",
+        "items": [
+          "Three.js"
+        ]
+      },
+      {
+        "_key": "985d63948489",
+        "category": "Hosting",
+        "items": [
+          "Vercel"
+        ]
+      },
+      {
+        "_key": "afc8011145e0",
+        "category": "Brainstorming",
+        "items": [
+          "Claude"
+        ]
+      }
+    ],
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/0529b67ae7cc7559f7f17d57b79102d4b6f9a4a8.webm",
+    "year": "2026",
+    "images": [
+      "https://cdn.sanity.io/images/24o55ynn/production/ad8828872bb6c9e18c903ae7189ced064c0c4d0f-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/762f2b1f05eaaaf56c89826f1eb5bf5cc0298dc4-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/d589dcc04a29cff28d2d89cc82477b8c0edb3da4-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/3f2ee7e03c0bd9ac80595bc7d56e4422b1c75219-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/377d3e918802716ebfe40b8c49e95d92f443f865-2880x2160.png",
+      "https://cdn.sanity.io/images/24o55ynn/production/ebdb5996026072b0033e6f2541c453f01404457b-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/027e48b66eebf46c027cc827edef14c7bb1bbfcd-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/1a84167466ba747207432310bbc2d49e311a2bc0-1080x1440.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/c044c126113dce834f760e43db23abdd560c9f98-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/53cc6eea2aeeb35cabfd94e9df914db3d4b6d32f-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/20d41b404d9a286cd1c1543ab9f6b221818e0757-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/5f14d8e2a3f51f58e3e28e5d4afd09ea09c9438b-2880x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/6bc2e42bb26b974086742886be26587107594a7f-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/995183bcba759adb6358ec3b1eb8f87016e55a55-3840x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/c1bb5549d462137e0873ac2643a073b6c20eee3a-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/401390cfd2dece4ca672bd39ed6cc5872073fdec-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/fba6dde584a9d360e0bfbcb67bdaf7a9577f460d-2160x2880.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/3f1acd98215a0ad595d2af15156063dd50bfe4f9-3840x2160.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/c2382f7e812789fa837293ce4aae72a7b2762b8c-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/52d55c9b980723ca87896ea189f9224434c3311f-5760x4320.webp"
+    ]
+  },
+  {
+    "blurb": "blurb",
+    "client": "Personal Project",
+    "collaborators": [
+      {
+        "_key": "3340679c5e95",
+        "name": "Hamdiya Alhassan",
+        "role": "Design & Development"
+      },
+      {
+        "_key": "62ada5b6f5d8",
+        "name": "Hamdiya Alhassan",
+        "role": "Research"
+      }
+    ],
+    "deliverables": "Web App",
+    "description": "",
+    "detailMedia": [
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/ecffdb011b5133106a8fca5c2840524984be849e.webm",
+        "w": null
+      },
+      {
+        "alt": "Dee Type Game setup screen with player name \"Dee\", a grid of illustrated avatars, and a blue \"Checking...\" button.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/5e16aeb075152f7ae4faa91b31704e3dcdf37aa9-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Dee Speed Typer's dark leaderboard screen with a Newbie tier badge, gold top-player medal and a two-player ranking table.",
+        "h": 4320,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/13be5a8a2a50c58c68332b401eef243896fcb7e0-5760x4320.webp",
+        "w": 5760
+      },
+      {
+        "alt": "Dark game panel showing XP level at 0 of 200, a Newbie-to-Novice bar, six dimmed streak flames, and an empty Rewards area.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/4ee0a344893e7478286e0eb28d9fc06bcefb12ac-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Dark typing game screen showing zeroed stats, a sample sentence, a Change paragraph button and an empty typing box.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/92f21b87e7cdf9f85c7e065440c66352b7400303-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Dark typing game screen with loading placeholders, a Change paragraph button, and an on-screen keyboard with T lit blue.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/3bc0bfeedd0925bbeed8846306e4bd8fe5233078-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/92e16018233acd36fe76ff147551337eed2c2dad.webm",
+        "w": null
+      },
+      {
+        "alt": "Three game badges: a green 200 XP Level bolt, a gold coin numbered 1, and a blue and bronze Practitioner neuron pin.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/70a2eefdda853e4d09b9ff345fa933a9ec685d15-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": null,
+        "h": null,
+        "type": "video",
+        "url": "https://cdn.sanity.io/files/24o55ynn/production/7641db9e1dc9c73cf9ea520df564a14aca5828f2.webm",
+        "w": null
+      },
+      {
+        "alt": "Dark \"Speed Test Game\" profile settings screen, cropped, with sidebar menu, username field, and illustrated avatar picker.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/ae563bd8184dc489a02ae38f818b894d1f15e169-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Dark Preferences screen for a typing game, with controls for game mode, typing font, sound and on-screen keyboard.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/87950fcc677c49b276c474ada975d1c6a9b2ddfc-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Exit Game confirmation pop-up with \"No, stay\" and \"Yes, exit\" buttons over a dimmed dark Preferences screen.",
+        "h": 5760,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/2ae49ad8121105e2a705c3a0e784ad11f45d41e7-4320x5760.webp",
+        "w": 4320
+      },
+      {
+        "alt": "Dark type specimen showing Fugaz One, Inter and IBM Plex Sans, with character sets and a table of text styles.",
+        "h": 2400,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/f74e2f4a963928defeddc9b4bd353208c8cc2ad7-1800x2400.webp",
+        "w": 1800
+      },
+      {
+        "alt": "Color palette for Dee Type Game: swatches of blue, green, copper, dark grays and light grays, labeled with hex values.",
+        "h": 1800,
+        "type": "image",
+        "url": "https://cdn.sanity.io/images/24o55ynn/production/1ef54c4bfa43110900a9df0423d3371850032a08-2400x1800.webp",
+        "w": 2400
+      }
+    ],
+    "id": "dee-type-game",
+    "industry": "Gaming",
+    "link": "https://dee-type-game.vercel.app/",
+    "name": "Dee Type Game",
+    "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/8c701288ae8724480b1469a9a66ddc88636f6982-4320x5760.webp",
+    "thumbnailAlt": "DeeTypeGame dark landing screen with logo, faded keyboard keys and Get started button, over a pastel cyclist landscape.",
+    "tools": [
+      {
+        "_key": "9af18fa14dd9",
+        "category": "Design & Illustration",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "9d90e0e235c9",
+        "category": "Brainstorming",
+        "items": [
+          "Claude "
+        ]
+      },
+      {
+        "_key": "e800b6700c58",
+        "category": "Framework",
+        "items": [
+          "React"
+        ]
+      },
+      {
+        "_key": "531cae739a1a",
+        "category": "Database",
+        "items": [
+          "Supabase"
+        ]
+      },
+      {
+        "_key": "1f80e483e631",
+        "category": "Interaction & Animation",
+        "items": [
+          "Framer Motion"
+        ]
+      },
+      {
+        "_key": "98a0226725a6",
+        "category": "Hosting",
+        "items": [
+          "Vercel"
+        ]
+      }
+    ],
+    "video": "https://cdn.sanity.io/files/24o55ynn/production/35d9c14e3171bc75f6bafd346a749cd7db4f19a5.webm",
+    "year": "2026",
+    "images": [
+      "https://cdn.sanity.io/images/24o55ynn/production/5e16aeb075152f7ae4faa91b31704e3dcdf37aa9-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/13be5a8a2a50c58c68332b401eef243896fcb7e0-5760x4320.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/4ee0a344893e7478286e0eb28d9fc06bcefb12ac-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/92f21b87e7cdf9f85c7e065440c66352b7400303-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/3bc0bfeedd0925bbeed8846306e4bd8fe5233078-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/70a2eefdda853e4d09b9ff345fa933a9ec685d15-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/ae563bd8184dc489a02ae38f818b894d1f15e169-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/87950fcc677c49b276c474ada975d1c6a9b2ddfc-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/2ae49ad8121105e2a705c3a0e784ad11f45d41e7-4320x5760.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/f74e2f4a963928defeddc9b4bd353208c8cc2ad7-1800x2400.webp",
+      "https://cdn.sanity.io/images/24o55ynn/production/1ef54c4bfa43110900a9df0423d3371850032a08-2400x1800.webp"
+    ]
+  },
+  {
     "approach": "I used bold visuals, structured layouts, and clear navigation to make the content engaging and easy to explore",
     "blurb": "blurb",
     "challenge": "Bringing multiple programmes, initiatives, and community activities together in one clear and cohesive platform",
@@ -20,14 +661,14 @@
     "description": "dEX Ghana is a design community and foundation that connects, supports, and empowers creatives across Africa through education, collaboration, and design experiences",
     "detailMedia": [
       {
-        "alt": null,
+        "alt": "Mobile browser mockup of dEX Ghana's homepage, with a woman presenting above a headline on African creativity.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/823a54e796e2fd7a4494c27c1aa0f6572dc46596-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Browser mockup of the dEX Ghana homepage, with a woman speaking before an audience and a headline on African creativity.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/64d9478ad3b16bea1f8c72d070228e94b6487a19-2880x2160.webp",
@@ -48,7 +689,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Three web cards with blue, yellow and red block patterns describe education, community and advocacy on a sky gradient.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/b48eea20e18ee4dd6211761a54f97e2d139cd00e-2160x2880.webp",
@@ -83,28 +724,28 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Row of team profile cards with colorful studio portraits, names and job titles on a blue-to-cream gradient background.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/ab432ef24517d3ab77a2d1202ee2ba7f31ce5dd0-3840x2160.webp",
         "w": 3840
       },
       {
-        "alt": null,
+        "alt": "Mobile browser showing dEX Ghana's Contact Us page with colour blocks, a welcome message and a partly visible event photo.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/5ea09ce7c11aa6b2d10cd90ea194b607db2016f4-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Browser mockup of the dEX Ghana website's partner logos, newsletter form and footer over a yellow dome and blue sky.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/262aa0b65302819486d07ade7e965956f3e04531-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile mockup of the dEX Ghana contact page with a photo, contact details, social handles and FAQs in bright color blocks.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/75f01ec4f4f7299c82e6824dc13f6c5088ca37b7-2160x2880.webp",
@@ -118,6 +759,16 @@
     "results": "A vibrant digital platform that communicates dEX Ghana's mission, showcases its initiatives, and connects creatives to opportunities",
     "role": "I worked on the website design, focusing on creating an engaging digital experience that reflects the organisation's identity and connects with its creative community",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/87603cf89b19e91ac02c59a159caa946bc7b2ab7-2160x2880.webp",
+    "thumbnailAlt": "Phone mockup of the dexghana.org homepage with a presenter photo, a yellow headline panel on African creativity and two buttons.",
+    "tools": [
+      {
+        "_key": "f62d023b8d7b",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/c7a05e2b162de8daf37e88535179fc6f4dba69c7.webm",
     "year": "2026",
     "images": [
@@ -153,7 +804,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Manntion portfolio mobile homepage with black background, Works, Profile and Contact buttons, and a brand designer intro.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/04cd8eea8d32e581d594fcbc16e83f7c6c5125f0-2160x2880.webp",
@@ -167,14 +818,14 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Mobile screen from Manntion's site showing the Gymmy health app project, a Load More button, social links, and large logo.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/3f6e893e084b9abf47a0ba50d66eec1a545a9d50-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Browser window showing Manntion's Sweeds candy branding page, with a green logo graphic, set against a sky and sea.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/2f7d0bd3aad90c8fa4552961310e469d14e3886d-4320x5760.webp",
@@ -188,7 +839,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Three mobile screens of the Manntion portfolio site showing a bio with portrait, client lists and footer over a seascape.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/e718d69137645071f019640c056a883a328154fa-3840x2160.webp",
@@ -202,7 +853,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Browser window showing Manntion's Sweeds project page, with a green cannabis candy billboard above a large Manntion footer.",
         "h": 4320,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/83499b914b39d8bc9fa12caf338226b34fd782fd-5760x4320.webp",
@@ -216,6 +867,30 @@
     "results": "A clean, visually driven portfolio that highlights the work, communicates the designer's identity, and makes exploring projects effortless",
     "role": "I worked on the website design, focusing on presenting creative work in a visually engaging and easy-to-navigate way, and built it on Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/5d393a9003f6c0052fac93fe90c82750b2a32f1e-2160x2880.webp",
+    "thumbnailAlt": "Manntion portfolio homepage with black hero section and nav buttons, set against a sky, sea and golf course landscape.",
+    "tools": [
+      {
+        "_key": "438c8dfe8a24",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "8d256d60eb3d",
+        "category": "Development",
+        "items": [
+          "Framer"
+        ]
+      },
+      {
+        "_key": "25331c3d85a1",
+        "category": "CMS",
+        "items": [
+          "Framer"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/913b6857f149d94e7b6d0f17cc968ff9ba81b66a.webm",
     "year": "2025",
     "images": [
@@ -254,7 +929,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Khaya AI website on a phone browser, showing a headline about African languages, two buttons and a translation text box.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/352cf35175152cb671f81001e6e77eccf2eefcef-4320x5760.webp",
@@ -268,28 +943,28 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Khaya AI website mockups: two desktop screens with features and audiences, and a mobile awards page on a gradient background.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/0a3d9c74a1bad50dcb4ff91dac06613d40d01346-3840x2160.webp",
         "w": 3840
       },
       {
-        "alt": null,
+        "alt": "Mobile browser mockup of Khaya AI's machine translation page, with a headline about being built for African languages.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/12ebc2bc16e58c718df613288e6c0dc1bc15bcba-4320x5760.webp",
         "w": 4320
       },
       {
-        "alt": null,
+        "alt": "Khaya AI mobile webpage showing feature cards for Community-Trained Models and World-Class Performance in machine translation.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/16d1a142899e1295d35199b2d5875d6d0009edb7-4320x5760.webp",
         "w": 4320
       },
       {
-        "alt": null,
+        "alt": "Khaya AI mobile webpage showing machine translation use cases, with the Education & Literacy tab selected above a quote.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/9e1012e1260522ed727acb951b946d183b0352a2-4320x5760.webp",
@@ -324,7 +999,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Khaya AI website mockups showing a contact page with a form and a pricing page with four plans on a green-blue gradient.",
         "h": 4320,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/bc05c7746663970fdec79ff83ebe4f91c420b73c-5760x4320.webp",
@@ -338,6 +1013,30 @@
     "results": "A clean, engaging website that communicates Khaya AI's purpose and makes its tools easier to discover and access",
     "role": "I handled the entire process, from UI/UX design to building and developing the website in Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/5fb7cfadb4b937aaf4804ba0b24a848461a0f491-2160x2880.webp",
+    "thumbnailAlt": "Khaya AI homepage with hero headline on African languages, translation input box, partner logos and features on a gradient.",
+    "tools": [
+      {
+        "_key": "27940af48fc2",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "b90dfa4d8f9c",
+        "category": "Development",
+        "items": [
+          "Framer"
+        ]
+      },
+      {
+        "_key": "406b5851be4f",
+        "category": "CMS",
+        "items": [
+          "Framer"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/e206a2e2e2e224e18b28e27b047aa77a60dcf995.webm",
     "year": "2025",
     "images": [
@@ -375,7 +1074,7 @@
     "description": "Gecric Integrity provides specialised inspection, maintenance, and engineering solutions for the oil and gas, energy, mining, and manufacturing industries",
     "detailMedia": [
       {
-        "alt": null,
+        "alt": "Gecric Integrity website mockups showing a technician inspecting equipment and a team photo, over a wind turbine landscape.",
         "h": 4320,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/bce8b5a68e9a1a4af3b2a475b243d161168f5402-7680x4320.webp",
@@ -396,21 +1095,21 @@
         "w": 1440
       },
       {
-        "alt": null,
+        "alt": "Mobile mockup of the Gecric Integrity About page with a team group photo, section tabs and a \"Who We Are\" introduction.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/ee87786056a908e5a31d742ef69642db6535f9e8-4320x5760.webp",
         "w": 4320
       },
       {
-        "alt": null,
+        "alt": "Gecric Integrity About page on a phone, showing a \"Why Choose Gecric\" accordion with its first item open above a plant photo.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/3c89fbd98b9028916de75be4bbcf3a1251b99d2d-4320x5760.webp",
         "w": 4320
       },
       {
-        "alt": null,
+        "alt": "Mobile browser view of the Gecric Integrity About page, showing Core Values cards for Quality, Respect and Integrity.",
         "h": 5760,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/308b403729ec5b354b5db3c45913dadca179bf01-4320x5760.webp",
@@ -445,14 +1144,14 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Gecric Integrity Case Studies webpage in a browser, with a cable equipment banner, service filters and two project cards.",
         "h": 4320,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/1b6075193aa8b4249949f8496a8a17f2eab3fd37-5760x4320.webp",
         "w": 5760
       },
       {
-        "alt": null,
+        "alt": "Three mobile screens of the Gecric Integrity website showing Our Team, Resources and Contact pages on an orange gradient.",
         "h": 4320,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/f631f52ce1d031f7175b484c74b81f11d0e7fedb-7680x4320.webp",
@@ -466,6 +1165,23 @@
     "results": "A professional digital presence that strengthens the company's credibility and makes its services, projects, and capabilities easier to discover",
     "role": "I worked on the website design, focusing on communicating the company's expertise and presenting its services in a professional and accessible way",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/22cecb42381c8857c8d300bfdbf4dd9d7953652d-2160x2880.webp",
+    "thumbnailAlt": "Gecric Integrity homepage showing a technician inspecting equipment, set over a photo of wind turbines and green fields.",
+    "tools": [
+      {
+        "_key": "2af0ca383c1a",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "189fc6774661",
+        "category": "CMS",
+        "items": [
+          "Sanity"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/9feb64b7493498189eb94ce8aba705a8a4af3653.webm",
     "year": "2025",
     "images": [
@@ -500,28 +1216,28 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "His Son Jesus clothing store homepage with models in branded tees and four shop items, over a blurred portrait backdrop.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/7fe202062befd5fd6961c872fd53f3a5ae72c84b-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile homepage for His Son Jesus showing a crest logo, brand statement, Shop All button and two models in branded tees.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/d83be2b6ea31d2a571f5048bfeb348478e287ab9-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile browser showing the His Son Jesus website menu with Shop, About, Event, Search and a Ghana currency selector.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/678555af5dc4b86b13854cb57dc4d2ed3cf56e61-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile Shop All page on the His Son Jesus website, showing a two-column grid of models wearing branded T-shirts.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/6241013f34f61e5e8716cc01c626261415fd2f85-2160x2880.webp",
@@ -549,7 +1265,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Four clothing product cards showing men in dark tees, with size options, sold-out and 5% off states, and Ghana cedi prices.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/9111bbfc7d0e60237cc635447fb6a0e1454f5354-3840x2160.webp",
@@ -570,21 +1286,21 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Online clothing store cart drawer showing a Blood Wash Grey tee, quick-add items and checkout, on a pink-brown gradient.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/19da35455b82b45a1adcf34148023c252dc9161c-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "HIS SON JESUS website in a browser, with a returns and exchanges side panel beside a model in a dark logo T-shirt.",
         "h": 1440,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/3ab455b40eab7055058575ecbf95aa54ae6ace64-1080x1440.png",
         "w": 1080
       },
       {
-        "alt": null,
+        "alt": "Browser mockup of a clothing shop's size guide panel with a measurement table and T-shirt diagram beside dimmed model photos.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/cba7d4087f4c894e054f59ee91863825eeb194c2-2160x2880.webp",
@@ -598,14 +1314,14 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Checkout page with contact and delivery form beside an order summary for a Thousand Crowns black T-shirt at GH₵ 400.00.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/3c7a58e545dbffff3858be14f33f1a2bce17273e-2880x2160.webp",
         "w": 2880
       },
       {
-        "alt": null,
+        "alt": "Mobile FAQs page for His Son Jesus, with the return policy expanded above three collapsed questions, on a gradient backdrop.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/bf90cfe6139972ec056b3f8ec986afee30b4fe84-2160x2880.webp",
@@ -619,6 +1335,16 @@
     "results": "A modern e-commerce experience that brings faith and culture together while making shopping simple and intuitive",
     "role": "I worked on the website design, creating an engaging shopping experience that reflects the brand's identity and makes its products easy to explore",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/137391375f3b1ca00b742aeecaeea9c321843a44-2160x2880.webp",
+    "thumbnailAlt": "His Son Jesus clothing store homepage with models in branded tees, a product grid and brand story, on a gradient backdrop.",
+    "tools": [
+      {
+        "_key": "43c953ce0294",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/81af7e3fce7f647dd2c9f8cf41731431599d348e.webm",
     "year": "2025",
     "images": [
@@ -657,35 +1383,35 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Mobile homepage of digiits.com with the headline \"We build the systems that run modern enterprises.\" and a blue button.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/d238fb76d87aba65a07c11b559244f4e38c8f861-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile browser showing digiits.com, with a \"Latest work\" heading above a stack of cards featuring app design mockups.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/a9207ca80107881d30edc782b65358f058314f57-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Digiits mobile website showing a \"Who we work with\" intro and blue-lined stats: 30+ products, 18 partnerships, 70+ teams.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/838f5c52de2875a9c80fa56b380174781956d2bb-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Three white service cards on a blue gradient, with the center \"Experience & Design\" card flanked by two cropped cards.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/5c24e836a24e50a297a00a1a14601f00a67177e7-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Heading \"Latest Work\" above stacked cards of mobile app designs, with a social app screen on a blue card in front.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/555eaa6e8d0bbbe12437cbf4ed1326468016a9b6-2880x2160.webp",
@@ -706,7 +1432,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Browser window on a blue gradient showing the Digiits case study page for the Youplay Mobile Application, with app screens.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/37487237b69c9e041d13755e08070261b1cee759-2880x2160.webp",
@@ -727,21 +1453,21 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Mobile browser view of the Digiits solutions page with the headline \"The right model for where you are and where you're going.\"",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/241e4f207e23ba67e9f30eb3898a3e12e6c4046b-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Digiits mobile solutions page headed \"Who we work best with\", showing an enterprise card with a sunlit office photo.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/9b75a8904facd69d6715a65793cf078124c48d62-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile browser mockup of the Digiits solutions page, showing \"Why choose Digiits for solutions\" above a numbered list.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/56eb37d352a3c847de5b1dd48029811ef007dac1-2160x2880.webp",
@@ -769,14 +1495,14 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Browser window showing the Digiits Resources page with article cards featuring team photos and a puzzle graphic.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/635cd65b705b8c41fd8a7c035066ef60e17a29be-2880x2160.webp",
         "w": 2880
       },
       {
-        "alt": null,
+        "alt": "Mobile browser showing the Digiits contact page with a partnership headline, short intro, and form fields for contact details.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/5f711a0d09dcf41f50c02881a004b92d34cdce33-2160x2880.webp",
@@ -790,6 +1516,30 @@
     "results": "A modern digital experience that communicates Digiits' capabilities, builds credibility, and makes its work and services easy to explore",
     "role": "I worked on the website design, focusing on communicating the company's expertise and showcasing its services and portfolio, & built it on Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/49c99862f7af5a6602c483850d252310c95cf9cc-2160x2880.webp",
+    "thumbnailAlt": "Digiits agency homepage with a large enterprise systems headline, over a blurred blue silhouette with a raised hand.",
+    "tools": [
+      {
+        "_key": "9b2adb6ca248",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "f25f29864bd1",
+        "category": "Development",
+        "items": [
+          "Framer"
+        ]
+      },
+      {
+        "_key": "266d6f762e81",
+        "category": "CMS",
+        "items": [
+          "Framer"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/d66ed77409615a35255ebcc188eed4bd8a3c9a03.webm",
     "year": "2025",
     "images": [
@@ -834,35 +1584,35 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Bittern Consulting homepage in a browser window, with a yellow navigation bar and headline over a photo of children running.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/ad1c50cf92e03f465a564024d7b4588768dc4a93-2880x2160.webp",
         "w": 2880
       },
       {
-        "alt": null,
+        "alt": "Two mobile screens of the Bittern Consulting website showing a services section and a sustainability problem statement.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/f32297135294f8320092bafcc10bd1914cb3a63c-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Bittern Consulting website in a browser window, over a desert photo with dead trees, orange dune and blue sky.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/ab91a7b7e55b4a6528e5b3940de878eb715dfa3f-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Bittern Consulting website in a browser, showing a yellow case study card with a photo of a schoolgirl reading at a desk.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/edc6336ee45d227e899bf1397aa026b0202a2b12-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Bittern Consulting homepage in a browser over a desert with dead trees, showing a green savanna and a yellow navigation bar.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/fdb841d092c84e5c7944157dc3f041b5375e3f29-2160x2880.webp",
@@ -876,21 +1626,21 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Mobile mockup of Bittern Consulting's About Us page, with a woman's face behind the headline and curved yellow-green lines.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/2c4e57468625582a171a294af95ef834077b7aa4-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile view of Bittern Consulting's About Us page with a lime header, vision and philosophy text, and value cards.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/481095131521ce034ee9565898608afbaa61bfbf-2160x2880.webp",
         "w": 2160
       },
       {
-        "alt": null,
+        "alt": "Mobile browser mockup of Bittern Consulting's Meet The Team page, showing a founder's name, title and portrait photo.",
         "h": 2880,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/b0f75f7939ec7e503cdd7ae3eae69c8df565ddfc-2160x2880.webp",
@@ -904,7 +1654,7 @@
         "w": 1920
       },
       {
-        "alt": null,
+        "alt": "Website mockup with three service cards for investment, CSR projects and research, each pairing a photo with text.",
         "h": 2160,
         "type": "image",
         "url": "https://cdn.sanity.io/images/24o55ynn/production/a16d89ff2715e57140195348c2e5d07a0262be25-2880x2160.webp",
@@ -939,6 +1689,30 @@
     "results": "A professional digital experience that communicates Bittern's vision and makes its services and impact easier to understand",
     "role": "I worked on the website design, focusing on communicating the company's mission, expertise, and range of services & built it on Framer",
     "thumbnail": "https://cdn.sanity.io/images/24o55ynn/production/15128869e8c97e9fd8d5dd0d705f977af225e794-2160x2880.webp",
+    "thumbnailAlt": "Phone mockup showing Bittern Consulting's mobile homepage, with a headline and two buttons over a photo of children outdoors.",
+    "tools": [
+      {
+        "_key": "d7e3082f932e",
+        "category": "Design",
+        "items": [
+          "Figma"
+        ]
+      },
+      {
+        "_key": "e80181bcb984",
+        "category": "Development",
+        "items": [
+          "Framer"
+        ]
+      },
+      {
+        "_key": "6e20f36f8286",
+        "category": "Research",
+        "items": [
+          "Claude"
+        ]
+      }
+    ],
     "video": "https://cdn.sanity.io/files/24o55ynn/production/72fa6fb16951330ce82cc93d095514ac31b241f9.webm",
     "year": "2024",
     "images": [

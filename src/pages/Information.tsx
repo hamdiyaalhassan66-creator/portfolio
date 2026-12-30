@@ -68,6 +68,13 @@ const CLIENTS = [
   "Turdemoji",
 ];
 
+const TOOLS = [
+  { category: "Design", items: ["Figma", "Framer"] },
+  { category: "Development", items: ["Framer", "React", "Sanity"] },
+  { category: "AI", items: ["Claude", "ChatGPT", "Gemini"] },
+  { category: "Prototyping & Interaction", items: ["Figma", "Claude", "Framer"] },
+];
+
 // face-red (b) last, so it is always the one on top of the pile
 const STACK_ORDER = [...FACES.filter((f) => f.id !== "b"), ...FACES.filter((f) => f.id === "b")];
 
@@ -545,10 +552,26 @@ export default function Information() {
         </section>
 
         <section className="information__block">
-          <h2 className="information__label">CV</h2>
+          <h2 className="information__label">Tools I Use</h2>
+          <div className="information__jobs">
+            {TOOLS.map((t) => (
+              <div className="information__job" key={t.category}>
+                <span className="information__years">{t.category}</span>
+                <div className="information__role">
+                  {t.items.map((item) => (
+                    <div key={item}>{item}</div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="information__block">
+          <h2 className="information__label">Resume</h2>
           <div className="information__copy information__cv">
             <a className="ibtn" href="/Hamdiya-Alhassan-CV.pdf" download="Hamdiya-Alhassan-CV.pdf">
-              <span>Download my CV</span>
+              <span>Download my Resume</span>
             </a>
           </div>
         </section>
