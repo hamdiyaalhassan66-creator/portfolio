@@ -327,3 +327,8 @@ body:has(.mail) .header__logo { display: none; }
   .works__dd::after { content: ""; position: absolute; inset: -8px; }
   .works .works__view { height: 44px; min-width: 44px; padding: 0 8px; }
 }
+
+/* phones: trim the logo's tappable area without moving the logo */
+@media (max-width: 767px) {
+  .header__logo { clip-path: inset(8px -10px 10px 0); }
+}

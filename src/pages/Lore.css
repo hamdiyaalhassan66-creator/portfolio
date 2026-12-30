@@ -353,3 +353,20 @@ body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hi
   .lore .lore__subnav { top: 12px; }
   .lore .lore__back::after { inset: -10px -12px; }
 }
+
+/* touch screens: taller triggers, views and categories */
+@media (pointer: coarse) {
+  .lore .lore__back,
+  .lore .lore__cat-btn,
+  .lore .lore__cat-menu button,
+  .lore .vhs__modes button,
+  .lore .lore__filmmode button {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lore .lore__subnav { top: 12px; }
+}

@@ -497,3 +497,13 @@ html:has(.works)::-webkit-scrollbar { display: none; }
 @media (min-width: 701px) and (max-width: 1100px) {
   .works[data-view="Grid"] .works__strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* touch screens: taller view and category buttons */
+@media (pointer: coarse) {
+  .works .works__dd,
+  .works .works__view {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+  }
+}
