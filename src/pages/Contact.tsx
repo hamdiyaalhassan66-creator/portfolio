@@ -32,6 +32,21 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+// forgets the cookie answer, removes GA cookies and reloads so the banner asks again
+const resetConsent = () => {
+  try {
+    localStorage.removeItem("analytics-consent");
+  } catch {}
+  document.cookie.split("; ").forEach((c) => {
+    const name = c.split("=")[0];
+    if (!name.startsWith("_ga")) return;
+    const expired = `${name}=; Max-Age=0; path=/`;
+    document.cookie = expired;
+    document.cookie = `${expired}; domain=.${location.hostname}`;
+  });
+  location.reload();
+};
+
 // the phone number copies on click
 function Phone({ value }: { value: string }) {
   const [done, setDone] = useState(false);
@@ -114,6 +129,17 @@ export default function Contact() {
             </a>
           </div>
         </section>
+
+        <Row label="Privacy">
+          <p style={{ margin: 0 }}>
+            This site uses Vercel Analytics to count visits, and Google Analytics cookies only if you accept them.
+            Anything you send through the recommendations form is delivered by Web3Forms. To ask what I hold about
+            you, or to have it deleted, email {EMAIL}.
+          </p>
+          <button type="button" className="contact__phone contact__link" onClick={resetConsent}>
+            Change cookie choice
+          </button>
+        </Row>
       </div>
     </main>
   );
