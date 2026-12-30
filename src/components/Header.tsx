@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Header.css";
 import { click, isMuted, setMuted } from "../lib/sfx";
 
@@ -21,11 +21,11 @@ const icons: Record<string, ReactNode> = {
 };
 
 const links = [
-  { to: "/", label: "Work", icon: "folder" },
-  { to: "/side-quests", label: "Side Quests", icon: "flask" },
-  { to: "/info", label: "Info", icon: "user" },
-  { to: "/archive", label: "Archive", icon: "star" },
-  { to: "/contact", label: "Contact", icon: "contacts" },
+  { to: "/", label: "Work", icon: "folder", hot: "H" },
+  { to: "/side-quests", label: "Side Quests", icon: "flask", hot: "S" },
+  { to: "/info", label: "Info", icon: "user", hot: "B" },
+  { to: "/archive", label: "Archive", icon: "star", hot: "A" },
+  { to: "/contact", label: "Contact", icon: "contacts", hot: "C" },
 ];
 
 const GROW = 30; // px added to the hovered tab (30 → 60, same as the active tab)
@@ -167,6 +167,21 @@ export default function Header() {
   // browser back/forward also closes the sheet
   useEffect(() => setOpen(false), [pathname]);
 
+  // H S B A C open the nav pages, L opens the Lore page
+  const navigate = useNavigate();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
+      if (document.querySelector('[aria-modal="true"]:not([aria-hidden="true"])')) return; // an overlay is open
+      const key = e.key.toLowerCase();
+      const to = key === "l" ? "/info/lore" : links.find((l) => l.hot.toLowerCase() === key)?.to;
+      if (to && to !== window.location.pathname) navigate(to);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
+
   return (
     <>
     <Link to="/" className={"header__logo" + (onLore ? " header__logo--light" : "")} aria-label="Dee-Space home">
@@ -181,11 +196,12 @@ export default function Header() {
     </button>
     <header className="header">
       <nav className="header__nav" aria-label="Primary" ref={navRef} onPointerEnter={measureTabs} onPointerMove={handleMove} onPointerLeave={handleLeave}>
-        {links.map(({ to, label, icon }) => (
+        {links.map(({ to, label, icon, hot }) => (
           <Link
             key={to}
             to={to}
             aria-label={label}
+            aria-keyshortcuts={hot}
             aria-current={isOn(to) ? "page" : undefined}
             title={label}
             className={"header__link" + (isOn(to) ? " is-active" : "")}
@@ -194,6 +210,7 @@ export default function Header() {
               {icons[icon]}
             </svg>
             {label}
+            <span className="header__key" aria-hidden="true">{hot}</span>
           </Link>
         ))}
       </nav>

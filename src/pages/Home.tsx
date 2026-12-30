@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PROJECTS, srcSet } from "./projects";
 import "./InfoButton.css"; // still needed for the .ibtn "View Project" buttons
@@ -10,12 +10,37 @@ import { introSeen } from "../lib/intro";
 
 const Glide = lazy(() => import("./Glide"));
 
-const VIEWS = ["Strip", "Glide"] as const; // add new showcase styles here
+const VIEWS = ["Strip", "Glide", "Grid"] as const; // add new showcase styles here
 type View = (typeof VIEWS)[number];
 
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 // lets the browser pick the smallest file that fits: portrait cards are narrow, landscape ones are wide
 const SIZES_P = "(max-width: 700px) 100vw, 75vh";
+
+// where each project's largest visible card sits, loaded or not
+const readCardBoxes = (root: HTMLElement | null) => {
+  const out = new Map<string, { el: HTMLElement; rect: DOMRect }>();
+  root?.querySelectorAll<HTMLElement>(".work[data-id], .spin__card[data-id]").forEach((el) => {
+    if (getComputedStyle(el).visibility === "hidden") return;
+    const rect = el.getBoundingClientRect();
+    const id = el.dataset.id!;
+    if (rect.width > (out.get(id)?.rect.width ?? 0)) out.set(id, { el, rect });
+  });
+  return out;
+};
+
+// the largest visible card for each project, in any view
+const readCards = (root: HTMLElement | null) => {
+  const out = new Map<string, { el: HTMLElement; rect: DOMRect; pic: HTMLImageElement }>();
+  root?.querySelectorAll<HTMLElement>(".work[data-id], .spin__card[data-id]").forEach((el) => {
+    const img = el.querySelector("img");
+    if (!img || !img.complete || !img.naturalWidth || getComputedStyle(el).visibility === "hidden") return;
+    const rect = el.getBoundingClientRect();
+    const id = el.dataset.id!;
+    if (rect.width > (out.get(id)?.rect.width ?? 0)) out.set(id, { el, rect, pic: img });
+  });
+  return out;
+};
 
 const Arrow = () => (
   <svg className="work__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -64,8 +89,89 @@ export default function Home() {
     setTypesOpen(false);
   };
 
+  const from = useRef(new Map() as ReturnType<typeof readCards>); // cards before a view change
+  const [switched, setSwitched] = useState(false);
+
+  useLayoutEffect(() => {
+    const old = from.current;
+    from.current = new Map();
+    if (!old.size || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // a painted copy of each image stays where its card was, with nothing to load
+    const ghosts = Array.from(old, ([id, { el, rect, pic }]) => {
+      const img = document.createElement("canvas");
+      img.width = Math.min(1200, Math.round(rect.width * window.devicePixelRatio));
+      img.height = Math.round((img.width * pic.naturalHeight) / pic.naturalWidth);
+      img.getContext("2d")?.drawImage(pic, 0, 0, img.width, img.height);
+      img.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;object-fit:cover;z-index:5;pointer-events:none`;
+      if (el.classList.contains("is-front")) img.style.zIndex = "6"; // leaving Glide: the centred card stays on top
+      document.body.appendChild(img);
+      return { id, rect, img };
+    });
+    const landed: { el: HTMLElement; img: HTMLCanvasElement }[] = [];
+    const clear = () => {
+      ghosts.forEach((g) => g.img.remove());
+      landed.forEach(({ el }) => (el.style.clipPath = ""));
+    };
+
+    let raf = 0;
+    let timer = 0;
+    let dead = false;
+    const started = performance.now();
+
+    // wait for the real images, then fade the copies away over them
+    const reveal = async () => {
+      await Promise.race([
+        Promise.all(landed.map(({ el }) => el.querySelector("img")?.decode().catch(() => {}))),
+        new Promise((done) => window.setTimeout(done, 800)),
+      ]);
+      if (dead) return;
+      landed.forEach(({ el, img }) => {
+        el.style.clipPath = "";
+        img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+      });
+      timer = window.setTimeout(clear, 260);
+    };
+
+    const fly = () => {
+      // Glide loads separately and places its cards on its first frame, so wait for that
+      const ready = view !== "Glide" || !!track.current?.querySelector<HTMLElement>(".spin__card.is-front")?.style.transform;
+      if (!ready && performance.now() - started < 3000) {
+        raf = requestAnimationFrame(fly);
+        return;
+      }
+      const now = readCardBoxes(track.current);
+      ghosts.forEach(({ id, rect: a, img }) => {
+        const target = now.get(id);
+        if (!target) return img.remove();
+        const b = target.rect;
+        if (target.el.classList.contains("is-front")) img.style.zIndex = "6"; // entering Glide
+        target.el.style.clipPath = "inset(100%)"; // hidden until its copy lands
+        landed.push({ el: target.el, img });
+        img.animate(
+          [
+            { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` },
+            { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` },
+          ],
+          { duration: 800, easing: "cubic-bezier(0.65, 0, 0.2, 1)", fill: "forwards" }
+        );
+      });
+      timer = window.setTimeout(reveal, 820);
+    };
+    fly();
+
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      clear();
+    };
+  }, [view]);
+
   const pick = (v: View) => {
     if (v === view) return;
+    from.current = readCards(track.current);
+    setSwitched(true);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); // each style starts at the top
     setActive(null);
     setView(v);
@@ -77,7 +183,7 @@ export default function Home() {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       if ((e.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
 
-      const v = VIEWS[["q", "w"].indexOf(e.key.toLowerCase())];
+      const v = VIEWS[["q", "w", "e"].indexOf(e.key.toLowerCase())];
       if (v) pick(v);
     };
     window.addEventListener("keydown", onKey);
@@ -241,7 +347,7 @@ export default function Home() {
             <li key={v}>
               <button
                 type="button"
-                aria-keyshortcuts={["Q", "W"][i]}
+                aria-keyshortcuts={["Q", "W", "E"][i]}
                 className={"works__view" + (v === view ? " is-on" : "")}
                 aria-pressed={v === view}
                 onClick={() => { pick(v); setViewsOpen(false); }}
@@ -258,8 +364,8 @@ export default function Home() {
   return (
     <main className="works" data-view={view} ref={track}>
       <h1 className="sr-only">Hamdiya Alhassan: UI/UX & product designer and Framer developer in Accra, Ghana. Selected work</h1>
-      {view === "Strip" ? (
-        <div className="works__stage" ref={stage}>
+      {view !== "Glide" ? (
+        <div className="works__stage" ref={stage} key={view}>
 
           <div className="works__strip" ref={strip}>
             {shown.map((p, n) => {
@@ -271,6 +377,7 @@ export default function Home() {
                 <article
                   key={p.id}
                   className="work"
+                  data-id={p.id}
                   onPointerEnter={(e) => e.pointerType === "mouse" && setActive(p.id)}
                   onPointerLeave={() => setActive(null)}
                 >
@@ -298,7 +405,7 @@ export default function Home() {
                     </div>
 
                   <Link to={`/works/${p.id}`} className="work__cover" tabIndex={-1} aria-hidden="true" draggable={false} />
-                  {!fromLoader && <PixelCover delay={0} />}
+                  {!fromLoader && !switched && <PixelCover delay={0} />}
 
                   <div className="work__label">
                     {p.deliverables && <p className="work__cat">{p.deliverables}</p>}

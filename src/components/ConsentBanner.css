@@ -1,0 +1,27 @@
+.consent {
+  position: fixed;
+  left: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  display: flex;
+  flex-wrap: wrap; /* buttons drop below the text on narrow phones */
+  align-items: center;
+  gap: 8px 24px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  padding: 8px;
+  background: #E6E2DF;
+  color: #1F1313;
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
+}
+.consent__text { margin: 0; }
+.consent__actions {
+  display: flex;
+  gap: 8px;
+}
+.consent .ibtn { padding: 0 10px; }
+.consent .consent__accept { background: #BEFF00; }
+.consent .consent__decline { background: #FCF8F5; }
+.consent .ibtn::after { inset: -8px -4px; }

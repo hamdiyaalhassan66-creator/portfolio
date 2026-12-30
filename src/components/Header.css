@@ -110,7 +110,7 @@ body:has(.mail) .header__logo { display: none; }
   .header__logo::after {
     content: "";
     position: absolute;
-    inset: -10px -10px -10px 0;
+    inset: 0 -10px 0 0; /* never reaches into the buttons below */
   }
 }
 
@@ -310,4 +310,20 @@ body:has(.mail) .header__logo { display: none; }
     mix-blend-mode: difference;
     color: #FFFFFF;
   }
+}
+
+.header__key {
+  margin-left: 6px;
+  opacity: 0.5;
+  font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
+  letter-spacing: var(--label-ls);
+}
+@media (pointer: coarse) {
+  .header__key { display: none; }
+}
+
+@media (pointer: coarse) {
+  .works__dd { position: relative; }
+  .works__dd::after { content: ""; position: absolute; inset: -8px; }
+  .works .works__view { height: 44px; min-width: 44px; padding: 0 8px; }
 }

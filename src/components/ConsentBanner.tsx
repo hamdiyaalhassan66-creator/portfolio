@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import "../pages/InfoButton.css";
+import "./ConsentBanner.css";
 
 const KEY = "analytics-consent";
 
@@ -8,14 +10,6 @@ const read = () => {
   } catch {
     return null;
   }
-};
-
-const button = {
-  padding: "10px 18px",
-  border: "1px solid #000",
-  borderRadius: 0,
-  font: "inherit",
-  cursor: "pointer",
 };
 
 export default function ConsentBanner({ onAccept }: { onAccept: () => void }) {
@@ -35,20 +29,14 @@ export default function ConsentBanner({ onAccept }: { onAccept: () => void }) {
   };
 
   return (
-    <div
-      role="region"
-      aria-label="Cookie consent"
-      style={{ position: "fixed", left: 16, bottom: 16, zIndex: 9999, maxWidth: 360, width: "calc(100% - 32px)", boxSizing: "border-box", padding: 16, background: "#fff", color: "#000", border: "1px solid #000", fontSize: 14, lineHeight: 1.4 }}
-    >
-      <p style={{ margin: "0 0 12px" }}>
-        I’d like to use Google Analytics cookies to see how this site is used. Is that okay?
-      </p>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button type="button" style={{ ...button, background: "#000", color: "#fff" }} onClick={() => answer("yes")}>
-          Accept
+    <div className="consent" role="region" aria-label="Cookie consent">
+      <p className="consent__text">I’d like to use Google Analytics cookies to see how this site is used. Is that okay?</p>
+      <div className="consent__actions">
+        <button type="button" className="ibtn consent__accept" onClick={() => answer("yes")}>
+          <span>Accept</span>
         </button>
-        <button type="button" style={{ ...button, background: "#fff", color: "#000" }} onClick={() => answer("no")}>
-          Decline
+        <button type="button" className="ibtn consent__decline" onClick={() => answer("no")}>
+          <span>Decline</span>
         </button>
       </div>
     </div>

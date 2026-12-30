@@ -4,6 +4,7 @@ import "./Information.css"; // the faces strip and text blocks are shared with t
 import "./Contact.css";
 import { track } from "../lib/track";
 import { useSeo } from "../components/useSeo";
+import PrivacyOverlay from "./PrivacyOverlay";
 
 const EMAIL = "hamdiyaalhassan66@gmail.com";
 const PHONE = "+233 54 330 9548";
@@ -80,6 +81,7 @@ function Phone({ value }: { value: string }) {
 }
 
 export default function Contact() {
+  const [privacy, setPrivacy] = useState(false);
   useSeo("Contact Hamdiya Alhassan | Hire a UI/UX Designer", "Get in touch with Hamdiya Alhassan for freelance UI/UX design, product design and Framer website projects.", "/contact");
 
   return (
@@ -129,18 +131,17 @@ export default function Contact() {
             </a>
           </div>
         </section>
-
-        <Row label="Privacy">
-          <p style={{ margin: 0 }}>
-            This site uses Vercel Analytics to count visits, and Google Analytics cookies only if you accept them.
-            Anything you send through the recommendations form is delivered by Web3Forms. To ask what I hold about
-            you, or to have it deleted, email {EMAIL}.
-          </p>
-          <button type="button" className="contact__phone contact__link" onClick={resetConsent}>
-            Change cookie choice
-          </button>
-        </Row>
       </div>
+
+      <div className="contact__foot">
+        <div>
+          <button type="button" className="contact__phone contact__link" onClick={resetConsent}>Cookies</button>
+          <button type="button" className="contact__phone contact__link" aria-haspopup="dialog" onClick={() => setPrivacy(true)}>Privacy</button>
+        </div>
+        <p>© 2026 Hamdiya Alhassan</p>
+      </div>
+
+      {privacy && <PrivacyOverlay onClose={() => setPrivacy(false)} />}
     </main>
   );
 }

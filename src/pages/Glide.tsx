@@ -203,6 +203,7 @@ export default function Spin({ projects }: { projects: typeof PROJECTS }) {
       {ALL.map((c, i) => (
         <div
           key={i}
+          data-id={c.id}
           ref={(el) => {
             cards.current[i] = el;
           }}

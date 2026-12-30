@@ -347,3 +347,9 @@ body:has(.gallery__switch[aria-checked="true"]) .header__logo .header__logo-img-
 
 /* hide the view tabs while the mobile menu is open */
 body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hidden; }
+
+/* phones: keep the back and category buttons clear of the logo's tap area */
+@media (max-width: 767px) {
+  .lore .lore__subnav { top: 12px; }
+  .lore .lore__back::after { inset: -10px -12px; }
+}

@@ -509,3 +509,9 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
     justify-content: center;
   }
 }
+
+@media (pointer: coarse) {
+  .sq .sq__dd { position: relative; }
+  .sq .sq__dd::after { content: ""; position: absolute; inset: -8px; }
+  .sq .sq__tab { height: 44px; min-width: 44px; padding: 0 8px; }
+}
