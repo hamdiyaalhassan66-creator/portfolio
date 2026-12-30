@@ -502,8 +502,8 @@ html:has(.works)::-webkit-scrollbar { display: none; }
 @media (pointer: coarse) {
   .works .works__dd,
   .works .works__view {
-    height: 44px;
-    min-width: 44px;
+    height: 36px;
+    min-width: 36px;
   }
 }
 
@@ -517,7 +517,7 @@ html:has(.works)::-webkit-scrollbar { display: none; }
 /* touch screens: dropdown items match their trigger's width */
 @media (pointer: coarse) {
   .works .works__ui--types .works__dd,
-  .works .works__ui--types .works__view { min-width: 44px; }
+  .works .works__ui--types .works__view { min-width: 36px; }
 
   .works .works__ui:not(.works__ui--types) .works__dd,
   .works .works__ui:not(.works__ui--types) .works__view {
@@ -563,8 +563,8 @@ html:has(.works)::-webkit-scrollbar { display: none; }
   .works .work .work__links .ibtn,
   .works .work .work__links .work__chip,
   .works .spin__card .work__links .ibtn {
-    height: 44px;
-    min-height: 44px;
+    height: 36px;
+    min-height: 36px;
     min-width: 0;
     padding-inline: 0;
   }
@@ -572,4 +572,26 @@ html:has(.works)::-webkit-scrollbar { display: none; }
 
 @media (min-width: 360px) and (max-width: 700px) {
   .works:not([data-view="Glide"]) .work .work__links .work__chip { align-self: start; }
+}
+
+/* touch screens: 36px View Project and link */
+@media (pointer: coarse) {
+  .works .work .work__links .ibtn,
+  .works .work .work__links .work__chip,
+  .works .spin__card .work__links .ibtn {
+    height: 36px;
+    min-height: 36px;
+  }
+}
+
+/* phones: 36px title box with bigger text */
+@media (max-width: 700px) {
+  .works .work .work__name,
+  .works .spin__card .work__name {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    font-size: clamp(28px, 8vw, 34px);
+    line-height: 1;
+  }
 }

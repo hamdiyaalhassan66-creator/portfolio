@@ -360,7 +360,7 @@ body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hi
   .lore .lore__cat-menu button,
   .lore .vhs__modes button,
   .lore .lore__filmmode button {
-    height: 44px;
+    height: 36px;
     min-width: 44px;
   }
 }

@@ -104,14 +104,14 @@
 @media (pointer: coarse) {
   .sqi.sqi--recs .sqi__close,
   .sqi.sqi--recs .recs-send {
-    height: 44px;
-    min-height: 44px;
+    height: 36px;
+    min-height: 36px;
   }
 }
 
 /* touch screens: taller chips */
 @media (pointer: coarse) {
-  .sqi.sqi--recs .recs-chip { height: 44px; }
+  .sqi.sqi--recs .recs-chip { height: 36px; }
 }
 
 /* Leave one / See list: full width, split equally */

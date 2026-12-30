@@ -30,13 +30,13 @@ body {
   .spin .spin__btn,
   button.ibtn.detail__info,
   .information__cv a.ibtn {
-    height: 44px;
-    min-height: 44px;
+    height: 36px;
+    min-height: 36px;
     min-width: 44px;
   }
   .sq .sq__zoom button {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
   }
   .lore .gallery__look { bottom: 44px; }
 }
@@ -54,8 +54,8 @@ body {
   a.ibtn.detail__back,
   a.ibtn.info__chip,
   button.ibtn.info__close {
-    height: 44px;
-    min-height: 44px;
+    height: 36px;
+    min-height: 36px;
     min-width: 44px;
   }
 }

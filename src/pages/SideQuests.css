@@ -511,8 +511,8 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
 }
 
 @media (pointer: coarse) {
-  .sq .sq__dd { height: 44px; min-width: 44px; padding: 0 8px; }
-  .sq .sq__tab { height: 44px; min-width: 44px; padding: 0 8px; }
+  .sq .sq__dd { height: 36px; min-width: 44px; padding: 0 8px; }
+  .sq .sq__tab { height: 36px; min-width: 44px; padding: 0 8px; }
 }
 
 /* touch screens: 44px zoom buttons, also on phones */
@@ -520,9 +520,9 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   .sq .sq__ui .sq__zoom { gap: 2px; }
   .sq .sq__ui .sq__zoom button {
     width: 44px;
-    height: 44px;
+    height: 36px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: 36px;
   }
   .sq .sq__ui .sq__zoom button::after { inset: 0; } /* stops the two tap areas overlapping */
 }
