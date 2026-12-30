@@ -157,3 +157,13 @@
   .sqi--entry .sqi__panel { margin-top: 0; padding-top: calc(40px + env(safe-area-inset-top, 0px)); } /* 28px Close + 12px */
   .sqi--entry .entry__model > div { height: 82vw !important; } /* overrides the inline height in ModelStage */
 }
+
+/* touch screens: taller platform links and Close in the entry overlay */
+@media (pointer: coarse) {
+  .sqi.sqi--entry .entry__links .ibtn,
+  .sqi.sqi--entry button.ibtn.sqi__close {
+    height: 44px;
+    min-height: 44px;
+  }
+  .sqi.sqi--entry .entry__links .ibtn::after { inset: 0 -4px; }
+}

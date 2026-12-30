@@ -504,6 +504,72 @@ html:has(.works)::-webkit-scrollbar { display: none; }
   .works .works__view {
     height: 44px;
     min-width: 44px;
-    padding: 0 8px;
   }
+}
+
+/* no side space on the triggers or dropdown items */
+.works .works__dd,
+.works .works__view {
+  min-width: 0;
+  padding-inline: 0;
+}
+
+/* touch screens: dropdown items match their trigger's width */
+@media (pointer: coarse) {
+  .works .works__ui--types .works__dd,
+  .works .works__ui--types .works__view { min-width: 44px; }
+
+  .works .works__ui:not(.works__ui--types) .works__dd,
+  .works .works__ui:not(.works__ui--types) .works__view {
+    min-width: 52px;
+    justify-content: flex-end;
+  }
+}
+
+/* Glide runs up behind the header, like the other views */
+.works[data-view="Glide"] {
+  margin-top: calc(var(--nav-h) * -1);
+  height: 100vh;
+  height: 100svh;
+}
+.works[data-view="Glide"] .spin { height: 100%; }
+
+/* phones: show the project link in Strip and Grid */
+@media (max-width: 700px) {
+  .works:not([data-view="Glide"]) .work .work__links .work__chip { display: inline-flex; }
+}
+
+/* phones 360px and up: link beside the title and View Project */
+@media (min-width: 360px) and (max-width: 700px) {
+  .works:not([data-view="Glide"]) .work .work__label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "name link"
+      "info link";
+    column-gap: 8px;
+  }
+  .works:not([data-view="Glide"]) .work .work__links { display: contents; }
+  .works:not([data-view="Glide"]) .work .work__name,
+  .works:not([data-view="Glide"]) .work .work__links .ibtn { justify-self: start; }
+  .works:not([data-view="Glide"]) .work .work__links .work__chip {
+    justify-self: end;
+    align-self: end;
+  }
+}
+
+/* touch screens: taller View Project and link */
+@media (pointer: coarse) {
+  .works .work .work__links .ibtn,
+  .works .work .work__links .work__chip,
+  .works .spin__card .work__links .ibtn {
+    height: 44px;
+    min-height: 44px;
+    min-width: 0;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 700px) {
+  .works:not([data-view="Glide"]) .work .work__links .work__chip { align-self: start; }
 }

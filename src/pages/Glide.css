@@ -86,3 +86,9 @@
     width: fit-content;
   }
 }
+
+/* no side space on Pause / Play */
+.spin .spin__bar .spin__btn {
+  min-width: 0;
+  padding-inline: 0;
+}

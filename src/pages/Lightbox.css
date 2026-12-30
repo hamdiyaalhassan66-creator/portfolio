@@ -355,3 +355,8 @@ video.lb__img { width: 100%; height: 100%; object-fit: contain; background: #1F1
   .lb__prev svg,
   .lb__next svg { display: none; }
 }
+
+/* 2px between Previous / Next and the thumbnails */
+@media (max-width: 1024px) {
+  .lb__bottom { bottom: calc(var(--strip) + 2px + env(safe-area-inset-bottom, 0px)); }
+}

@@ -456,3 +456,8 @@ html:has(.detail) {
   .info:not(.info--entry) { align-items: start; } /* short content no longer centres and widens the gap */
   .info:not(.info--entry) .info__panel { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
 }
+
+/* tablets and phones: Info sits flush with the screen edge */
+@media (max-width: 1100px) {
+  .detail .detail__side button.ibtn.detail__info { margin-left: -8px; }
+}

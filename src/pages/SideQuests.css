@@ -514,3 +514,34 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   .sq .sq__dd { height: 44px; min-width: 44px; padding: 0 8px; }
   .sq .sq__tab { height: 44px; min-width: 44px; padding: 0 8px; }
 }
+
+/* touch screens: 44px zoom buttons, also on phones */
+@media (pointer: coarse) {
+  .sq .sq__ui .sq__zoom { gap: 2px; }
+  .sq .sq__ui .sq__zoom button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .sq .sq__ui .sq__zoom button::after { inset: 0; } /* stops the two tap areas overlapping */
+}
+
+/* no side space on the triggers or dropdown items */
+.sq .sq__dd,
+.sq .sq__tab {
+  min-width: 0;
+  padding-inline: 0;
+}
+
+/* touch screens: dropdown items match their trigger's width */
+@media (pointer: coarse) {
+  .sq .sq__tabs .sq__dd,
+  .sq .sq__tabs .sq__tab { min-width: 44px; }
+
+  .sq .sq__tags .sq__dd,
+  .sq .sq__tags .sq__tab {
+    min-width: 52px;
+    justify-content: flex-end;
+  }
+}

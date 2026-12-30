@@ -96,3 +96,44 @@
 @media (max-width: 767px) {
   .sqi.sqi--recs .sqi__title { margin-top: 33px; }
 }
+
+/* 8px at the sides */
+.sqi.sqi--recs { padding-inline: 8px; }
+
+/* touch screens: taller Close and Send */
+@media (pointer: coarse) {
+  .sqi.sqi--recs .sqi__close,
+  .sqi.sqi--recs .recs-send {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+/* touch screens: taller chips */
+@media (pointer: coarse) {
+  .sqi.sqi--recs .recs-chip { height: 44px; }
+}
+
+/* Leave one / See list: full width, split equally */
+.sqi.sqi--recs .recs-chips:not(form .recs-chips) { width: 100%; }
+.sqi.sqi--recs .recs-chips:not(form .recs-chips) > * { flex: 1 1 0; }
+
+/* What is it: chips fill the width */
+.sqi.sqi--recs form .recs-chips { width: 100%; }
+.sqi.sqi--recs form .recs-chips > * { flex: 1 1 auto; }
+
+/* tabs and chips: text left, vertically centred */
+.sqi.sqi--recs .recs-chips > * {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.sqi.sqi--recs .recs-chips > * { padding-inline: 0; }
+
+.sqi.sqi--recs .sqi__close {
+  top: env(safe-area-inset-top, 0px);
+  bottom: auto;
+  margin-top: 0;
+}

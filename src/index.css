@@ -21,3 +21,59 @@ body {
 body {
   touch-action: pan-y pinch-zoom;
 }
+
+/* touch screens: 44px tap targets */
+@media (pointer: coarse) {
+  .lore .lore__recs,
+  .lb .ibtn,
+  .lb .lb__left > button,
+  .spin .spin__btn,
+  button.ibtn.detail__info,
+  .information__cv a.ibtn {
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .sq .sq__zoom button {
+    width: 44px;
+    height: 44px;
+  }
+  .lore .gallery__look { bottom: 44px; }
+}
+
+/* lift the Lore captions above the taller bottom buttons */
+@media (pointer: coarse) and (max-width: 1100px) {
+  .lore .lore__now { bottom: 52px; }
+}
+@media (pointer: coarse) and (max-width: 767px) {
+  .lore .vhs__info { bottom: 52px; }
+}
+
+/* work detail: Back to works, site link and Close */
+@media (pointer: coarse) {
+  a.ibtn.detail__back,
+  a.ibtn.info__chip,
+  button.ibtn.info__close {
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* only the work detail Info button */
+button.ibtn.detail__info { padding-left: 0; }
+
+button.ibtn.detail__info {
+  min-width: 0;
+  margin-left: 0;
+  padding-left: 0;
+  justify-content: flex-start;
+}
+
+/* all overlays: 8px at the sides */
+div.sqi,
+div.info { padding-inline: 8px; }
+div.sqi.privacy .sqi__panel { width: min(440px, calc(100% - 16px)); }
+
+/* work detail overlay: Close sits flush with the top */
+button.ibtn.info__close { top: env(safe-area-inset-top, 0px); }

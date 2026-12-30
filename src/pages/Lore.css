@@ -350,7 +350,6 @@ body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hi
 
 /* phones: keep the back and category buttons clear of the logo's tap area */
 @media (max-width: 767px) {
-  .lore .lore__subnav { top: 12px; }
   .lore .lore__back::after { inset: -10px -12px; }
 }
 
@@ -363,10 +362,8 @@ body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hi
   .lore .lore__filmmode button {
     height: 44px;
     min-width: 44px;
-    padding: 0 8px;
   }
 }
 
-@media (max-width: 767px) {
-  .lore .lore__subnav { top: 12px; }
-}
+.lore .vhs__modes,
+.lore .lore__filmmode { gap: 2px; }
