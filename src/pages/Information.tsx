@@ -18,7 +18,7 @@ const PILE_SCALE = 1.1; // size of the end portrait compared to its size in the 
 const SMOOTH = 0.3; // how fast the faces catch up with the scroll (0.12 felt floaty, 1 = locked to the scroll)
 const CONVERGE = 1.8; // the stacks merge into the pile only in the last stretch of the page, this many screen heights long (smaller = later)
 const MINI_REACH = 0.6; // tablets and phones: the portrait starts coming in when this many screen heights of scrolling are left (bigger = starts earlier)
-const PILE_SCALE_MINI = 1.6; // tablets and phones: size of the portrait compared to its size in the strip (desktop uses PILE_SCALE)
+const PILE_SCALE_MINI = 1.2; // tablets and phones: size of the portrait compared to its size in the strip (desktop uses PILE_SCALE)
 
 // where each face ends up, in Figma px: centre x / y of its stack, plus the offset and tilt inside the stack
 const STACK: Record<string, { x: number; y: number; r: number }> = {
@@ -264,6 +264,53 @@ export default function Information() {
         });
       });
       live.clear();
+    };
+  }, []);
+
+  // drag the strip (mouse and touch): dragging scrubs the CSS animation, so the loop stays seamless
+  useEffect(() => {
+    const root = rootRef.current;
+    const strip = root?.querySelector<HTMLElement>(".information__faces");
+    const track = strip?.querySelector<HTMLElement>(".information__track");
+    if (!root || !strip || !track) return;
+    let anim: Animation | undefined;
+    let id: number | null = null;
+    let x0 = 0;
+    let t0 = 0;
+
+    const down = (e: PointerEvent) => {
+      if (id !== null || e.button !== 0 || root.classList.contains("is-split")) return;
+      anim = track.getAnimations()[0];
+      if (!anim) return;
+      id = e.pointerId;
+      x0 = e.clientX;
+      t0 = Number(anim.currentTime ?? 0);
+      anim.playbackRate = 0; // hold the strip (pause() would override the CSS pause used by .is-split)
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add("is-dragging");
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id || !anim) return;
+      const dur = Number(anim.effect?.getTiming().duration);
+      const t = t0 - ((e.clientX - x0) / (track.offsetWidth / 3)) * dur; // one set of faces = one loop
+      anim.currentTime = ((t % dur) + dur) % dur;
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (anim) anim.playbackRate = 1;
+      strip.classList.remove("is-dragging");
+    };
+
+    strip.addEventListener("pointerdown", down);
+    strip.addEventListener("pointermove", move);
+    strip.addEventListener("pointerup", up);
+    strip.addEventListener("pointercancel", up);
+    return () => {
+      strip.removeEventListener("pointerdown", down);
+      strip.removeEventListener("pointermove", move);
+      strip.removeEventListener("pointerup", up);
+      strip.removeEventListener("pointercancel", up);
     };
   }, []);
 
