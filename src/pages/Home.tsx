@@ -53,7 +53,7 @@ const typesOf = (p: (typeof PROJECTS)[number]) =>
 const TYPES = ["All", ...Array.from(new Set(PROJECTS.filter((p) => p.thumbnail ?? p.images[0]).flatMap(typesOf)))];
 
 export default function Home() {
-  useSeo("Hamdiya Alhassan | Web & Product Designer, Framer Developer", "Hamdiya Alhassan is a UI/UX, web and product designer and Framer developer based in Accra, Ghana. Available for freelance, remote and full-time opportunities across Africa and internationally.", "/");
+  useSeo("Hamdiya Alhassan | Web & Product Designer, Framer Developer", "Hamdiya Alhassan is a UI/UX, web and product designer and Framer developer in Accra, Ghana, open to freelance, remote and full-time work.", "/");
   const [view, setView] = useState<View>(() => {
     try {
       const saved = sessionStorage.getItem("home-view") as View;
