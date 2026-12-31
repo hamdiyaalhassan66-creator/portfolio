@@ -21,6 +21,7 @@ const SOCIALS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/hamdiya-alhassan-03094b218/" },
   { label: "Instagram", href: "https://www.instagram.com/____de.e____/" },
   { label: "X", href: "https://x.com/deee__ya" },
+  { label: "Framer", href: "https://www.framer.com/@ham-diya/" },
 ];
 
 // one block: grey label on the left, the values on the right (same as the Information page)

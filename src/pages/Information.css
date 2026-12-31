@@ -217,6 +217,7 @@
 .information__cv { align-items: flex-start; } /* button only as wide as its text */
 .information__cv .ibtn { padding: 0 7px; color: var(--ink); }
 .information__list { display: flex; flex-direction: column; gap: 2px; }
+.information__list a { color: inherit; text-decoration: underline; }
 
 /* tablets and phones: normal flow, faces and type sized for the screen */
 @media (max-width: 1100px) {

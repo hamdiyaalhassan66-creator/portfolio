@@ -2,6 +2,14 @@ import "./Information.css";
 import { useEffect, useRef } from "react";
 import CutoutShelf from "./CutoutShelf";
 import { useSeo } from "../components/useSeo";
+import { track } from "../lib/track";
+
+const SOCIALS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/hamdiya-alhassan-03094b218/" },
+  { label: "Instagram", href: "https://www.instagram.com/____de.e____/" },
+  { label: "X", href: "https://x.com/deee__ya" },
+  { label: "Framer", href: "https://www.framer.com/@ham-diya/" },
+];
 
 // the five head shots in the strip, shapes are baked into the images
 const FACES = [
@@ -615,6 +623,19 @@ export default function Information() {
         </section>
 
         <section className="information__block">
+          <h2 className="information__label">Socials</h2>
+          <ul className="information__list">
+            {SOCIALS.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" onClick={() => track("social_click", { network: s.label })}>
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="information__block">
           <h2 className="information__label">Resume</h2>
           <div className="information__copy information__cv">
             <a className="ibtn" href="/Hamdiya-Alhassan-CV.pdf" download="Hamdiya-Alhassan-CV.pdf">
@@ -641,7 +662,7 @@ export default function Information() {
       <p className="information__aside">
         Outside of design, I spend my free time listening to and finding new music, watching movies, reading webtoons and
         mangas or playing games (I absolutely love playing tetris, any race game, murdoku, surdoku and more). I love working out at home too (not
-        everyday though. Anything coffee or tea, count me in!).
+        everyday though). Anything coffee or tea, count me in!
       </p>
     </main>
   );
