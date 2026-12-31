@@ -64,7 +64,22 @@
       }
     </script>
     <style>html{background:#FCF8F5}</style>
-  <link rel="preload" as="image" href="/face-red.webp" type="image/webp" />
+  <script>
+    // preload the loader portrait only when the loader will play (same rule as src/lib/intro.ts)
+    (function () {
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem("intro") === "1";
+      } catch (e) {}
+      if (seen && !new URLSearchParams(location.search).has("intro")) return;
+      var link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.type = "image/webp";
+      link.href = "/face-red.webp";
+      document.head.appendChild(link);
+    })();
+  </script>
 </head>
   <body>
     <div id="root">

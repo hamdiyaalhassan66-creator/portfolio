@@ -83,7 +83,7 @@ export default function Loader() {
           className={`loader__layer loader__paper is-${half}`}
           aria-hidden={half === "bottom"}
         >
-          <img className={`loader__face${formed ? "" : " is-liquid"}`} src={FACE} alt="" width={569} height={591} />
+          <img className={`loader__face${formed ? "" : " is-liquid"}`} src={FACE} alt="Portrait of Hamdiya Alhassan" width={569} height={591} />
           <div className="loader__copy">
             <p className={`loader__text${formed ? "" : " is-liquid"}`}>{LINE}</p>
           </div>
