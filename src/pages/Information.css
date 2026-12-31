@@ -220,9 +220,9 @@
   .information .information__intro {
     position: static;
     width: min(560px, calc(100% - 32px));
-    margin: 0 auto;
+    margin: 0 auto 24px;
   }
-  .information__faces { position: relative; left: auto; right: auto; top: auto; margin-block: 32px; margin-inline: -8px; }
+  .information__faces { position: relative; left: auto; right: auto; top: auto; margin-block: 0 32px; margin-inline: -8px; }
   .information__sections {
     position: static;
     transform: none;

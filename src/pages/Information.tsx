@@ -465,10 +465,6 @@ export default function Information() {
 
   return (
     <main className="information" ref={rootRef}>
-      <h1 className="information__intro">
-        Hello there, I’m Hamdiya or simply Diya / Dee. A product, web and UI/UX designer based in Ghana who builds what she designs using AI (you might call it AI Engineering).
-      </h1>
-
       <div className="information__faces">
         <div className="information__track">
           {[...FACES, ...FACES, ...FACES].map((f, i) => (
@@ -479,6 +475,10 @@ export default function Information() {
           ))}
         </div>
       </div>
+
+      <h1 className="information__intro">
+        Hello there, I’m Hamdiya or simply Diya / Dee. A product, web and UI/UX designer based in Ghana who builds what she designs using AI (you might call it AI Engineering).
+      </h1>
 
       {/* the faces again, but as two stacks; hidden until you scroll */}
       <div className="information__stacks" ref={stacksRef} aria-hidden="true">

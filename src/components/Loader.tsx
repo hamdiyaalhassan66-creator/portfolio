@@ -6,7 +6,7 @@ import { introSeen, openIntro } from "../lib/intro";
 
 const FACE = "/face-red.webp";
 const LINE =
-  "I'm Hamdiya. A designer and Framer developer, and I just like to design and build things.";
+  "I'm Hamdiya. A designer and Framer developer, and I just like to design and build things with AI.";
 const HALVES = ["top", "bottom"];
 
 type Phase = "hold" | "cut" | "done";
