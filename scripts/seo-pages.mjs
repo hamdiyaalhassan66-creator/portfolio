@@ -12,6 +12,23 @@ const clip = (s, n = 155) => {
 };
 const setTag = (src, re, value) => src.replace(re, (_, a, b) => a + esc(value) + b);
 
+// project meta description, 120 to 155 characters (keep in sync with WorkDetail.tsx)
+const metaDesc = (p) => {
+  const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+  const blurb = clean(p.blurb);
+  const long = clean(p.description);
+  let t = blurb.length >= 120 || blurb.length >= long.length ? blurb : long;
+  if (t && !/[.!?…]$/.test(t)) t += ".";
+  for (const extra of [
+    `${p.name} is a design project by ${NAME}.`,
+    "Hamdiya is a UI/UX and product designer based in Accra, Ghana.",
+    "Explore the screens and design details.",
+  ]) {
+    if (t.length < 120) t = `${t} ${extra}`.trim();
+  }
+  return clip(t);
+};
+
 const build = ({ path, title, description, image, body, ld, preload }) => {
   const url = SITE + path;
   let out = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`);
@@ -117,7 +134,7 @@ for (const p of pages) {
   // Contact and Information: a visible copy of the heading, where React will draw it (keep the text in sync with the .tsx files)
   const intros = {
     "/contact": ["contact information", "Let’s make something together. Reach out for projects, collaborations or just to say hi."],
-    "/info": ["information", "Hello there, I’m Hamdiya or simply Diya / Dee. A product, web and UI/UX designer based in Ghana who also builds what she designs."],
+    "/info": ["information", "Hello there, I’m Hamdiya or simply Diya / Dee. A product, web and UI/UX designer based in Ghana who builds what she designs using AI (you might call it AI Engineering)."],
   };
   if (intros[p.path]) {
     const [cls, text] = intros[p.path];
@@ -145,7 +162,7 @@ const workAssets = assets
 for (const p of projects) {
   const path = `/works/${p.id}`;
   const url = SITE + path;
-  const desc = clip(p.blurb || p.description) || `${p.name}, a design project by ${NAME}.`;
+  const desc = metaDesc(p);
   const cover = p.thumbnail ?? p.images?.[0];
   const image = cover ? `${cover}?w=1200&h=630&fit=crop&auto=format&q=85` : undefined;
 

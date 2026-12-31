@@ -8,6 +8,23 @@ import { useSeo } from "../components/useSeo";
 import "./WorkDetail.css";
 
 type Project = (typeof PROJECTS)[number];
+
+// project meta description, 120 to 155 characters (keep in sync with seo-pages.mjs)
+const metaDesc = (p: Project) => {
+  const clean = (s?: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
+  const blurb = clean(p.blurb);
+  const long = clean(p.description);
+  let t = blurb.length >= 120 || blurb.length >= long.length ? blurb : long;
+  if (t && !/[.!?…]$/.test(t)) t += ".";
+  for (const extra of [
+    `${p.name} is a design project by Hamdiya Alhassan.`,
+    "Hamdiya is a UI/UX and product designer based in Accra, Ghana.",
+    "Explore the screens and design details.",
+  ]) {
+    if (t.length < 120) t = `${t} ${extra}`.trim();
+  }
+  return t.length <= 155 ? t : t.slice(0, 154).replace(/\s+\S*$/, "") + "…";
+};
 // bottom-right bar: keep scrolling past the end of the page and it fills, then the next project opens
 function UpNext({ next }: { next: Project }) {
   const navigate = useNavigate();
@@ -182,7 +199,7 @@ export default function WorkDetail() {
 
   useSeo(
     project ? `${project.name} | Hamdiya Alhassan` : "Hamdiya Alhassan",
-    project ? project.blurb || project.description.slice(0, 155) : "",
+    project ? metaDesc(project) : "",
     `/works/${id}`
   );
 
