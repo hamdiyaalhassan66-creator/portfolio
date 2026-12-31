@@ -415,7 +415,7 @@ function CutoutShelf({ headRef, landRef }: Props) {
           </>
         );
         return it.to ? (
-          <Link key={it.id} {...props} to="/info/lore" state={{ category: it.to }}>{body}</Link>
+          <Link key={it.id} {...props} to="/info/lore" state={{ category: it.to }} aria-label={`My ${it.to} in The Lore`}>{body}</Link>
         ) : (
           <div key={it.id} {...props}>{body}</div>
         );
