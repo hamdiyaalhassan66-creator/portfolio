@@ -48,8 +48,10 @@
 /* tablets and phones: normal flow like the Information page, still one screen */
 @media (max-width: 1100px) {
   .contact.information {
+    display: flex;
+    flex-direction: column; /* lets the footer sit at the bottom on taller screens */
     min-height: calc(100dvh - 40px);
-    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -193,7 +195,8 @@
     position: static;
     width: 100%;
     box-sizing: border-box;
-    padding: 24px 16px 0;
+    margin-top: auto;
+    padding: 24px 0 0; /* the body's 8px side padding gives the 8px gap */
   }
 }
 
@@ -230,4 +233,22 @@
 
 @media (hover: hover) {
   .contact .information__list > .contact__phone:hover { background-color: #BEFF00; }
+}
+
+/* phones and tablets: footer pinned 8px from the screen edges */
+@media (max-width: 1100px) {
+  .contact.information .contact__foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    width: auto;
+    margin: 0;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #FCF8F5; /* so scrolling content doesn't show through the text */
+  }
+  .contact.information {
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); /* room for the footer */
+  }
 }
