@@ -20,10 +20,10 @@ const PAGES = ["/", "/info", "/side-quests", "/archive", "/info/lore", "/contact
 const query = `*[_type == "project" && defined(slug.current) && defined(name)] | order(coalesce(order, 9999) asc) {
   "id": slug.current, name, blurb, description,
   "video": video.asset->url,
-  "detailMedia": detailMedia[defined(asset)]{ "type": _type, alt, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height },
+  "detailMedia": detailMedia[defined(asset) || _type == "textBlock"]{ "type": _type, sections, alt, "url": asset->url, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height },
   "thumbnail": thumbnail.asset->url,
   "thumbnailAlt": thumbnail.alt,
-  deliverables, industry, year, client, tools, role, challenge, approach, results, link, collaborators
+  deliverables, industry, year, client, tools, role, goal, challenge, existing, competitors, competitorTable, principles, approach, complexity, complexityTable, results, nextSteps, link, collaborators
 }`;
 
 const strip = (o) =>
@@ -39,21 +39,28 @@ const run = async () => {
     if (!res.ok) throw new Error(`Sanity responded ${res.status}`);
     const { result } = await res.json();
     const sizes = JSON.parse(await readFile(SIZES, "utf8").catch(() => "{}"));
-    const projects = result.map((p) =>
-      strip({
+    const projects = result.map((p) => {
+      const media = [];
+      const textBlocks = [];
+      for (const m of p.detailMedia ?? []) {
+        if (m.type === "textBlock") textBlocks.push({ after: media.length, sections: m.sections ?? [] });
+        else media.push(m);
+      }
+      return strip({
         ...p,
-        detailMedia: (p.detailMedia ?? []).map((m) =>
+        textBlocks,
+        detailMedia: media.map((m) =>
           m.type === "video" && sizes[m.url] ? { ...m, ...sizes[m.url] } : m
         ),
         blurb: p.blurb ?? "",
         description: p.description ?? "",
-        images: (p.detailMedia ?? []).filter((m) => m.type === "image").map((m) => m.url),
+        images: media.filter((m) => m.type === "image").map((m) => m.url),
         deliverables: p.deliverables ?? "",
         industry: p.industry ?? "",
         year: p.year ?? "",
         collaborators: p.collaborators ?? [],
-      })
-    );
+      });
+    });
     const urls = [...PAGES, ...projects.map((p) => `/works/${p.id}`)];
     const xml =
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

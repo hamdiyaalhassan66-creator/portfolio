@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type * as React from "react";
 import type { ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -50,7 +50,7 @@ function UpNext({ next }: { next: Project }) {
     };
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const push = (amount: number) => {
-      if (still || document.querySelector(".info")) return; // reduced motion: the bar stays a plain link
+      if (still) return; // reduced motion: the bar stays a plain link
       if (amount > 0 && atEnd()) set(fill + amount);
       else if (amount < 0 && fill > 0) set(0);
     };
@@ -138,64 +138,17 @@ function LazyVideo({ src, poster, onMeta }: { src: string; poster?: string; onMe
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="info__section">
-      <h3 className="info__sub">{title}</h3>
-      <div className="info__body">{children}</div>
-    </section>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="info__field">
-      <span className="info__label">{label}</span>
-      <span className="info__value">{children}</span>
-    </div>
-  );
-}
-
-function Marquee({ position }: { position: "top" | "bottom" }) {
-  return <div className={`info__marquee info__marquee--${position}`} aria-hidden="true" />;
-}
-
 export default function WorkDetail() {
   const { id } = useParams();
   const project = PROJECTS.find((p) => p.id === id);
-  const [infoOpen, setInfoOpen] = useState(false);
   const [ratios, setRatios] = useState<Record<string, number>>({}); // width / height of each loaded file
   const learn = (url: string, w: number, h: number) => {
     if (w && h) setRatios((s) => (s[url] === w / h ? s : { ...s, [url]: w / h }));
   };
-  const infoBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setInfoOpen(false);
   }, [id]);
-
-  // I opens and closes the overlay, Esc closes it
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const toggle = e.key.toLowerCase() === "i" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey;
-      if (toggle && !infoOpen) setInfoOpen(true);
-      else if (infoOpen && (toggle || e.key === "Escape")) {
-        setInfoOpen(false);
-        requestAnimationFrame(() => infoBtn.current?.focus());
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [infoOpen]);
-
-  // freeze the page behind the overlay; the browser scrollbar then scrolls the overlay
-  useEffect(() => {
-    if (!infoOpen) return;
-    const y = window.scrollY;
-    window.scrollTo(0, 0);
-    return () => window.scrollTo(0, y);
-  }, [infoOpen]);
 
   useSeo(
     project ? `${project.name} | Hamdiya Alhassan` : "Hamdiya Alhassan",
@@ -216,16 +169,74 @@ export default function WorkDetail() {
   // group media into full-width rows
   const arOf = (m: (typeof media)[number]) =>
     ratios[m.url] ?? (m.w && m.h ? m.w / m.h : m.type === "video" ? 4 / 3 : 3 / 4);
+  const tools = project.tools?.filter((t) => t.items?.length) ?? [];
+  const withTable = (text: string | undefined, table: Project["competitorTable"], label: string): ReactNode => {
+    const [head, ...body] = table?.rows ?? [];
+    if (!head) return text;
+    return (
+      <div className="detail__body">
+        {text && <p>{text}</p>}
+        <div className="detail__table" role="region" aria-label={label} tabIndex={0}>
+          <table>
+            <thead>
+              <tr>{head.cells?.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr>
+            </thead>
+            <tbody>
+              {body.map((r) => (
+                <tr key={r._key}>{r.cells?.map((c, i) => <td key={i}>{c}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+  const meta = (pairs: [string, string][]) =>
+    pairs.length > 0 && (
+      <dl className="detail__meta">
+        {pairs.map(([label, value], i) => (
+          <div key={i}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  const content: Record<string, [string, ReactNode]> = {
+    role: ["Role", project.role],
+    goal: ["Goal", project.goal],
+    challenge: ["Challenge", project.challenge],
+    existing: ["Looking at what exists", project.existing],
+    competitors: ["Competitor analysis", withTable(project.competitors, project.competitorTable, "Competitor comparison")],
+    principles: ["Design principles", project.principles],
+    approach: ["Process / Approach", project.approach],
+    complexity: ["Handling complexity", withTable(project.complexity, project.complexityTable, "Handling complexity")],
+    results: ["Solution", project.results],
+    nextSteps: ["Next steps", project.nextSteps],
+    tools: ["Tools used", meta(tools.map((t) => [t.category || "Tools", t.items!.join(", ")]))],
+    credits: ["Credits", meta(project.collaborators.map((c) => [c.role, c.name]))],
+  };
+  // no blocks placed in Sanity yet: show all the text after the media
+  const blocks = project.textBlocks?.length
+    ? project.textBlocks
+    : [{ after: media.length, sections: Object.keys(content) }];
+  const breaks = new Set(blocks.map((b) => b.after));
+
   const rows: number[][] = [];
   let row: number[] = [];
+  let start = 0; // first row since the last text block
   const sum = (r: number[]) => r.reduce((t, i) => t + arOf(media[i]), 0);
   const flush = () => {
     if (!row.length) return;
-    if (sum(row) < 1.5 && rows.length) rows[rows.length - 1].push(...row);
+    if (sum(row) < 1.5 && rows.length > start) rows[rows.length - 1].push(...row);
     else rows.push(row);
     row = [];
   };
   media.forEach((m, i) => {
+    if (breaks.has(i)) {
+      flush();
+      start = rows.length;
+    }
     if (arOf(m) >= 1.7) {
       flush();
       rows.push([i]); // wide media gets its own row
@@ -240,16 +251,22 @@ export default function WorkDetail() {
     r.forEach((i) => (fit[i] = { "--share": arOf(media[i]) / sum(r), "--gaps": `${(r.length - 1) * 4}px` }))
   );
 
-  const tools = (project as { tools?: { category?: string; items?: string[] }[] }).tools?.filter((t) => t.items?.length) ?? [];
-
-  const closeInfo = () => {
-    setInfoOpen(false);
-    requestAnimationFrame(() => infoBtn.current?.focus());
-  };
+  let from = 0;
+  const chunks = blocks.map((b) => {
+    const found = rows.findIndex((r) => r[0] >= b.after);
+    const end = found === -1 ? rows.length : found;
+    const text = Object.keys(content)
+      .filter((key) => b.sections.includes(key))
+      .map((key) => content[key])
+      .filter(([, body]) => body);
+    const chunk = { rows: rows.slice(from, end), text };
+    from = end;
+    return chunk;
+  });
+  chunks.push({ rows: rows.slice(from), text: [] });
 
   return (
-    <>
-    <main className={"detail" + (infoOpen ? " detail--locked" : "")} inert={infoOpen}>
+    <main className="detail">
       <header className="detail__head">
         <div className="detail__main">
           <Link to="/" className="ibtn detail__back">
@@ -258,35 +275,56 @@ export default function WorkDetail() {
             </svg>
             <span>Back to works</span>
           </Link>
-          <div className="detail__titleline">
-            <div className="detail__titlerow">
-              <h1 className="detail__name">{project.name}</h1>
-              <span className="detail__kind">{project.deliverables}</span>
-            </div>
+          <div className="detail__titlerow">
+            <h1 className="detail__name">{project.name}</h1>
+            <span className="detail__kind">{project.deliverables}</span>
           </div>
         </div>
+
+        <div className="detail__desc">
+          <h2>Description</h2>
+          <p>{project.description}</p>
+        </div>
+
         <div className="detail__side">
-          <p className="detail__desc">{project.description}</p>
-          <button
-            ref={infoBtn}
-            type="button"
-            className="ibtn detail__info"
-            aria-haspopup="dialog"
-            aria-keyshortcuts="I"
-            aria-expanded={infoOpen}
-            onClick={() => setInfoOpen(true)}
-          >
-            <span>Info</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M3 8h10M8 3v10" />
-            </svg>
-          </button>
+          <dl className="detail__meta">
+            {project.client && (
+              <div>
+                <dt>Client</dt>
+                <dd>{project.client}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Type / Industry</dt>
+              <dd>{project.industry}</dd>
+            </div>
+            <div>
+              <dt>Year</dt>
+              <dd>{project.year}</dd>
+            </div>
+            {project.link && (
+              <div>
+                <dt>View site</dt>
+                <dd>
+                  <a className="detail__link" href={project.link} target="_blank" rel="noopener noreferrer">
+                    <span>{project.link.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M4 12L12 4M5.5 4H12v6.5" />
+                    </svg>
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
       </header>
 
-      <section className="detail__gallery" aria-label={`${project.name} media`}>
-        {media.map((m, i) => {
-          const ar = arOf(m);
+      <section className="detail__gallery" aria-label={`${project.name} case study`}>
+        {chunks.map((c, n) => (
+          <Fragment key={n}>
+            {c.rows.flat().map((i) => {
+              const m = media[i];
+              const ar = arOf(m);
           const cls = "detail__item" + (ar >= 1.7 ? " is-full" : "");
           const style = { "--ar": ar, ...fit[i] } as React.CSSProperties;
           const sizes = ar >= 1.7 ? "100vw" : ar > 1 ? "(max-width: 700px) 100vw, 67vw" : "(max-width: 700px) 100vw, 34vw";
@@ -314,94 +352,22 @@ export default function WorkDetail() {
               <PixelCover />
             </div>
           );
-        })}
+            })}
+            {c.text.length > 0 && (
+              <div className="detail__story">
+                {c.text.map(([title, body]) => (
+                  <section key={title} className="detail__row">
+                    <h2>{title}</h2>
+                    {typeof body === "string" ? <p>{body}</p> : body}
+                  </section>
+                ))}
+              </div>
+            )}
+          </Fragment>
+        ))}
       </section>
 
       {PROJECTS.length > 1 && <UpNext next={next} />}
     </main>
-
-      {infoOpen && (
-        <div className="info" role="dialog" aria-modal="true" aria-labelledby="info-title">
-          <button type="button" className="info__backdrop" aria-label="Close info" tabIndex={-1} onClick={closeInfo} />
-          <Marquee position="top" />
-
-          <div className="info__panel">
-            <h2 className="info__title" id="info-title">{project.name}</h2>
-
-            <Section title="Description">
-              <p className="info__text">{project.description}</p>
-            </Section>
-
-            <Section title="Details">
-              {project.client && <Field label="Client">{project.client}</Field>}
-              <Field label="Deliverables">{project.deliverables}</Field>
-              <Field label="Type / Industry">{project.industry}</Field>
-              <Field label="Year">{project.year}</Field>
-              {project.link && (
-                <Field label="View site">
-                  <a className="ibtn info__chip" href={project.link} target="_blank" rel="noopener noreferrer">
-                    <span>{project.link.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                      <path d="M4 12L12 4M5.5 4H12v6.5" />
-                    </svg>
-                  </a>
-                </Field>
-              )}
-            </Section>
-
-            {tools.length > 0 && (
-              <Section title="Tools Used">
-                {tools.map((t, i) => (
-                  <Field key={i} label={t.category || "Tools"}>
-                    {t.items!.join(", ")}
-                  </Field>
-                ))}
-              </Section>
-            )}
-
-            {project.role && (
-              <Section title="Role">
-                <p className="info__text info__text--lines">{project.role}</p>
-              </Section>
-            )}
-
-            {project.challenge && (
-              <Section title="Challenge">
-                <p className="info__text info__text--lines">{project.challenge}</p>
-              </Section>
-            )}
-
-            {project.approach && (
-              <Section title="Approach">
-                <p className="info__text info__text--lines">{project.approach}</p>
-              </Section>
-            )}
-
-            {project.results && (
-              <Section title="Results">
-                <p className="info__text info__text--lines">{project.results}</p>
-              </Section>
-            )}
-
-            <Section title="Credits">
-              {project.collaborators.map((c) => (
-                <Field key={c.role + c.name} label={c.role}>
-                  {c.name}
-                </Field>
-              ))}
-            </Section>
-          </div>
-
-          <Marquee position="bottom" />
-
-          <button type="button" className="ibtn info__close" onClick={closeInfo} autoFocus>
-            <span>Close</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </button>
-        </div>
-      )}
-    </>
   );
 }

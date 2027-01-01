@@ -10,6 +10,7 @@ export type Project = {
   images: string[]; // slideshow images
   video?: string; // hover preview, from Sanity
   detailMedia?: { type: "image" | "video"; url: string; alt?: string | null; w?: number | null; h?: number | null }[]; // detail page grid, in Sanity order
+  textBlocks?: { after: number; sections: string[] }[]; // "after" = number of media above the block
   thumbnail?: string; // main card image on the Work page, from Sanity
   thumbnailAlt?: string | null;
   deliverables: string;
@@ -18,7 +19,15 @@ export type Project = {
   collaborators: Collaborator[];
   link?: string; // live site; the "Project link" row is hidden when this is empty
   role?: string;
+  goal?: string;
   challenge?: string;
+  existing?: string;
+  competitors?: string;
+  competitorTable?: { rows?: { _key: string; cells?: string[] }[] };
+  principles?: string;
+  complexity?: string;
+  complexityTable?: Project["competitorTable"];
+  nextSteps?: string;
   approach?: string;
   results?: string;
   client?: string;

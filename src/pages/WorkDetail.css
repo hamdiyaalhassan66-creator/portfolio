@@ -59,24 +59,21 @@ html:has(.detail) {
   overflow-x: clip;
   overscroll-behavior-x: none; /* no sideways rubber-banding */
 }
-.detail__head { padding-inline: 8px; } /* the title and description keep their 8px inset */
-
-/* Figma: back link, title + Info in one column, the description steps down to its right */
 .detail__head {
-  padding-top: 28px; /* 24px between the bottom of the Back button and the title */
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between; /* left block and description pushed to opposite edges */
-  align-items: flex-end;          /* description bottom lines up with the Info button */
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 80px;
+  align-items: end;
   flex: none;
+  padding: 24px 8px 0;
+  margin-bottom: 4px;
 }
 .detail__main {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px; /* space between the back button and the title */
-  flex: none;
+  gap: 8px; /* title, then description */
+  flex: 0 1 auto;
   min-width: 0;
 }
 .detail__titleline {
@@ -110,126 +107,114 @@ html:has(.detail) {
   letter-spacing: var(--title-ls);
   color: rgba(31, 19, 19, 0.5);
 }
-.detail .detail__info {
-  flex: none;
-  align-self: flex-start; /* top-aligned with the title strip */
+.detail__side {
+  min-width: 0;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
-}
-.detail__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px; /* description, then the Info button under it */
-  flex: 0 1 531px; /* Figma: 492px wide, shrinks if the screen gets tight */
-  max-width: 531px;
 }
 .detail__desc {
-  max-width: 100%;
+  max-width: 478px;
   margin: 0;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
 }
-
-/* info overlay (Figma: full-screen scrim, 668px column centred, Close pinned to the bottom centre) */
-.info {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
+.detail__desc h2 {
+  margin: 0 0 4px;
+  font-size: var(--label-size);
+  font-weight: inherit;
+  line-height: var(--label-lh);
+  color: rgba(31, 19, 19, 0.5);
+}
+.detail__desc p { margin: 0; }
+.detail__meta {
   display: grid;
-  place-items: center;
-  padding: 0 16px; /* no top or bottom space here, the panel sets the top */
-  color: #FCF8F5;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 4px;
+  margin: 0;
 }
-.info__backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: default;
+.detail__meta dt {
+  margin-bottom: 4px;
+  font-size: var(--label-size);
+  line-height: var(--label-lh);
+  color: rgba(31, 19, 19, 0.5); /* same muted tone as the deliverables */
 }
-.info__panel {
-  position: relative;
+.detail__meta dd { margin: 0; overflow-wrap: anywhere; }
+.detail__row .detail__meta {
+  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
+  letter-spacing: var(--body-ls);
+}
+.detail__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: inherit;
+}
+.detail__link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.detail__story {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: min(668px, 100%);
-  max-height: 100%;
-  overflow-y: auto; /* short screens: the panel scrolls, Close stays put */
-  overscroll-behavior: contain;
+  gap: 40px;
+  width: 100%;
+  padding: 76px max(8px, calc((100% - 678px) / 2));
 }
-.info__title {
-  margin: 0;
-  font: 500 var(--title-size)/var(--title-lh) var(--font-sans);
-  letter-spacing: var(--title-ls);
+.detail__story + .detail__story { padding-top: 0; }
+.detail__row {
+  display: grid;
+  grid-template-columns: 219px minmax(0, 1fr);
+  align-items: start;
 }
-
-/* each section: heading column on the left, content column on the right, equal widths */
-.info__section {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  align-self: stretch;
-}
-.info__sub {
-  box-sizing: border-box;
-  flex: 1 1 0; /* the rest of the row, about 216px in the 668px panel */
-  min-width: 0;
+.detail__row h2 {
   margin: 0;
   padding-bottom: 8px;
-  background: rgba(252, 248, 245, 0.2);
+  background: #E6E2DF; /* same as the Back button */
   font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
   letter-spacing: var(--label-ls);
   text-transform: uppercase;
 }
-.info__body {
-  flex: none;
-  width: 67.57%; /* 450 / 666, same split as the Information page */
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.info__text {
+.detail__row p {
   margin: 0;
+  white-space: pre-line;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
 }
-.info__field {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+.detail__body { display: contents; } /* lets the text and table sit in the row's grid */
+.detail__table {
+  grid-column: 1 / -1; /* its own line, under the heading and text */
+  min-width: 0;
+  margin-top: 2px;
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+}
+.detail__table table {
+  width: 100%;
+  border-collapse: collapse;
   font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
   letter-spacing: var(--body-ls);
 }
-.info__label {
+.detail__table th,
+.detail__table td {
+  min-width: 100px;
+  padding: 8px;
+  border-bottom: 1px solid #E6E2DF;
+  text-align: left;
+  vertical-align: top;
+}
+.detail__table th {
+  padding: 0 8px 8px 0;
+  background: #E6E2DF;
   font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
   letter-spacing: var(--label-ls);
-  color: rgba(252, 248, 245, 0.6);
+  text-transform: uppercase;
 }
-.info__chip { max-width: 100%; }
-.info__chip span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.info__close {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  z-index: 1;
-  font: 500 var(--body-size)/var(--body-lh) var(--font-sans);
-  letter-spacing: var(--body-ls);
-}
+.detail__table td { padding-left: 0; } /* keeps the text lined up with the headers */
+.detail__table td:first-child { font-weight: 700; }
 
 @media (max-width: 600px) {
-  .info__section { flex-direction: column; gap: 12px; } /* heading above its content */
-  .info__sub { align-self: flex-start; flex: none; width: min(216px, 100%); } /* same label width as the Information page */
-  .info__body { align-self: stretch; flex: none; width: 100%; }
+  .detail__story { padding-block: 48px; }
+  .detail__row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .detail__row h2 { width: min(216px, 100%); }
 }
 
 /* media: full-width rows of equal height, every file keeps its own shape */
@@ -271,11 +256,10 @@ html:has(.detail) {
 /* tablet and phone: the description drops under the title block */
 @media (max-width: 1100px) {
   .detail__head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
   }
-  .detail__side { flex: none; max-width: 100%; }
+  .detail__side { max-width: 531px; }
 }
 /* the nav tabs are hidden here (Header.css switches at 767px), so only the 40px bar is left */
 /* the nav tabs shrink to 12px while scrolling (Header.css), the back button follows them up */
@@ -290,6 +274,7 @@ html:has(.detail) {
     align-items: flex-start;
   }
   .detail .detail__back { left: env(safe-area-inset-left, 0px); } /* the tabs are hidden, so it sits at the left edge */
+  .detail__head { row-gap: 24px; } /* title, description, details */
 }
 /* phone: the images stack vertically and the page scrolls instead of the strip */
 @media (max-width: 700px) {
@@ -299,75 +284,6 @@ html:has(.detail) {
   }
   .detail__head { padding-bottom: 0; }
   .detail__gallery .detail__item { flex: none; width: 100%; max-width: 100%; }
-}
-.info__text--lines {
-  white-space: pre-line;
-}
-
-/* page behind the overlay is frozen, so the browser scrollbar scrolls the overlay */
-.detail--locked {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-}
-.info {
-  position: relative;
-  inset: auto;
-  height: auto;
-  min-height: 100dvh; /* follows the mobile browser toolbars as they show and hide */
-  overflow: visible;
-}
-.info__backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(31, 19, 19, 0.6);
-  -webkit-backdrop-filter: blur(14.85px);
-  backdrop-filter: blur(14.85px);
-}
-.info__panel {
-  max-height: none;
-  height: auto;
-  overflow: visible;
-  padding-block: 72px calc(160px + env(safe-area-inset-bottom, 0px)); /* the last lines scroll clear of the blur edge and Close */
-}
-.info__close {
-  position: fixed;
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  bottom: auto;
-  z-index: 3;
-}
-
-/* blur edges with the scrolling text on top */
-.info__marquee {
-  position: fixed;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  height: 110px;
-  overflow: hidden;
-  pointer-events: none;
-  display: flex;
-  background: transparent;
-  color: #fff;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-.info__marquee--top {
-  top: 0;
-  align-items: flex-start;
-  padding-top: 44px; /* sits below your dee-space07 logo */
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
-}
-.info__marquee--bottom {
-  bottom: 0;
-  align-items: flex-end;
-  padding-bottom: 20px;
-  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
-  mask-image: linear-gradient(to top, #000 55%, transparent);
 }
 
 /* pixel reveal on the gallery media (see PixelCover.tsx) */
@@ -423,41 +339,3 @@ html:has(.detail) {
   .upnext__fill { transition: none; }
 }
 
-@media not all and (pointer: coarse) {
-  .info__close svg { display: none; }
-}
-
-@media not all and (pointer: coarse) {
-  .info__close::after {
-    content: "Esc";
-    margin-left: 6px;
-    opacity: 0.5;
-    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
-    letter-spacing: var(--label-ls);
-  }
-}
-
-@media not all and (pointer: coarse) {
-  .detail__info::after {
-    content: "I";
-    margin-left: 6px;
-    opacity: 0.5;
-    font: 500 var(--label-size)/var(--label-lh) var(--font-sans);
-    letter-spacing: var(--label-ls);
-  }
-}
-
-@media not all and (pointer: coarse) {
-  .detail__info svg { display: none; }
-}
-
-/* phones: same Close-to-title gap as the recommendation overlay */
-@media (max-width: 767px) {
-  .info:not(.info--entry) { align-items: start; } /* short content no longer centres and widens the gap */
-  .info:not(.info--entry) .info__panel { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
-}
-
-/* tablets and phones: Info sits flush with the screen edge */
-@media (max-width: 1100px) {
-  .detail .detail__side button.ibtn.detail__info { margin-left: -8px; }
-}

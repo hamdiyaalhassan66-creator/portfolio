@@ -420,15 +420,6 @@
       "id": "thee-monolith",
       "media": [
         {
-          "_key": "7782b88611b2",
-          "_type": "video",
-          "asset": {
-            "_ref": "file-0698046dd253a5f02c9ce65f035c7e672aa1ab08-webm",
-            "_type": "reference"
-          },
-          "url": "https://cdn.sanity.io/files/24o55ynn/production/0698046dd253a5f02c9ce65f035c7e672aa1ab08.webm"
-        },
-        {
           "_key": "82279998f0d2",
           "_type": "image",
           "alt": "Thee-Monolith website with a dark grid of album covers, category menus, view and theme toggles, and a short intro box.",
@@ -437,6 +428,15 @@
             "_type": "reference"
           },
           "url": null
+        },
+        {
+          "_key": "7782b88611b2",
+          "_type": "video",
+          "asset": {
+            "_ref": "file-0698046dd253a5f02c9ce65f035c7e672aa1ab08-webm",
+            "_type": "reference"
+          },
+          "url": "https://cdn.sanity.io/files/24o55ynn/production/0698046dd253a5f02c9ce65f035c7e672aa1ab08.webm"
         },
         {
           "_key": "67a06eade80b",

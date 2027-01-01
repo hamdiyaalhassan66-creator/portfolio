@@ -62,6 +62,11 @@ if (firstImg?.startsWith("http")) {
   await writeFile(new URL("../dist/index.html", import.meta.url), html.replace("</head>", () => link + "</head>"));
 }
 
+// homepage: link every project in the static HTML, so crawlers can reach the case studies
+const homePath = new URL("../dist/index.html", import.meta.url);
+const links = projects.map((p) => `<a href="/works/${p.id}">${esc(p.name)}${p.deliverables ? `: ${esc(p.deliverables)}` : ""}</a>`).join("");
+await writeFile(homePath, (await readFile(homePath, "utf8")).replace("</nav>", () => links + "</nav>"));
+
 const write = async (path, content) => {
   const dir = new URL(`../dist${path}/`, import.meta.url);
   await mkdir(dir, { recursive: true });
