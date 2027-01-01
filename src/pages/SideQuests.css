@@ -238,6 +238,12 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
 .sq__dd svg { transition: rotate 0.4s ease; }
 .sq__dd[aria-expanded="true"] svg { rotate: 180deg; }
 .sq__tab.is-on { background: #BEFF00; }
+.sq__dd,
+.sq__tab { transition: background-color 0.2s ease; }
+@media (hover: hover) {
+  .sq__dd:hover,
+  .sq__tab:not(.is-on):hover { background-color: #DAD5D1; } /* same as the Work page dropdowns */
+}
 .sq__dd:focus-visible,
 .sq__tab:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
@@ -418,9 +424,7 @@ html:has(.sq)::-webkit-scrollbar { display: none; }
   width: 100%;
   padding: 0;
   border: 0;
-  background: rgba(31, 19, 19, 0.6);
-  -webkit-backdrop-filter: blur(14.85px);
-  backdrop-filter: blur(14.85px);
+  background: rgba(31, 19, 19, 0.9);
   cursor: default;
 }
 .sqi__panel {

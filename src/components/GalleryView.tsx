@@ -10,6 +10,7 @@ import "./DiscWheel.css"; // the .wheel container styles
 import "./GalleryView.css";
 import "./VhsCarousel.css"; // the tab bar styles (.vhs__modes, .vhs__mode)
 import ModelStage from "./ModelStage";
+import { screenRect } from "./screenRect";
 import { VinylDisc } from "./DiscWheel";
 
 // ---- tune the feel here ----
@@ -698,9 +699,10 @@ type SceneProps = {
   notify: (i: number) => void;
   light: number;
   focused: boolean;
+  rectRef: MutableRefObject<((i: number) => DOMRect | null) | null>;
 };
 
-function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, notify, light, focused }: SceneProps) {
+function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, notify, light, focused, rectRef }: SceneProps) {
   const n = items.length;
   const S = COVER;
   const W = S + FRAME * 2;
@@ -729,6 +731,13 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
       invalidateRef.current = null;
     };
   }, [invalidate, invalidateRef]);
+
+  useLayoutEffect(() => {
+    rectRef.current = (i) => {
+      const plate = hits.current[i];
+      return plate ? screenRect(plate, camera, gl.domElement) : null;
+    };
+  }, [camera, gl, rectRef]);
 
   // repaint when the lights are switched
   useEffect(() => {
@@ -1038,6 +1047,8 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
   const onOpenRef = useRef(onOpen);
   const [focused, setFocused] = useState(false);
   const [light, setLight] = useState(1);
+  const rectRef = useRef<((i: number) => DOMRect | null) | null>(null);
+  const fromRef = useRef<DOMRect | null>(null);
   const [gyro, setGyro] = useState(false);
   const [canGyro] = useState(
     () => "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches && motionOn()
@@ -1060,12 +1071,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
     setFocused(true);
     lastNotified.current = i;
     onChangeRef.current(i);
-    focusTween.current = gsap.to(focus.current, {
-      value: 1,
-      duration: motionOn() ? 0.9 : 0,
-      ease: "power3.inOut",
-      onUpdate: render,
-    });
+    fromRef.current = rectRef.current?.(i) ?? null;
   };
 
   const unfocus = () => {
@@ -1327,6 +1333,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
         <EntryOverlay
           item={items[focus.current.idx]}
           onClose={unfocus}
+          from={() => fromRef.current}
           model={<ModelStage ambient={0.55} sun={0.35} shine wide={1.1}><group scale={0.5}><VinylDisc item={items[focus.current.idx]} /></group></ModelStage>}
         />
       )}
@@ -1348,6 +1355,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen }: Gal
           aim={aim}
           light={light}
           focused={false}
+          rectRef={rectRef}
           notify={(i) => {
             lastNotified.current = i;
             onChangeRef.current(i);

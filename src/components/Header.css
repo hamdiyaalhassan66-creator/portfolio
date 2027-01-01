@@ -299,6 +299,10 @@ body:has(.mail) .header__logo { display: none; }
   cursor: pointer;
 }
 .header__sound:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.header__sound { transition: background-color 0.2s ease; }
+@media (hover: hover) and (min-width: 768px) {
+  .header__sound:hover { background-color: #DAD5D1; }
+}
 
 @media (max-width: 767px) {
   .header__sound {

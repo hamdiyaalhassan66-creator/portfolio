@@ -104,6 +104,16 @@
 
 .lore__cat-menu button[aria-pressed="true"] { background: #BEFF00; }
 
+.lore__cat-btn,
+.lore__cat-menu button,
+.lore__filmmode button { transition: background-color 0.2s ease; }
+
+@media (hover: hover) {
+  .lore__cat-btn:hover,
+  .lore__cat-menu button:not([aria-pressed="true"]):hover,
+  .lore__filmmode button:not([aria-pressed="true"]):hover { background-color: #DAD5D1; }
+}
+
 .lore__cat-btn:focus-visible,
 .lore__cat-menu button:focus-visible {
   outline: 2px solid #1F1313;
@@ -324,7 +334,8 @@ body:has(.lore) .header__logo { background: transparent; }
 .lore__filmmode button[aria-pressed="true"] { background: #BEFF00; }
 .lore__filmmode button:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
 
-body:has(.vhs__info) .lore__now { visibility: hidden; }
+body:has(.vhs__info) .lore__now,
+body:has(.sqi--entry) .lore__now { visibility: hidden; }
 
 /* gallery and cinema views: intro text and logo go light */
 body:has(.gallery) .header__logo .header__logo-img--dark { display: none; }
@@ -367,3 +378,11 @@ body:has(.menu.is-open) .lore :is(.vhs__modes, .lore__filmmode) { visibility: hi
 
 .lore .vhs__modes,
 .lore .lore__filmmode { gap: 2px; }
+
+/* no focus frame around the views when using shortcut keys. Buttons and links keep theirs */
+.lore:focus,
+.lore:focus-visible,
+.lore [tabindex]:not(button):not(a):focus,
+.lore [tabindex]:not(button):not(a):focus-visible {
+  outline: none;
+}

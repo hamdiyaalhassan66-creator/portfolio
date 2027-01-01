@@ -10,6 +10,7 @@ import EntryOverlay from "./EntryOverlay";
 import "../pages/WorkDetail.css"; // .info overlay styling
 import "./BookShelf.css";
 import ModelStage from "./ModelStage";
+import { screenRect } from "./screenRect";
 
 const MODEL = "/models/books-split.glb";
 const FOV = 28;
@@ -113,13 +114,21 @@ type BooksProps = Props & {
   onSelect: (i: number) => void;
   scroller: RefObject<HTMLDivElement | null>;
   onScrollHeight: (px: number) => void;
+  rectRef: MutableRefObject<(i: number) => DOMRect | null>;
 };
 
-function Books({ items, activeIndex, onChange, floating, pos, opened, spin, onSelect, scroller, onScrollHeight }: BooksProps) {
+function Books({ items, activeIndex, onChange, floating, pos, opened, spin, onSelect, scroller, onScrollHeight, rectRef }: BooksProps) {
   const gltf = useLoader(GLTFLoader, MODEL);
   const { size, camera, invalidate, gl } = useThree();
   const groups = useRef<(THREE.Group | null)[]>([]);
   const hover = useRef(-1);
+  const wasOpened = useRef(opened);
+  useEffect(() => {
+    rectRef.current = (i) => {
+      const g = groups.current[i];
+      return g ? screenRect(g, camera, gl.domElement) : null;
+    };
+  }, [camera, gl, rectRef]);
   const aspect = size.width / size.height;
 
   const books = useMemo(() => items.map((item) => buildBook(gltf.scene, item, items)), [gltf, items]);
@@ -187,7 +196,9 @@ function Books({ items, activeIndex, onChange, floating, pos, opened, spin, onSe
 
   useFrame((_, dt) => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const k = still ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 9);
+    const snap = wasOpened.current !== opened; // the overlay does the moving now
+    wasOpened.current = opened;
+    const k = still || snap ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 9);
     let moving = false;
     groups.current.forEach((g, i) => {
       if (!g) return;
@@ -303,7 +314,17 @@ export default function BookShelf(props: Props) {
   latest.current = { n: items.length, onChange, opened, view };
   const book = items[activeIndex] as (LoreItem & { synopsis?: string }) | undefined;
 
+  const rectRef = useRef<(i: number) => DOMRect | null>(() => null);
+  const fromRef = useRef<{ out: DOMRect | null; back: DOMRect | null }>({ out: null, back: null });
+
   const open = (i: number) => {
+    const r = rectRef.current(i);
+    const stage = root.current?.querySelector(".books__stage")?.getBoundingClientRect();
+    // on the wheel the book ends up in the centre, so it flies back there
+    const back = r && stage && view === "wheel"
+      ? new DOMRect(stage.left + (stage.width - r.width) / 2, stage.top + stage.height * 0.46 - r.height / 2, r.width, r.height)
+      : r;
+    fromRef.current = { out: r, back };
     spin.current = 0;
     onChange(i);
     setOpened(true);
@@ -412,7 +433,7 @@ export default function BookShelf(props: Props) {
         <div className="books__stage">
           <Canvas style={{ visibility: opened ? "hidden" : "visible" }} flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: FOV }} onCreated={(s) => { invalidate.current = s.invalidate; }} onPointerMissed={() => setOpened(false)}>
             <Suspense fallback={null}>
-              <Books {...props} floating={view === "floating"} pos={pos} spin={spin} opened={opened} scroller={root} onScrollHeight={setExtra} onSelect={(i) => (opened ? setOpened(false) : open(i))} />
+              <Books {...props} rectRef={rectRef} floating={view === "floating"} pos={pos} spin={spin} opened={opened} scroller={root} onScrollHeight={setExtra} onSelect={(i) => (opened ? setOpened(false) : open(i))} />
             </Suspense>
           </Canvas>
         </div>
@@ -422,6 +443,7 @@ export default function BookShelf(props: Props) {
           <EntryOverlay
             item={book}
             isBook
+            from={(closing) => (closing ? fromRef.current.back : fromRef.current.out)}
             onClose={() => setOpened(false)}
             model={<ModelStage ambient={2.2} sun={1}><BookModel item={book} items={items} /></ModelStage>}
           />

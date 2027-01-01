@@ -12,6 +12,10 @@
   letter-spacing: -0.3px;
 }
 .recs-chip[aria-pressed="true"] { background: #BEFF00; }
+.recs-chip { transition: background-color 0.2s ease; }
+@media (hover: hover) {
+  .recs-chip:not([aria-pressed="true"]):hover { background-color: #DAD5D1; }
+}
 
 .recs-input {
   box-sizing: border-box;
@@ -66,6 +70,27 @@
 /* same widths as the work detail info overlay */
 .sqi.sqi--recs .sqi__panel { width: min(668px, 100%); margin-inline: auto; }
 .sqi.sqi--recs form .sqi__body { flex: none; width: 67.57%; min-width: 0; }
+
+/* desktop: "What is it?" sits beside its chips, like the other fields */
+@media (min-width: 601px) {
+  .sqi.sqi--recs form .sqi__section:has(.recs-chips) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 67.57%;
+    align-items: start;
+    gap: 0;
+  }
+  .sqi.sqi--recs form .sqi__section:has(.recs-chips) > .sqi__sub {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .sqi.sqi--recs form .sqi__section:has(.recs-chips) > :not(.sqi__sub) {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+  }
+}
 
 @media (max-width: 600px) {
   .sqi.sqi--recs form .sqi__body { width: 100%; }

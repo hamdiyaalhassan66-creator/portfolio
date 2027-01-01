@@ -46,6 +46,10 @@
   letter-spacing: -0.3px;
 }
 .vhs__mode[aria-pressed="true"] { background: #BEFF00; }
+.vhs__mode { transition: background-color 0.2s ease; }
+@media (hover: hover) {
+  .vhs__mode:not([aria-pressed="true"]):hover { background-color: #DAD5D1; }
+}
 .vhs__mode:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
 .vhs__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -128,7 +132,6 @@
 
 /* same spacing and button type as the work detail overlay */
 .sqi--entry .sqi__panel { display: flex; flex-direction: column; gap: 24px; }
-.sqi--entry .info__section { margin: 0; }
 .sqi--entry .entry__links { font: 500 var(--body-size)/var(--body-lh) var(--font-sans); letter-spacing: var(--body-ls); }
 
 /* model on the left, details on the right */
@@ -167,3 +170,63 @@
   }
   .sqi.sqi--entry .entry__links .ibtn::after { inset: 0 -4px; }
 }
+
+/* desktop: the 3D model and details are centred on the screen */
+@media (min-width: 900px) {
+  .sqi.sqi--entry { padding-block: 0; }
+  .sqi--entry .sqi__panel { padding-block: 0; }
+  .sqi--entry .entry__model {
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .sqi--entry .entry__info {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding-block: 72px;
+  }
+}
+
+/* stops leftover blocks when something passes over the blurred overlay */
+.sqi--entry .sqi__backdrop { transform: translateZ(0); }
+
+@media (min-width: 900px) {
+  .sqi--entry .entry__blur { display: none; }
+}
+
+/* cinema view: the flat poster in the overlay */
+.sqi--entry .entry__poster {
+  display: block;
+  align-self: center;
+  flex: none;
+  width: min(100%, 50dvh); /* 75% of the screen height at 2:3 */
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 6px solid #F4EFE6; /* the same thickness on all four sides */
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.sqi--entry .entry__poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.02); /* trims the uneven edge in the poster file */
+}
+
+@media (max-width: 899px) {
+  .sqi--entry .entry__poster { width: min(100%, 40dvh); }
+}
+
+/* narrower details column with even line breaks */
+.sqi--entry .entry__info { max-width: 560px; }
+.sqi--entry .sqi__text { text-wrap: balance; }
+
+/* cinema view: solid backdrop, so the poster behind doesn't show through */
+body:has(.cinema) .sqi--entry .sqi__backdrop { background: #1F1313; }
+
+/* cinema view: the poster flies between the wall and the overlay */
+.sqi--entry .entry__poster { transform-origin: 0 0; }
+.sqi.sqi--entry.is-flying { overflow: hidden; }

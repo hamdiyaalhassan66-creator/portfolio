@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
 import { createPortal } from "react-dom";
 import "../pages/WorkDetail.css"; // .info overlay styling
-import "./VhsCarousel.css"; // .info--entry
+import "../pages/SideQuests.css"; // .sqi overlay rows
+import "./VhsCarousel.css"; // .sqi--entry
 import { TRACKS } from "../data/tracks";
 
 type Entry = {
@@ -22,7 +24,10 @@ type Entry = {
   cast?: string[];
 };
 
-export default function EntryOverlay({ item, onClose, isBook, model }: { item: Entry; onClose: () => void; isBook?: boolean; model?: import("react").ReactNode }) {
+export default function EntryOverlay({ item, onClose, isBook, model, from }: { item: Entry; onClose: () => void; isBook?: boolean; model?: import("react").ReactNode; from?: (closing: boolean) => DOMRect | null }) {
+  const root = useRef<HTMLDivElement>(null);
+  const flyBack = useRef<((done: () => void) => void) | null>(null);
+  const dismiss = () => (flyBack.current ? flyBack.current(onClose) : onClose());
   const close = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -32,6 +37,47 @@ export default function EntryOverlay({ item, onClose, isBook, model }: { item: E
   }, []);
 
   const isMusic = ["Album", "Single", "Compilation", "Soundtrack", "Mixtape"].includes(item.kind ?? "");
+
+  // the model flies out of the item on the page, and back into it on close
+  useLayoutEffect(() => {
+    const overlay = root.current;
+    const stage = overlay?.querySelector<HTMLElement>(".entry__model > div");
+    const start = from?.(false);
+    if (!overlay || !stage || !start) return;
+    const rest = overlay.querySelectorAll(".sqi__backdrop, .entry__info, .sqi__close");
+    const time = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.9;
+    let closing = false;
+
+    // how to move and shrink the stage so its model covers the item
+    const onto = (r: DOMRect) => {
+      const s = stage.getBoundingClientRect();
+      const unit = Math.min(s.height / 1.197, s.width / (isMusic ? 1.1 : 0.9)); // model height in px, matches ModelStage
+      return {
+        x: r.left + r.width / 2 - (s.left + s.width / 2),
+        y: r.top + r.height / 2 - (s.top + s.height / 2),
+        scale: r.height / unit,
+      };
+    };
+
+    overlay.classList.add("is-flying");
+    const tl = gsap.timeline({ onComplete: () => overlay.classList.remove("is-flying") });
+    tl.from(stage, { ...onto(start), duration: time, ease: "power3.inOut" }, 0)
+      .from(rest, { opacity: 0, duration: time }, 0);
+
+    flyBack.current = (done) => {
+      if (closing) return;
+      closing = true;
+      tl.progress(1);
+      overlay.classList.add("is-flying");
+      gsap.to(stage, { ...onto(from?.(true) ?? start), duration: time, ease: "power3.inOut", onComplete: done });
+      gsap.to(rest, { opacity: 0, duration: time * 0.8 });
+    };
+
+    return () => {
+      flyBack.current = null;
+      tl.revert();
+    };
+  }, []);
   const tracks = isMusic && item.id ? TRACKS[item.id] : undefined;
   const query = encodeURIComponent(`${item.title} ${item.creator ?? ""}`.trim());
 
@@ -49,6 +95,7 @@ export default function EntryOverlay({ item, onClose, isBook, model }: { item: E
 
   return createPortal(
     <div
+      ref={root}
       className="sqi sqi--entry"
       role="dialog"
       aria-modal="true"
@@ -66,10 +113,10 @@ export default function EntryOverlay({ item, onClose, isBook, model }: { item: E
           const i = els.indexOf(document.activeElement as HTMLElement);
           els[(i + (e.shiftKey ? -1 : 1) + els.length) % els.length]?.focus();
         }
-        if (e.key === "Escape") onClose();
+        if (e.key === "Escape") dismiss();
       }}
     >
-      <button type="button" className="sqi__backdrop" aria-label="Close info" tabIndex={-1} onClick={onClose} />
+      <button type="button" className="sqi__backdrop" aria-label="Close info" tabIndex={-1} onClick={dismiss} />
       <div className="sqi__panel">
         <div className="entry__row">
           {model && <div className="entry__model">{model}</div>}
@@ -77,37 +124,30 @@ export default function EntryOverlay({ item, onClose, isBook, model }: { item: E
         <h2 className="sqi__title" id="entry-title">{item.title}</h2>
 
         {description && (
-          <section className="info__section">
-            <h3 className="info__sub">Description</h3>
-            <div className="info__body"><p className="info__text info__text--lines">{description}</p></div>
+          <section className="sqi__section">
+            <h3 className="sqi__sub">Description</h3>
+            <div className="sqi__body"><p className="sqi__text">{description}</p></div>
           </section>
         )}
 
-        {facts.length > 0 && (
-          <section className="info__section">
-            <h3 className="info__sub">Details</h3>
-            <div className="info__body">
-              {facts.map(([label, value]) => (
-                <div key={label} className="info__field">
-                  <span className="info__label">{label}</span>
-                  <span className="info__value">{value}</span>
-                </div>
-              ))}
-            </div>
+        {facts.map(([label, value]) => (
+          <section key={label} className="sqi__section">
+            <h3 className="sqi__sub">{label}</h3>
+            <div className="sqi__body"><p className="sqi__text">{value}</p></div>
           </section>
-        )}
+        ))}
 
         {item.cast && item.cast.length > 0 && (
-          <section className="info__section">
-            <h3 className="info__sub">Cast</h3>
-            <div className="info__body"><p className="info__text">{item.cast.join(", ")}</p></div>
+          <section className="sqi__section">
+            <h3 className="sqi__sub">Cast</h3>
+            <div className="sqi__body"><p className="sqi__text">{item.cast.join(", ")}</p></div>
           </section>
         )}
 
         {isMusic && (
-          <section className="info__section">
-            <h3 className="info__sub">Listen</h3>
-            <div className="info__body">
+          <section className="sqi__section">
+            <h3 className="sqi__sub">Listen</h3>
+            <div className="sqi__body">
               <div className="entry__links">
                 {[
                   ["Spotify", item.spotify ?? `https://open.spotify.com/search/${query}`],
@@ -126,12 +166,12 @@ export default function EntryOverlay({ item, onClose, isBook, model }: { item: E
         )}
 
         {tracks && (
-          <section className="info__section">
-            <h3 className="info__sub">Tracklist</h3>
-            <div className="info__body">
+          <section className="sqi__section">
+            <h3 className="sqi__sub">Tracklist</h3>
+            <div className="sqi__body">
               <ol className="entry__tracks">
                 {tracks.map((track, i) => (
-                  <li key={i} className="info__text">
+                  <li key={i} className="sqi__text">
                     <span>{i + 1}</span>
                     <span>{track.title}</span>
                     <span>{track.duration}</span>
@@ -148,7 +188,7 @@ export default function EntryOverlay({ item, onClose, isBook, model }: { item: E
       <div className="entry__blur entry__blur--top" aria-hidden="true" />
       <div className="entry__blur entry__blur--bottom" aria-hidden="true" />
 
-      <button type="button" ref={close} className="ibtn sqi__close" aria-keyshortcuts="Escape" onClick={onClose}>
+      <button type="button" ref={close} className="ibtn sqi__close" aria-keyshortcuts="Escape" onClick={dismiss}>
         <span>Close</span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M4 4l8 8M12 4l-8 8" />

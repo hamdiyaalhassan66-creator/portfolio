@@ -147,7 +147,13 @@ html:has(.detail) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  width: fit-content;
   color: inherit;
+  text-decoration: underline;
+  transition: background-color 0.2s ease;
+}
+@media (hover: hover) {
+  .detail__link:hover { background-color: #BEFF00; }
 }
 .detail__link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 

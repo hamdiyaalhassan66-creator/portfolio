@@ -7,6 +7,7 @@ import gsap from "gsap";
 import "./VhsCarousel.css";
 import EntryOverlay from "./EntryOverlay";
 import ModelStage from "./ModelStage";
+import { screenRect } from "./screenRect";
 
 export type { VhsCarouselItem };
 
@@ -80,9 +81,10 @@ type SceneProps = Props & {
   drag: MutableRefObject<Drag>;
   setView: (v: View) => void;
   setOpened: (v: boolean) => void;
+  fromRef: MutableRefObject<DOMRect | null>;
 };
 
-function Scene({ items, activeIndex, onChange, view: startView, api, drag, setView, setOpened }: SceneProps) {
+function Scene({ items, activeIndex, onChange, view: startView, api, drag, setView, setOpened, fromRef }: SceneProps) {
   const n = items.length;
   const { size, camera, invalidate, gl } = useThree();
   const slots = n; // no repeats
@@ -407,6 +409,8 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
       // tape lifts toward you, turns to face you, the rest drop back
       open: (slot) => {
         if (busy || s.sel >= 0) return;
+        const mesh = meshes.current[slot];
+        fromRef.current = mesh ? screenRect(mesh, camera, gl.domElement) : null;
         busy = true;
         side = 1;
         s.sel = slot;
@@ -415,15 +419,12 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
         setOpened(true);
         tl?.kill();
         tl = gsap.timeline({ onComplete: () => { busy = false; } });
-        tl.to(s, { lift: 1, duration: dur(0.28), ease: "power2.out", onUpdate: layout })
-          .to(s, { open: 1, duration: dur(0.95), ease: "power3.inOut", onUpdate: layout }, ">-0.05");
+        tl.to(s, { lift: 1, open: 1, duration: 0, onUpdate: layout });
       },
       close: () => {
         if (busy || s.sel < 0) return;
         busy = true;
         setOpened(false);
-        s.target = s.sel; // settle at centre
-        run();
         tl?.kill();
         tl = gsap.timeline({
           onComplete: () => {
@@ -437,11 +438,7 @@ function Scene({ items, activeIndex, onChange, view: startView, api, drag, setVi
             report();
           },
         });
-        tl.to(s, { open: 0, duration: dur(0.9), ease: "power3.inOut", onUpdate: layout }).to(
-          s,
-          { rx: 0, ry: Math.round(s.ry / TAU) * TAU, duration: dur(0.7), ease: "power3.out", onUpdate: layout },
-          0
-        );
+        tl.to(s, { open: 0, rx: 0, ry: Math.round(s.ry / TAU) * TAU, duration: 0, onUpdate: layout });
       },
     };
 
@@ -551,6 +548,7 @@ export default function VhsCarousel(props: Props) {
   const drag = useRef<Drag>({ x: 0, y: 0, total: 0, active: false, moved: false });
   const [view, setView] = useState<View>(props.view === "cover" ? "cover" : "stack");
   const [opened, setOpened] = useState(false);
+  const fromRef = useRef<DOMRect | null>(null);
   useEffect(() => props.onViewChange?.(view), [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // wheel needs a non-passive listener so the page doesn't scroll
@@ -653,13 +651,14 @@ export default function VhsCarousel(props: Props) {
       >
         <ambientLight intensity={1.2} />
         <directionalLight position={[-1.5, 2, 4]} intensity={0.9} />
-        <Scene {...props} api={api} drag={drag} setView={setView} setOpened={setOpened} />
+        <Scene {...props} api={api} drag={drag} setView={setView} setOpened={setOpened} fromRef={fromRef} />
       </Canvas>
 
       {opened && film && (
         <EntryOverlay
           item={film}
           onClose={() => api.current.close()}
+          from={() => fromRef.current}
           model={<ModelStage ambient={1.2} sun={0.9}><TapeModel item={film} /></ModelStage>}
         />
       )}

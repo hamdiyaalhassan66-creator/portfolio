@@ -296,6 +296,12 @@ body:has(.works) .header {
 .works__dd svg { transition: rotate 0.4s ease; }
 .works__dd[aria-expanded="true"] svg { rotate: 180deg; }
 .works__view.is-on { background: #BEFF00; }
+.works__dd,
+.works__view { transition: background-color 0.2s ease; }
+@media (hover: hover) {
+  .works__dd:hover,
+  .works__view:not(.is-on):hover { background-color: #DAD5D1; } /* same as the Info button and project link */
+}
 .works__dd:focus-visible,
 .works__view:focus-visible { outline: 2px solid #1F1313; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
@@ -539,8 +545,8 @@ html:has(.works)::-webkit-scrollbar { display: none; }
   .works:not([data-view="Glide"]) .work .work__links .work__chip { display: inline-flex; }
 }
 
-/* phones 360px and up: link beside the title and View Project */
-@media (min-width: 360px) and (max-width: 700px) {
+/* 600px and up: link beside the title and View Project */
+@media (min-width: 600px) and (max-width: 700px) {
   .works:not([data-view="Glide"]) .work .work__label {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -570,7 +576,7 @@ html:has(.works)::-webkit-scrollbar { display: none; }
   }
 }
 
-@media (min-width: 360px) and (max-width: 700px) {
+@media (min-width: 600px) and (max-width: 700px) {
   .works:not([data-view="Glide"]) .work .work__links .work__chip { align-self: start; }
 }
 
@@ -594,4 +600,46 @@ html:has(.works)::-webkit-scrollbar { display: none; }
     font-size: clamp(28px, 8vw, 34px);
     line-height: 1;
   }
+}
+
+/* very narrow phones: long titles wrap instead of being cut off */
+@media (max-width: 359px) {
+  .works .work .work__name,
+  .works .spin__card .work__name {
+    height: auto;
+    min-height: 36px;
+    white-space: normal;
+  }
+}
+
+/* tablets: bigger text, title box the same height as the buttons */
+@media (min-width: 701px) and (pointer: coarse), (min-width: 701px) and (max-width: 1100px) {
+  .works .work .work__name,
+  .works .spin__card .work__name {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    font-size: 32px;
+    line-height: 1;
+  }
+  .works .work .work__links .ibtn,
+  .works .work .work__links .work__chip,
+  .works .spin__card .work__links .ibtn,
+  .works .spin__card .work__links .work__chip {
+    height: 36px;
+    min-height: 36px;
+    font-size: 18px;
+  }
+
+  /* Grid cards are narrower: stack the live link under View Project */
+  .works[data-view="Grid"] .work .work__label {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "info"
+      "link";
+    justify-items: start;
+  }
+  .works[data-view="Grid"] .work .work__links .ibtn,
+  .works[data-view="Grid"] .work .work__links .work__chip { justify-self: start; }
 }

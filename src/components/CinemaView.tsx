@@ -6,6 +6,7 @@ import gsap from "gsap";
 import type { VhsCarouselItem as LoreItem } from "./vhsCover";
 import { useCover } from "./useCover";
 import EntryOverlay from "./EntryOverlay";
+import PosterFlight, { type Wall } from "./PosterFlight";
 import "./DiscWheel.css"; // the .wheel container styles
 import "./GalleryView.css";
 import "./VhsCarousel.css";
@@ -765,7 +766,7 @@ function Artwork({ item, S, hall, slot, look, wantLabel, card, groupRef, hitRef 
       <mesh geometry={geo.mat}>
         <meshBasicMaterial color={shade(MAT_C)} />
       </mesh>
-      <mesh geometry={geo.cover}>
+      <mesh name="cover" geometry={geo.cover}>
         <meshBasicMaterial key={cover ? "img" : "empty"} map={cover} color={cover ? look.art : "#2A2526"} />
       </mesh>
       <mesh renderOrder={1} userData={{ caption: true }} geometry={geo.caption}>
@@ -797,9 +798,10 @@ type SceneProps = {
   notify: (i: number) => void;
   light: number;
   focused: boolean;
+  wallRef: MutableRefObject<((i: number) => Wall | null) | null>;
 };
 
-function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, notify, light, focused }: SceneProps) {
+function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, notify, light, focused, wallRef }: SceneProps) {
   const n = items.length;
   const S = COVER;
   const FW = POSTER_W + FRAME * 2;
@@ -839,6 +841,34 @@ function Scene({ items, active, pos, tgt, focus, invalidateRef, pickRef, aim, no
     groups.current.forEach((g) => g && (g.userData.alpha = undefined));
     invalidate();
   }, [light, invalidate]);
+
+  // where a poster's corners are on screen, and a switch to lift it off the wall
+  useLayoutEffect(() => {
+    wallRef.current = (i) => {
+      const g = groups.current[i];
+      const mesh = g?.getObjectByName("cover") as THREE.Mesh | undefined;
+      if (!g?.visible || !mesh) return null;
+      camera.updateMatrixWorld();
+      g.updateWorldMatrix(true, true);
+      const box = gl.domElement.getBoundingClientRect();
+      const p = mesh.geometry.attributes.position;
+      const v = new THREE.Vector3();
+      const quad = [0, 32, 33, 65].map((j): [number, number] => {
+        v.fromBufferAttribute(p, j).applyMatrix4(mesh.matrixWorld).project(camera);
+        return [box.left + ((v.x + 1) / 2) * box.width, box.top + ((1 - v.y) / 2) * box.height];
+      });
+      return {
+        quad,
+        show: (on) => {
+          mesh.visible = on;
+          invalidate();
+        },
+      };
+    };
+    return () => {
+      wallRef.current = null;
+    };
+  }, [camera, gl, invalidate, wallRef]);
 
   // which cover is under the pointer (-1 = none). The walls block covers hidden behind the bend.
   useLayoutEffect(() => {
@@ -1098,6 +1128,8 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
   const invalidateRef = useRef<(() => void) | null>(null);
   const pickRef = useRef<((cx: number, cy: number) => number) | null>(null);
   const aim = useRef({ x: 0, y: 0 }); // where the person is looking, -1 to 1 on each axis
+  const wallRef = useRef<((i: number) => Wall | null) | null>(null);
+  const closeRef = useRef<((done: () => void) => void) | null>(null);
   const lastNotified = useRef(activeIndex);
   const prevItems = useRef(items);
   const countRef = useRef(n);
@@ -1128,12 +1160,6 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
     setFocused(true);
     lastNotified.current = i;
     onChangeRef.current(i);
-    focusTween.current = gsap.to(focus.current, {
-      value: 1,
-      duration: motionOn() ? 0.9 : 0,
-      ease: "power3.inOut",
-      onUpdate: render,
-    });
   };
 
   const unfocus = () => {
@@ -1393,7 +1419,20 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
           </li>
         ))}
       </ul>
-      {focused && items[focus.current.idx] && <EntryOverlay item={items[focus.current.idx]} onClose={unfocus} />}
+      {focused && items[focus.current.idx] && (
+        <EntryOverlay
+          item={items[focus.current.idx]}
+          onClose={() => (closeRef.current ? closeRef.current(unfocus) : unfocus())}
+          model={
+            <PosterFlight
+              src={items[focus.current.idx].image}
+              alt={`${items[focus.current.idx].title} poster`}
+              wall={() => wallRef.current?.(focus.current.idx) ?? null}
+              closeRef={closeRef}
+            />
+          }
+        />
+      )}
       <Canvas
         frameloop="demand"
         flat
@@ -1409,6 +1448,7 @@ export default function CinemaView({ items, activeIndex, onChange, onOpen, onVie
           focus={focus}
           invalidateRef={invalidateRef}
           pickRef={pickRef}
+          wallRef={wallRef}
           aim={aim}
           light={light}
           focused={false}

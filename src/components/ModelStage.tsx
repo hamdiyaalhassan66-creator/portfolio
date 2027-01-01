@@ -39,7 +39,7 @@ export default function ModelStage({ children, ambient, sun, shine, wide = 0.9 }
       onPointerUp={() => (last.current = null)}
       onPointerCancel={() => (last.current = null)}
     >
-      <Canvas flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: 28, position: [0, 0, 2.4] }} onCreated={(s) => { redraw.current = s.invalidate; }}>
+      <Canvas resize={{ offsetSize: true }} flat frameloop="demand" dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} camera={{ fov: 28, position: [0, 0, 2.4] }} onCreated={(s) => { redraw.current = s.invalidate; }}>
         <Fit wide={wide} />
         <ambientLight intensity={ambient} />
         <directionalLight position={[-1.5, 2, 4]} intensity={sun} />

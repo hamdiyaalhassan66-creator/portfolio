@@ -257,6 +257,7 @@ export default function MusicDeck(props: Props) {
   const [playing, setPlaying] = useState(false);
   const [drawn, setDrawn] = useState(false);
   const [info, setInfo] = useState<LoreItem | null>(null);
+  const fromRef = useRef<DOMRect | null>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
   useEffect(() => {
     const el = root.current;
@@ -319,7 +320,13 @@ export default function MusicDeck(props: Props) {
       drag = { x: e.clientX, start: target.current, moved: false };
       downX = e.clientX;
     };
-    const openInfo = () => setInfo(latest.current.items[Math.round(target.current)]);
+    const openInfo = () => {
+      const r = el.getBoundingClientRect();
+      const path = latest.current.view === "path";
+      const d = path ? wheel(r.width, r.height).size : measure(r.width, r.height).disc;
+      fromRef.current = new DOMRect(r.left + (r.width - d) / 2, r.top + r.height * (path ? 0.5 - WHEEL_LIFT : 0.5) - d / 2, d, d);
+      setInfo(latest.current.items[Math.round(target.current)]);
+    };
     const onClick = (e: MouseEvent) => {
       if (latest.current.view === "gallery" || !(e.target instanceof HTMLCanvasElement)) return;
       if (Math.abs(e.clientX - downX) > 6) return; // that was a swipe
@@ -431,6 +438,7 @@ export default function MusicDeck(props: Props) {
         <EntryOverlay
           item={info}
           onClose={() => setInfo(null)}
+          from={() => fromRef.current}
           model={<ModelStage ambient={0.55} sun={0.35} shine wide={1.1}><group scale={0.5}><VinylDisc item={info} /></group></ModelStage>}
         />
       )}
