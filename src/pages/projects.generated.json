@@ -328,10 +328,10 @@
       }
     ],
     "existing": "Plenty of apps already turn a mood into a playlist, but that alone wasn't enough. I looked at four of them and tried some of the same requests on two. The gap I cared about was how easy it is to ask, and whether you",
-    "id": "wavelength",
+    "id": "wavelength-ai-music-agent",
     "industry": "AI",
     "link": "https://wavelength-6rf.pages.dev/",
-    "name": "Wavelength ",
+    "name": "Wavelength AI Music Agent",
     "nextSteps": "It's still in the user testing stage and more features are going to be added soon",
     "principles": "• Visible straight away. The app opens on the prompt instead of placing it behind a menu.\n• Ask in the way that suits you. Type it, prompt via voice command, upload a photo, share a playlist screenshot, add a file or paste a link\n• Hear before you commit. Preview a song before opening it in a music app.\n• Do what was asked. Respect the limits in a request, and say so when they can't be met",
     "results": "In my own tests, wavelength stuck to the brief. I asked for 20 songs from BTS's last album, and it gave me all 14 and then told me why there weren't more",

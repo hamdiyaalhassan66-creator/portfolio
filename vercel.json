@@ -1,7 +1,8 @@
 {
   "trailingSlash": false,
   "redirects": [
-    { "source": "/lore", "destination": "/info/lore", "permanent": true }
+    { "source": "/lore", "destination": "/info/lore", "permanent": true },
+    { "source": "/works/wavelength", "destination": "/works/wavelength-ai-music-agent", "permanent": true }
   ],
   "rewrites": [
     { "source": "/work", "destination": "/index.html" },
